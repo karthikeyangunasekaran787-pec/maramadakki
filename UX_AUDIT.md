@@ -92,7 +92,7 @@ Status key:
 66. **TODO · P1** Resize/compress large images before upload and generate appropriate display sizes.
 67. **TODO · P1** Require useful alternative text for informative images.
 68. **TODO · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
-69. **TODO · P1** Give village video cards a clear “Watch video” action and test external video links.
+69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
 70. **TODO · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
 
 ### H. PWA, offline and notifications
