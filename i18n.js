@@ -318,6 +318,37 @@
     "Contact":"தொடர்பு"
   });
 
+
+  Object.assign(dictionary, {
+    "No verified announcements have been published yet.":"சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.",
+    "Loading events…":"நிகழ்வுகள் ஏற்றப்படுகின்றன…",
+    "Loading business listings…":"வணிகப் பட்டியல் ஏற்றப்படுகிறது…",
+    "Maramadakki is a vibrant village known for its fertile fields, timeless temples, and close-knit community.":"வளமான வயல்வெளிகள், பழமையான கோயில்கள் மற்றும் ஒற்றுமையான சமூகத்திற்குப் பெயர் பெற்ற அழகிய கிராமம் மரமடக்கி.",
+    "Generations of farmers and artisans have preserved traditional wisdom while embracing modern progress.":"விவசாயிகளும் கைவினைஞர்களும் பாரம்பரிய அறிவைப் பாதுகாத்து, நவீன முன்னேற்றத்தையும் ஏற்றுக்கொண்டு வருகின்றனர்.",
+    "This is a community reporting channel, not an official government grievance portal.":"இது சமூகப் பிரச்சினைகளைத் தெரிவிக்கும் வசதி மட்டுமே; அரசு குறைதீர் இணையதளம் அல்ல.",
+    "Schools, healthcare, civic offices & more":"பள்ளிகள், சுகாதாரம், அரசு அலுவலகங்கள் மற்றும் பல",
+    "Quality primary education for children":"குழந்தைகளுக்குத் தரமான தொடக்கக் கல்வி",
+    "High school serving grades 6–12, with ENGLISH & TAMIL MEDIUM.":"6 முதல் 12ஆம் வகுப்பு வரை ஆங்கிலம் மற்றும் தமிழ் வழிக் கல்வி வழங்கும் மேல்நிலைப் பள்ளி.",
+    "24/7 emergency care, ambulance available.":"24 மணி நேர அவசர சிகிச்சை மற்றும் ஆம்புலன்ஸ் வசதி.",
+    "Local governance, land records, and civic matters.":"உள்ளாட்சி நிர்வாகம், நிலப் பதிவுகள் மற்றும் குடிமைப் பணிகள்.",
+    "Village Administrative Officer for certificates & permissions.":"சான்றிதழ்கள் மற்றும் அனுமதிகளுக்கான கிராம நிர்வாக அலுவலர்.",
+    "Postal services, banking, and parcel delivery.":"அஞ்சல் சேவைகள், வங்கி மற்றும் பார்சல் விநியோகம்.",
+    "Advertise With Us":"எங்களுடன் விளம்பரம் செய்யுங்கள்",
+    "Send poster images or booking requests via email or Instagram.":"விளம்பரப் படங்கள் அல்லது முன்பதிவு கோரிக்கைகளை மின்னஞ்சல் அல்லது இன்ஸ்டாகிராம் மூலம் அனுப்புங்கள்.",
+    "Email Us":"மின்னஞ்சல் அனுப்புங்கள்",
+    "Instagram":"இன்ஸ்டாகிராம்",
+    "Send the village photos to our email or instagram page for uploading...":"கிராமப் புகைப்படங்களைப் பதிவேற்ற எங்கள் மின்னஞ்சல் அல்லது இன்ஸ்டாகிராம் பக்கத்திற்கு அனுப்புங்கள்.",
+    "Stay connected with the council":"கிராம நிர்வாகத் தகவல்களுடன் தொடர்பில் இருங்கள்",
+    "Follow us on Instagram":"இன்ஸ்டாகிராமில் எங்களைப் பின்தொடருங்கள்",
+    "Quick updates, village news, and community moments.":"உடனடித் தகவல்கள், கிராமச் செய்திகள் மற்றும் சமூக நிகழ்வுகள்.",
+    "Follow":"பின்தொடரவும்",
+    "Near weekly market, maramadakki":"மரமடக்கி வாரச்சந்தை அருகில்",
+    "near PRIMARY HOSPITAL maramadakki":"மரமடக்கி அரசு ஆரம்ப சுகாதார நிலையம் அருகில்",
+    "near GHSS":"அரசு மேல்நிலைப் பள்ளி அருகில்",
+    "opposite to shiva temple":"சிவன் கோயிலுக்கு எதிரில்",
+    "near bus stand":"பேருந்து நிலையம் அருகில்"
+  });
+
   const reverse = new Map();
   Object.entries(dictionary).forEach(([english,tamil]) => {
     if (!reverse.has(tamil)) reverse.set(tamil, english);
