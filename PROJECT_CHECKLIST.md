@@ -186,3 +186,5 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Complete browser, keyboard, zoom, contrast and screen-reader acceptance tests on the latest preview.
 
 - [x] Add administrator-managed alternative text for news and managed public images, with validation before saving new image content.
+
+- [x] Add administrator-only metadata audit history for record inserts, updates and deletes across core platform tables.
