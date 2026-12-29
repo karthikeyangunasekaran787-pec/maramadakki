@@ -147,6 +147,7 @@
           <p>Departures from Maramadakki</p>
           <p>Published timetable information — confirm with the operator before travel.</p>
           <div class="tracking-notice" role="status"><strong>GPS tracking: not live yet.</strong> Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.</div>
+          <p id="supabaseConnectionStatus" class="database-status" role="status" aria-live="polite">Database: checking connection…</p>
         </div>
 
         <div class="bus-search-container">
@@ -970,6 +971,7 @@
     </footer>
 
     <script src="script.js"></script>
+    <script type="module" src="supabase-client.js"></script>
   </body>
 </html>
 
