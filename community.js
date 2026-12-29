@@ -40,9 +40,10 @@ async function loadCommunityContent() {
   const eventsHost = byId('publicEvents');
   const businessHost = byId('publicBusinesses');
   try {
+    const now = new Date().toISOString();
     const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
-      supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,image_alt,published_at,updated_at').eq('is_published', true).eq('is_archived', false).order('published_at', { ascending: false }).limit(20),
-      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at,updated_at').eq('is_published', true).eq('is_archived', false).or('ends_at.gte.' + new Date().toISOString() + ',and(ends_at.is.null,starts_at.gte.' + new Date().toISOString() + ')').order('starts_at', { ascending: true }).limit(30),
+      supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,image_alt,published_at,updated_at').eq('is_published', true).eq('is_archived', false).or('publish_at.is.null,publish_at.lte.' + now).or('expires_at.is.null,expires_at.gt.' + now).order('published_at', { ascending: false }).limit(20),
+      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at,updated_at').eq('is_published', true).eq('is_archived', false).or('publish_at.is.null,publish_at.lte.' + now).or('expires_at.is.null,expires_at.gt.' + now).or('ends_at.gte.' + now + ',and(ends_at.is.null,starts_at.gte.' + now + ')').order('starts_at', { ascending: true }).limit(30),
       supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone,updated_at').eq('is_published', true).eq('is_archived', false).order('name').limit(100),
       supabase.from('platform_content').select('*').eq('is_published',true).eq('is_archived',false).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
