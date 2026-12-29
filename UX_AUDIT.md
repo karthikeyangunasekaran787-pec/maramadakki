@@ -123,7 +123,7 @@ Status key:
 91. **EXISTS · P0** Re-test Row Level Security with anonymous, ordinary authenticated and administrator sessions.
 92. **EXISTS · P0** Confirm only the intended owner account has the platform-admin claim.
 93. **TODO · P0** Add MFA and review recovery access for the single administrator account.
-94. **TODO · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
+94. **FIXED IN CODE — verification pending · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
 95. **TODO · P1** Add a safe storage cleanup process and carefully scoped delete policies for orphaned media.
 96. **EXISTS · P0** Keep the public-bucket warning visible to the administrator; never upload private photographs.
 97. **FIXED — current pass · P1** Reject non-HTTPS or malformed admin-supplied image and target URLs before rendering public managed content.
@@ -148,6 +148,7 @@ Status key:
 - Replaced fixed admin query limits with ordered 500-row range fetching (up to a guarded 20,000 rows per list) so global search includes older records.
 - Clarified that administrator review is a publication decision, not independent factual verification, for public news and business listings.
 - Added editable alternative-text fields for news and managed public images, enforced for newly saved image content and used in public image markup.
+- Added an administrator-only metadata audit log for inserts, updates and deletes across bus, route, schedule, GPS, trip, news, event, business, complaint and managed-content records; it excludes record contents and personal details.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
