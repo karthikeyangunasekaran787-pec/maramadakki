@@ -33,6 +33,8 @@ jobs:
         run: |
           deno check supabase/functions/gps-ingest/index.ts
           deno check supabase/functions/complaint-submit/index.ts
+          deno check supabase/functions/push-subscribe/index.ts
+          deno check supabase/functions/push-send/index.ts
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
@@ -42,6 +44,10 @@ jobs:
           test -f supabase/migrations/202612290001_platform_foundation.sql
           test -f supabase/functions/gps-ingest/index.ts
           test -f supabase/functions/complaint-submit/index.ts
+          test -f supabase/functions/push-subscribe/index.ts
+          test -f supabase/functions/push-send/index.ts
+          test -f app.js
+          test -f icons/maramadakki-icon.svg
           test -f community.js
           test -f i18n.js
           test -f PROJECT_CHECKLIST.md
