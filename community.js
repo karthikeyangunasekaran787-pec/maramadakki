@@ -34,12 +34,12 @@ async function loadCommunityContent() {
   const eventsHost = byId('publicEvents');
   const businessHost = byId('publicBusinesses');
   try {
-    const [newsResult, eventResult, businessResult] = await Promise.all([
+    const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
       supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
       supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).order('starts_at', { ascending: true }).limit(30),
-      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100)
+      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),\n      supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
-    for (const result of [newsResult, eventResult, businessResult]) if (result.error) throw result.error;
+    for (const result of [newsResult, eventResult, businessResult, managedResult]) if (result.error) throw result.error;
     if (newsHost && newsResult.data?.length) {
       newsHost.replaceChildren();
       newsResult.data.forEach(item => {
@@ -86,7 +86,21 @@ async function loadCommunityContent() {
   }
 }
 
-function renderBusinesses() {
+
+function renderManagedContent(items){
+ const hosts={service:byId('managedServices'),advertisement:byId('managedAdvertisements'),gallery:byId('managedGallery'),video:byId('managedVideos'),project:byId('managedProjects')};
+ Object.values(hosts).forEach(host=>host?.replaceChildren());
+ (items||[]).forEach(item=>{
+  const title=language()==='ta'&&item.title_ta?item.title_ta:item.title||'',body=language()==='ta'&&item.description_ta?item.description_ta:item.description||'',host=hosts[item.content_type];if(!host)return;
+  if(item.content_type==='gallery'){if(!item.image_url)return;const figure=document.createElement('figure'),img=document.createElement('img');img.src=item.image_url;img.alt=title;img.loading='lazy';figure.appendChild(img);if(title){const cap=document.createElement('figcaption');cap.textContent=title;figure.appendChild(cap);}host.appendChild(figure);return;}
+  const article=document.createElement('article');article.className=item.content_type==='service'?'service-card community-card':'community-card';
+  if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt='';img.loading='lazy';article.appendChild(img);}
+  const heading=document.createElement('h3');heading.textContent=title;const desc=document.createElement('p');desc.textContent=body;article.append(heading,desc);
+  const meta=document.createElement('p');meta.className='community-meta';meta.textContent=[item.category,item.location_text].filter(Boolean).join(' · ');if(meta.textContent)article.appendChild(meta);
+  if(item.target_url){const link=document.createElement('a');link.href=item.target_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=text('Learn more','மேலும் அறிய');article.appendChild(link);}host.appendChild(article);
+ });
+}
+\nfunction renderBusinesses() {
   const host = byId('publicBusinesses'); if (!host) return;
   const term = (byId('businessSearch')?.value || '').trim().toLowerCase();
   const matches = businesses.filter(item => [item.name, item.name_ta, item.category, item.description, item.address].join(' ').toLowerCase().includes(term));
