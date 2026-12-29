@@ -17,7 +17,7 @@ Status key:
 3. **FIXED — current pass · P2** Add a compact “Explore the village” section index linking to the main services and community sections.
 4. **FIXED — current pass · P1** Add bilingual empty states for public news, events, businesses, services, advertisements, gallery, videos and projects, with clear temporary-unavailable feedback on load failures.
 5. **FIXED — current pass · P1** Remove obsolete testing/demo announcement translations; the public news area keeps a clear empty state until real content is published.
-6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
+6. **FIXED IN CODE — verification pending · P2** Display database-maintained last-updated dates on timetable, news, events, business listings and managed public-service/content cards.
 7. **FIXED IN CODE — verification pending · P1** Distinguish verified information from community-submitted or unverified information.
 8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
 9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
@@ -132,6 +132,8 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Added database-maintained `updated_at` timestamps with update triggers for bus schedules, news, events, businesses and managed public content. Public cards and the database-backed timetable now show last-updated dates; legacy static timetable rows remain unchanged.
 
 - Added administrator attention indicators for unpublished content, unresolved community reports and GPS devices without a recent update; counts are based on currently loaded dashboard records.
 - Added sticky-header scroll offsets for sections and controls, with compact small-screen, tablet and landscape adjustments and a stronger reduced-motion rule.
