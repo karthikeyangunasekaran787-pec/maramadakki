@@ -104,7 +104,7 @@ Status key:
 76. **TODO · P1** Explain why notification permission is requested and ask only after a user action.
 77. **EXISTS · P1** Test saving and changing notification topic preferences.
 78. **TODO · P0** Test real Tamil and English push delivery, unsubscribe, expired subscriptions and no-subscriber behavior.
-79. **TODO · P1** Validate notification deep links and ensure they open the correct section in an installed PWA.
+79. **FIXED — current pass · P1** Restrict notification click destinations to the Maramadakki origin; malformed or external destinations fall back to the app homepage. Correct section routing still requires end-to-end push testing.
 80. **TODO · P2** Define which admin pages should remain unavailable offline and show a clear message.
 
 ### I. Complaints, privacy and community trust
@@ -148,6 +148,7 @@ Status key:
 - Added public empty states for managed services, advertisements, gallery, videos and projects; managed media and target links now accept HTTPS URLs only.
 - Added a compact village section index and removed stale testing announcements from the Tamil translation dictionary.
 - Fixed the admin timetable HH:MM validation regex; new timetable entries now require explicit service-day selection, and the public events list includes currently ongoing events.
+- Hardened notification click handling so push payloads cannot navigate users to external origins.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
