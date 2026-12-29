@@ -1514,3 +1514,31 @@ th {
   background: #fff5f3;
   color: #9b3025;
 }
+
+
+/* Database-backed bus timetable */
+.database-bus-schedules[hidden],
+.database-route-group[hidden],
+.bus-destination-group[hidden] {
+  display: none !important;
+}
+.database-bus-schedules {
+  width: 100%;
+  margin: 1rem auto;
+}
+.database-route-group {
+  margin: 1rem 0;
+}
+.database-route-group .table-wrapper {
+  overflow-x: auto;
+}
+.database-route-group table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.database-route-group th,
+.database-route-group td {
+  padding: 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
