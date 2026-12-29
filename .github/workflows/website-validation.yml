@@ -114,6 +114,48 @@ jobs:
           }
           NODE
 
+
+      - name: Validate critical Tamil interface coverage
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('i18n.js', 'utf8');
+          const required = [
+            'Secure administrator sign in',
+            'Only the authorised platform administrator can sign in. Public registration is disabled.',
+            'Manage bus routes, operators and published timings.',
+            'Create a trip and start it when the bus departs. GPS updates are accepted only for a running trip assigned to that bus.',
+            'Select only the days confirmed by the bus operator; no days are preselected.',
+            'Bus timetable',
+            'News and announcements',
+            'Scheduled posts become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately; scheduled posts do not send a later automatic notification.',
+            'News content (English)',
+            'News content (Tamil)',
+            'Description (English)',
+            'Description (Tamil)',
+            'Upload news image',
+            'Add website content',
+            'Administrator activity history',
+            'Search loaded records',
+            'Sign out',
+            'GPS device registration',
+            'Create secure device token',
+            'Publish on website',
+            'Service days',
+            'Display order',
+            'Location / venue',
+            'Link URL (HTTPS)'
+          ];
+          for (const phrase of required) {
+            const key = JSON.stringify(phrase) + ':';
+            const start = source.indexOf(key);
+            if (start < 0) throw new Error('Missing Tamil translation key: ' + phrase);
+            const line = source.slice(start, source.indexOf('\\n', start) < 0 ? source.length : source.indexOf('\\n', start));
+            const value = line.slice(line.indexOf(':') + 1);
+            if (!/[\\u0B80-\\u0BFF]/.test(value)) throw new Error('Translation is missing Tamil characters: ' + phrase);
+          }
+          NODE
+
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
