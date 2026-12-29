@@ -100,7 +100,7 @@
 
       <section class="admin-panel">
         <h2>Bus timetable</h2>
-        <p>Add a departure to an existing route. The days selection defaults to every day.</p>
+        <p>Add a departure to an existing route. Select only the days confirmed by the bus operator; no days are preselected.</p>
         <form id="scheduleForm" class="admin-form admin-grid">
           <label>Route<select id="scheduleRoute" required></select></label>
           <label>Bus<select id="scheduleBus" required></select></label>
@@ -108,10 +108,10 @@
           <label>Arrival time (optional)<input id="scheduleArrival" type="time"></label>
           <label>Via / service note<input id="scheduleLabel" maxlength="500" placeholder="Optional route details"></label>
           <fieldset class="admin-days"><legend>Service days</legend>
-            <label><input type="checkbox" value="1" checked>Mon</label><label><input type="checkbox" value="2" checked>Tue</label>
-            <label><input type="checkbox" value="3" checked>Wed</label><label><input type="checkbox" value="4" checked>Thu</label>
-            <label><input type="checkbox" value="5" checked>Fri</label><label><input type="checkbox" value="6" checked>Sat</label>
-            <label><input type="checkbox" value="0" checked>Sun</label>
+            <label><input type="checkbox" value="1">Mon</label><label><input type="checkbox" value="2">Tue</label>
+            <label><input type="checkbox" value="3">Wed</label><label><input type="checkbox" value="4">Thu</label>
+            <label><input type="checkbox" value="5">Fri</label><label><input type="checkbox" value="6">Sat</label>
+            <label><input type="checkbox" value="0">Sun</label>
           </fieldset>
           <button type="submit">Add timetable entry</button>
         </form>
