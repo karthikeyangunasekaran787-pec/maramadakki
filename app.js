@@ -17,7 +17,7 @@ function urlBase64ToUint8Array(value){
 }
 async function postSubscription(subscription,action="subscribe"){
  const json=subscription.toJSON();
- const response=await fetch(PUSH_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":APP_PUBLISHABLE_KEY,"Authorization":"Bearer "+APP_PUBLISHABLE_KEY},body:JSON.stringify({action,endpoint:json.endpoint,keys:json.keys,topics:selectedTopics()})});
+ const response=await fetch(PUSH_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":APP_PUBLISHABLE_KEY,"Authorization":"Bearer "+APP_PUBLISHABLE_KEY},body:JSON.stringify({action,endpoint:json.endpoint,keys:json.keys,topics:selectedTopics(),language:tamil()?'ta':'en'})});
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.error||"Notification settings could not be saved");
  return result;
