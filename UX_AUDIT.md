@@ -45,7 +45,7 @@ Status key:
 27. **FIXED — current pass · P2** Add meaningful alt text to dynamically rendered news and managed-content images.
 28. **EXISTS · P2** Respect reduced-motion preferences and test carousels with motion disabled.
 29. **TODO · P1** Complete keyboard-only testing for navigation, bus filters, login and all forms.
-30. **TODO · P1** Show field-specific validation messages and move focus to the first invalid field.
+30. **FIXED IN CODE — verification pending · P1** Add field-specific, bilingual inline validation hints, aria-invalid/aria-describedby wiring and clear-on-correction behavior. Native browser validation focuses the first invalid control.
 
 ### D. Tamil and English experience
 31. **TODO · P1** Human-proofread every Tamil label, message, heading and button before launch.
@@ -132,6 +132,8 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Added bilingual inline validation hints to administrator forms, linked each hint with `aria-describedby`, marked invalid fields for assistive technology and cleared hints as users correct fields. Native browser validation retains first-invalid-field focus.
 
 - Added scheduled publication and automatic expiry for news and events. Administrators can choose a future publication time and an optional hide-after time; public queries enforce both automatically. Immediate publishing retains the existing push-send behavior; scheduled items are not falsely reported as having a scheduled push.
 
