@@ -182,13 +182,15 @@
   const reverse = Object.fromEntries(Object.entries(dictionary).map(([en,ta])=>[ta,en]));
   const key = 'maramadakki-language';
   let language = localStorage.getItem(key) === 'ta' ? 'ta' : 'en';
-  const normal = value => value.replace(/\\s+/g,' ').trim();
+  const normal = value => value.replace(/\s+/g,' ').trim();
   function translateTextNodes(root=document.body) {
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node=>{
       const original=node.nodeValue; const clean=normal(original);
-      const translated=language==='ta'?dictionary[clean]:reverse[clean];
+      let translated=language==='ta'?dictionary[clean]:reverse[clean];
+      if(!translated && language==='ta' && /^MARAMADAKKI To (.+)$/i.test(clean)) translated='மரமடக்கியிலிருந்து '+clean.replace(/^MARAMADAKKI To /i,'')+'-க்கு';
+      if(!translated && language==='en' && /^மரமடக்கியிலிருந்து (.+)-க்கு$/.test(clean)) translated='MARAMADAKKI To '+clean.replace(/^மரமடக்கியிலிருந்து /,'').replace(/-க்கு$/,'');
       if(translated) node.nodeValue=original.replace(clean,translated);
     });
     root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],img[alt]').forEach(node=>{
