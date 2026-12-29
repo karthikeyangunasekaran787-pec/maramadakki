@@ -1,0 +1,134 @@
+# Maramadakki Platform — Master Completion Checklist
+
+Last reviewed: 2026-12-29
+
+This checklist is the source of truth for delivery. A feature is not complete merely because a page or database table exists: it must be implemented, connected, tested, and verified.
+
+## Product decisions (confirmed)
+- [x] Upgrade the existing website; do not replace it with an unrelated rebuild.
+- [x] Serve residents, visitors, students, and local businesses.
+- [x] Support Tamil and English.
+- [x] Include government and private bus services.
+- [x] Use a Chalo-inspired, mobile-first bus discovery experience without copying its brand or proprietary design.
+- [x] Attempt GPS tracking from the beginning, but never label scheduled or stale data as live.
+- [x] Keep one platform administrator: the project owner.
+- [x] Preserve the community-initiative identity; do not imply official government ownership.
+
+Status key: **Done** = implemented and verified; **Partial** = implemented but incomplete or not fully tested; **Pending** = not implemented; **External dependency** = requires operator, hosting, user, or real-world input.
+
+## 1. Existing website and user experience
+- [x] Preserve the existing HTML/CSS/JavaScript website and village assets.
+- [x] Responsive navigation and accessibility refinements.
+- [x] Initial English/Tamil switch for primary navigation and selected headings.
+- [x] PWA manifest and static-shell service worker.
+- [ ] Translate and review every page, form, validation message, bus label, admin screen, and accessibility label in Tamil and English.
+- [ ] Add a consistent mobile-first design system, clear section hierarchy, loading/empty/error states, and accessible contrast.
+- [ ] Verify all internal navigation, external links, images, gallery, video, contact details, and mobile layouts.
+- [ ] Add privacy notice, terms/use disclaimer, data-retention notice, and clear community-platform disclaimer.
+- [ ] Review SEO metadata, social preview, favicon/app icons, sitemap, robots rules, and canonical URL.
+- [ ] Run performance, accessibility, broken-link, and cross-browser checks.
+
+## 2. Bus discovery and timetable
+- [x] Create routes, buses, and recurring bus schedule database structures.
+- [x] Import 70 timetable entries from the previous website into Supabase across six destinations.
+- [x] Connect the public website timetable to Supabase with the original timetable as a fallback.
+- [x] Add admin create/deactivate/edit capabilities for operators, buses, routes, and schedules.
+- [ ] Verify each imported time with the relevant bus operator or reliable local source before marking it verified.
+- [ ] Confirm service days, arrival times, via stops, bus numbers, operator names, and government/private classification.
+- [ ] Add route and stop search, destination filters, time sorting, favourites/recent searches, and clear no-result states.
+- [ ] Add accessible route detail pages with ordered stops and map links.
+- [ ] Add schedule change history, effective dates, cancellation notices, and admin audit trail.
+- [ ] Add operator contact/public information only after consent and verification.
+
+**Current data snapshot (live database query, 2026-12-29):** 6 routes, 13 buses, 70 schedules, 0 operator records. The imported timetable is historical website data, not independently verified with operators. All 70 imported schedules currently have daily service days because the old source did not specify days; confirm this before presenting it as authoritative.
+
+## 3. GPS live bus tracking
+- [x] Create trip and vehicle-position database structures.
+- [x] Define the principle that only fresh, authenticated device data can be labelled LIVE.
+- [ ] Design and deploy a secure ingestion endpoint (Edge Function or equivalent) with per-device credentials; never accept arbitrary public GPS writes.
+- [ ] Build a driver/device companion workflow with explicit consent, trip selection, background-location capability, battery/network handling, and secure token storage.
+- [ ] Associate each device with an approved bus and active trip.
+- [ ] Validate coordinates, timestamps, speed, trip association, replay/out-of-order updates, and rate limits.
+- [ ] Add retention and cleanup policy for raw location history.
+- [ ] Build a map with LIVE / STALE / SCHEDULED / REPORTED / CANCELLED / UNAVAILABLE states and last-updated timestamps.
+- [ ] Add route progress, estimated arrival only when supported by adequate data, and service alerts.
+- [ ] Pilot with at least one consenting operator and real vehicle before public launch.
+
+**External dependency:** Real GPS requires a participating operator and an authorised phone/device on the bus. Browser-only passenger GPS is not a reliable bus-tracking source. No live GPS feed is currently connected.
+
+## 4. News, events, notices, and village information
+- [ ] Add admin-managed news and announcements with draft, publish, schedule, expire, archive, and correction states.
+- [ ] Add event records with dates, venue, organiser, Tamil/English text, and status.
+- [ ] Add emergency/service alerts with expiry and clear source/verification labels.
+- [ ] Review or remove placeholder/sample notices before public release.
+- [ ] Add image upload with file type/size checks, moderation, and accessible alt text.
+- [ ] Add a source and last-verified date for time-sensitive public information.
+
+## 5. Local businesses and services
+- [ ] Add business listings with owner consent, category, address/landmark, hours, phone, and Tamil/English descriptions.
+- [ ] Add local services directory (health, education, government offices, utilities, transport, emergency contacts) with verification dates.
+- [ ] Add map links and search/filter.
+- [ ] Add claim/update request workflow with administrator approval.
+- [ ] Do not publish personal contact details without permission.
+
+## 6. Complaints and development projects
+- [x] Create complaint, complaint-update, and project data structures.
+- [ ] Build a privacy-conscious complaint form with category, location/landmark, description, optional contact, and consent.
+- [ ] Add spam protection, rate limiting, validation, file upload restrictions, and abuse reporting before enabling public submissions.
+- [ ] Generate a non-guessable complaint reference and safe status lookup without exposing personal information.
+- [ ] Add admin workflow: received, reviewing, forwarded, action in progress, resolved, closed; record dates and update history.
+- [ ] Add project progress records with milestones, photos, responsible body (only when verified), budget/source fields (only when documented), and public updates.
+- [ ] Clearly distinguish community-reported issues from official responses or government action.
+
+## 7. Secure single-administrator console
+- [x] Create a Supabase Auth administrator account for the owner.
+- [x] Assign the trusted `app_metadata.role = admin` claim in Supabase Auth.
+- [x] Add an admin sign-in page with no public registration.
+- [x] Add RLS policies so browser-side writes are still restricted to the admin claim.
+- [x] Add admin management for operators, buses, routes, and recurring schedules.
+- [ ] Complete real browser sign-in and permission tests after the updated site is deployed.
+- [ ] Enable MFA and test recovery process.
+- [ ] Add audit logs for all create/edit/deactivate/publish actions.
+- [ ] Add session timeout, sign-out, rate limiting, and admin security monitoring.
+- [ ] Add safe content moderation and confirmation for destructive actions.
+- [ ] Verify there is exactly one active administrator and document secure recovery.
+
+## 8. Database, security, and reliability
+- [x] Supabase project connected.
+- [x] Core public/operational tables created with Row Level Security enabled.
+- [x] Public browser uses a publishable key; no service-role key is embedded.
+- [x] Public read and admin write grants/policies configured for the current schema.
+- [x] Initial security advisor check returned no warnings at the time of the check.
+- [ ] Re-run current security advisors after every schema/policy change.
+- [ ] Add automated migration checks and schema backup/restore test.
+- [ ] Add database indexes based on measured query patterns and pagination for growing datasets.
+- [ ] Add server-side validation, abuse controls, and safe error handling.
+- [ ] Verify no private complaint/contact data is exposed to anonymous users.
+- [ ] Configure backup schedule and test restore; document retention and deletion.
+- [ ] Add monitoring for database/API failures and admin activity.
+
+## 9. Deployment, QA, and launch
+- [ ] Confirm the production hosting provider, domain, HTTPS, and deployment configuration.
+- [ ] Configure environment-specific public settings without committing secrets.
+- [ ] Run tests for public pages, database reads, admin CRUD, RLS denial cases, and mobile layouts.
+- [ ] Test Tamil fonts and rendering on low-cost Android phones.
+- [ ] Test slow/unstable network and offline shell behaviour.
+- [ ] Verify PWA install/update behaviour and stale-cache recovery.
+- [ ] Complete content verification and operator consent for GPS pilot.
+- [ ] Publish a launch status page and feedback/contact route.
+- [ ] Merge the reviewed pull request and verify the deployed production build.
+
+## Current delivery blockers / honest limitations
+1. The existing work is on branch `platform-foundation` and PR #1; it is not yet merged into `main`.
+2. The database has 70 timetable rows, but operators have not independently verified those timings. The imported daily-service setting is an assumption inherited from missing source information.
+3. Live GPS cannot be completed without an operator and an authorised tracking device/app.
+4. The admin role is configured, but browser login and dashboard operations have not yet been tested.
+5. News, events, businesses, stops, trips, GPS positions, and complaints currently have no live records in the queried tables.
+6. The website is only partly bilingual; full Tamil/English translation and review remain.
+7. Public complaint submission needs abuse controls and a privacy review before launch.
+
+## Release gates
+- **Foundation preview:** Existing site and Supabase-backed timetable work; admin access tested.
+- **Community beta:** Fully bilingual content, verified timetable, notices/events/business directory, safe complaint workflow.
+- **GPS pilot:** Operator consent, device authentication, live map, stale-state handling, and pilot validation.
+- **Public launch:** Security review, backups/restore test, accessibility/performance checks, deployment verification, and documented support process.
