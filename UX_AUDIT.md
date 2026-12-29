@@ -54,7 +54,7 @@ Status key:
 34. **TODO · P2** Test Tamil font rendering, line wrapping and mixed Tamil/English text on low-cost Android devices.
 35. **FIXED — current pass · P1** Format dates, times and numbers consistently for Tamil and English locales.
 36. **FIXED — current pass · P1** Translate all bus destinations, operator types, service days and empty states.
-37. **TODO · P1** Translate network errors, login failures, upload failures and permission errors.
+37. **FIXED IN CODE — verification pending · P1** Added Tamil handling for common login, network, session-expiry, permission, rate-limit and timeout failures, including backend errors surfaced through the admin status area.
 38. **EXISTS · P2** Verify language preference persists after refresh, PWA relaunch and navigation to admin/privacy pages.
 39. **TODO · P1** Add automated checks that detect untranslated visible strings in both languages.
 40. **TODO · P1** Ask at least two fluent Tamil readers to review the whole user journey, not isolated phrases.
@@ -132,6 +132,9 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Added Tamil-friendly fallback messages for common administrator authentication, network, session, permission, rate-limit and timeout errors so raw English backend messages are not the only feedback shown in Tamil mode.
+
 
 - Removed a repeated homepage publication disclaimer and replaced the second copy with a useful announcement placeholder.
 - Expanded administrator Tamil coverage for common form labels, navigation, CRUD actions, upload feedback and confirmation dialogs; browser verification of every dynamic string remains pending.
