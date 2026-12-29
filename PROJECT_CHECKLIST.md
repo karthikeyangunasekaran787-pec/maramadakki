@@ -165,5 +165,6 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Added admin attention counts for unpublished content, unresolved reports and GPS devices with no update in 10 minutes.
 - [x] Added a clear offline limitation notice for administrator and online-only actions.
 - [x] Replaced prompt-based admin editing with an accessible edit dialog and compressed images before upload.
+- [x] Added an administrator search field across currently loaded lists; pagination beyond the current query limits remains pending.
 - [x] Added footer navigation, optional-notification consent explanation and matching Tamil translations.
 - [ ] Real Android/iOS, keyboard-only, push delivery, GPS operator pilot, MFA, retention, backup/restore and security acceptance tests remain release blockers.
