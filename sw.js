@@ -1,5 +1,5 @@
-const CACHE_NAME = 'maramadakki-shell-v2';
-const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './icons/maramadakki-icon.svg', './hero.jpeg', './villback.png', './instag.jpeg'];
+const CACHE_NAME = 'maramadakki-shell-v3';
+const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './hero.jpeg', './hero.jpeg', './villback.png', './instag.jpeg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -28,8 +28,8 @@ self.addEventListener('push', event => {
   const title = String(payload.title || 'Maramadakki').slice(0, 100);
   const options = {
     body: String(payload.body || 'There is a new village update.').slice(0, 240),
-    icon: payload.icon || './icons/maramadakki-icon.svg',
-    badge: payload.badge || './icons/maramadakki-icon.svg',
+    icon: payload.icon || './hero.jpeg',
+    badge: payload.badge || './hero.jpeg',
     tag: payload.tag || 'maramadakki-update',
     data: { url: payload.url || './' },
     renotify: false
