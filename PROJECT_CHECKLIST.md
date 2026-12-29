@@ -20,12 +20,13 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Preserve the existing HTML/CSS/JavaScript website and village assets.
 - [x] Responsive navigation and accessibility refinements.
 - [x] Initial English/Tamil switch for primary navigation and selected headings.
-- [x] PWA manifest and static-shell service worker.
+- [x] PWA manifest, scalable app icon, app shortcuts, install prompt and static-shell service worker.
 - [ ] Translate and review every page, form, validation message, bus label, admin screen, and accessibility label in Tamil and English.
 - [ ] Add a consistent mobile-first design system, clear section hierarchy, loading/empty/error states, and accessible contrast.
 - [ ] Verify all internal navigation, external links, images, gallery, video, contact details, and mobile layouts.
 - [ ] Add privacy notice, terms/use disclaimer, data-retention notice, and clear community-platform disclaimer.
-- [ ] Review SEO metadata, social preview, favicon/app icons, sitemap, robots rules, and canonical URL.
+- [x] Add favicon and scalable PWA app icon.
+- [ ] Review SEO metadata, social preview, sitemap, robots rules and canonical URL.
 - [ ] Run performance, accessibility, broken-link, and cross-browser checks.
 
 ## 2. Bus discovery and timetable
@@ -114,7 +115,18 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Configure backup schedule and test restore; document retention and deletion.
 - [ ] Add monitoring for database/API failures and admin activity.
 
-## 9. App experience and push notifications\n- [x] Add installable PWA manifest with app icon and app shortcuts.\n- [x] Add browser install prompt and Android/iOS home-screen installation guidance.\n- [x] Add service-worker push and notification-click handlers.\n- [x] Add private push-subscription and VAPID-key tables with RLS and no browser-role access.\n- [x] Add Edge Function to create a VAPID keypair on the server and register/unregister device subscriptions with IP-hash rate limiting.\n- [x] Add admin-only push broadcast Edge Function and notification composer for news, events, bus updates, and important alerts.\n- [x] Add user-selected notification categories and unsubscribe controls.\n- [ ] Test install, permission prompts, push delivery, notification taps, unsubscribe, and expired subscriptions on Android/iOS devices.\n- [ ] Decide whether a Play Store/App Store native wrapper is required; current delivery is an installable PWA, not a signed APK or store listing.\n\n## 10. Deployment, QA, and launch
+## 9. App experience and push notifications
+- [x] Add installable PWA manifest with app icon and app shortcuts.
+- [x] Add browser install prompt and Android/iOS home-screen installation guidance.
+- [x] Add service-worker push and notification-click handlers.
+- [x] Add private push-subscription and VAPID-key tables with RLS and no browser-role access.
+- [x] Add Edge Function to create a VAPID keypair on the server and register/unregister device subscriptions with IP-hash rate limiting.
+- [x] Add admin-only push broadcast Edge Function and notification composer for news, events, bus updates, and important alerts.
+- [x] Add user-selected notification categories and unsubscribe controls.
+- [ ] Test install, permission prompts, push delivery, notification taps, unsubscribe, and expired subscriptions on Android/iOS devices.
+- [ ] Decide whether a Play Store/App Store native wrapper is required; current delivery is an installable PWA, not a signed APK or store listing.
+
+## 10. Deployment, QA, and launch
 - [ ] Confirm the production hosting provider, domain, HTTPS, and deployment configuration.
 - [ ] Configure environment-specific public settings without committing secrets.
 - [x] Expand automated CI syntax checks for site scripts and Deno type-checking for Edge Functions.
@@ -135,7 +147,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 4. The admin role is configured, but browser login and dashboard operations have not yet been tested.
 5. News, events and businesses have admin/public workflows but no verified records yet. Complaint intake is deployed; no real reports have been submitted.
 6. Site-wide Tamil/English switching is implemented; human proofreading and device rendering checks remain.
-7. Push notification backend and app install experience are implemented, but real-device push delivery testing remains.\n8. Public complaint submission needs public status lookup and final privacy review before launch.
+7. Push notification backend and app install experience are implemented, but real-device push delivery testing remains.
+8. Public complaint submission needs public status lookup and final privacy review before launch.
 
 ## Release gates
 - **Foundation preview:** Existing site and Supabase-backed timetable work; admin access tested.
