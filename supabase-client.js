@@ -7,7 +7,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://vrcitjefafdpigcsebiv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);\nconst isTamil = () => document.documentElement.lang === 'ta';\nconst tr = (en, ta) => isTamil() ? ta : en;
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const isTamil = () => document.documentElement.lang === 'ta';
+const tr = (en, ta) => isTamil() ? ta : en;
 window.maramadakkiSupabase = supabase;
 
 const status = document.getElementById('supabaseConnectionStatus');
@@ -58,7 +60,7 @@ function formatTime(value) {
 function dayNames(days) {
   const labels = (isTamil() ? ['ஞா', 'தி', 'செ', 'பு', 'வி', 'வெ', 'ச'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
   if (!Array.isArray(days)) return tr('Daily', 'தினமும்');
-  if (days.length === 7) return 'Daily';
+  if (days.length === 7) return tr('Daily', 'தினமும்');
   return days.map((day) => labels[Number(day)]).filter(Boolean).join(', ') || '—';
 }
 
@@ -87,7 +89,7 @@ function renderDatabaseSchedules(rows) {
     section.dataset.destination = String(route.destination || '').toUpperCase();
     const heading = document.createElement('h3');
     heading.className = 'destination-title';
-    heading.textContent = `${route.origin} to ${route.destination}`;
+    heading.textContent = isTamil() ? `${route.origin} முதல் ${route.destination} வரை` : `${route.origin} to ${route.destination}`;
     section.appendChild(heading);
 
     const wrapper = document.createElement('div');
