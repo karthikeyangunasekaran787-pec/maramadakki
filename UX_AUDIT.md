@@ -81,7 +81,7 @@ Status key:
 57. **FIXED IN CODE — verification pending · P1** Add pagination or search to admin lists before they exceed the current record limits.
 58. **FIXED — current pass · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
 59. **FIXED — current pass · P1** Show an image preview after direct upload or pasting an HTTPS image URL.
-60. **TODO · P0** Add administrator MFA, a recovery procedure and a tested sign-out/session-expiry flow.
+60. **EXISTS · P0** Sign-out and session-expiry handling are implemented; verify them in a real browser. MFA and recovery access remain pending under item 93.
 
 ### G. Content management and media
 61. **TODO · P2** Add a structured editor for paragraphs, links and lists without allowing unsafe HTML.
