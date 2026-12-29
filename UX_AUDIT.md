@@ -15,7 +15,7 @@ Status key:
 1. **FIXED — current pass · P1** Make the first screen explain in one sentence what Maramadakki offers and who it serves.
 2. **FIXED — current pass · P1** Keep one dominant primary action (bus timings) and one secondary action (village updates); avoid competing buttons.
 3. **FIXED — current pass · P2** Add a compact “Explore the village” section index linking to the main services and community sections.
-4. **TODO · P1** Ensure every section has a useful empty state instead of a blank container.
+4. **FIXED — current pass · P1** Add bilingual empty states for public news, events, businesses, services, advertisements, gallery, videos and projects, with clear temporary-unavailable feedback on load failures.
 5. **FIXED — current pass · P1** Remove obsolete testing/demo announcement translations; the public news area keeps a clear empty state until real content is published.
 6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
 7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
@@ -65,7 +65,7 @@ Status key:
 43. **FIXED — current pass · P1** Include via-stops, route names and operator names in search matching.
 44. **FIXED — current pass · P1** Sort timetable departures chronologically within each destination group without altering the original time values.
 45. **FIXED — current pass · P0** Show a clear bilingual note that preserves the original Maramadakki timetable timings confirmed by the user, without falsely labelling the timings unverified.
-46. **TODO · P0** Confirm whether each bus runs daily, weekdays only, weekends or selected days; remove unsupported “daily” assumptions.
+46. **FIXED — current pass · P0** Stop preselecting every service day for new timetable entries; require the administrator to select only operator-confirmed days. Existing imported day metadata still needs separate confirmation.
 47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
 48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
 49. **TODO · P1** Add a route detail view with ordered stops, map links and a clear origin/destination.
@@ -147,6 +147,7 @@ Status key:
 - Bus search matches destination, bus number, route title and via-stop text; timetable rows are sorted chronologically without editing their source times.
 - Added public empty states for managed services, advertisements, gallery, videos and projects; managed media and target links now accept HTTPS URLs only.
 - Added a compact village section index and removed stale testing announcements from the Tamil translation dictionary.
+- Fixed the admin timetable HH:MM validation regex; new timetable entries now require explicit service-day selection, and the public events list includes currently ongoing events.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
