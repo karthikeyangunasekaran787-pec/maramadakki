@@ -1,0 +1,121 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://vrcitjefafdpigcsebiv.supabase.co',
+  'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv'
+);
+const el = (id) => document.getElementById(id);
+const loginPanel = el('adminLoginPanel');
+const dashboard = el('adminDashboard');
+const loginMessage = el('adminLoginMessage');
+const status = el('adminStatus');
+let operators = [], buses = [], routes = [], schedules = [];
+
+function message(node, text, state = '') {
+  node.textContent = text;
+  node.dataset.state = state;
+}
+function escapeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function requireAdmin(user) {
+  return user?.app_metadata?.role === 'admin';
+}
+function option(value, label) {
+  return '<option value="' + escapeText(value) + '">' + escapeText(label) + '</option>';
+}
+function renderList(id, items, label, deactivate) {
+  const host = el(id);
+  host.replaceChildren();
+  if (!items.length) { host.textContent = 'No records yet.'; return; }
+  items.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'admin-list-row';
+    const detail = document.createElement('span');
+    detail.textContent = label(item);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Deactivate';
+    button.addEventListener('click', () => deactivate(item));
+    row.append(detail, button);
+    host.appendChild(row);
+  });
+}
+async function loadAll() {
+  const [o,b,r,s] = await Promise.all([
+    supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
+    supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
+    supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
+    supabase.from('bus_schedules').select('id,departure_time,arrival_time,days_of_week,service_label,is_active,route_id,bus_id,routes(destination),buses(display_name)').order('departure_time')
+  ]);
+  for (const result of [o,b,r,s]) if (result.error) throw result.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[];
+  el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
+  el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
+  el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
+  renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
+  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
+  renderList('scheduleList',schedules.filter(x=>x.is_active),x=>x.routes?.destination+' · '+x.buses?.display_name+' · '+String(x.departure_time).slice(0,5)+(x.service_label?' · '+x.service_label:''),async x=>setActive('bus_schedules',x.id,false));
+}
+async function setActive(table,id,isActive) {
+  if (!confirm('Deactivate this record? It will no longer appear on the public timetable.')) return;
+  const {error}=await supabase.from(table).update({is_active:isActive}).eq('id',id);
+  if(error){message(status,error.message,'error');return;}
+  message(status,'Record updated.','success'); await loadAll();
+}
+async function runForm(formId, action) {
+  el(formId).addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=el(formId).querySelector('button[type=submit]');
+    button.disabled=true; message(status,'Saving…');
+    try { await action(); el(formId).reset(); message(status,'Saved successfully.','success'); await loadAll(); }
+    catch(error){message(status,error.message||'Could not save this record.','error');}
+    finally{button.disabled=false;}
+  });
+}
+runForm('operatorForm',async()=>{
+  const {error}=await supabase.from('bus_operators').insert({name:el('operatorName').value.trim(),operator_type:el('operatorType').value,phone:el('operatorPhone').value.trim()||null});
+  if(error)throw error;
+});
+runForm('busForm',async()=>{
+  const {error}=await supabase.from('buses').insert({display_name:el('busName').value.trim(),operator_id:el('busOperator').value||null,registration_number:el('busRegistration').value.trim()||null,bus_type:el('busType').value.trim()||null});
+  if(error)throw error;
+});
+runForm('routeForm',async()=>{
+  const origin=el('routeOrigin').value.trim(), destination=el('routeDestination').value.trim();
+  const via=el('routeVia').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const {error}=await supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via});
+  if(error)throw error;
+});
+runForm('scheduleForm',async()=>{
+  const days=Array.from(document.querySelectorAll('.admin-days input:checked')).map(x=>Number(x.value));
+  if(!days.length)throw new Error('Select at least one service day.');
+  const {error}=await supabase.from('bus_schedules').insert({route_id:el('scheduleRoute').value,bus_id:el('scheduleBus').value,departure_time:el('scheduleDeparture').value,arrival_time:el('scheduleArrival').value||null,days_of_week:days,service_label:el('scheduleLabel').value.trim()||null});
+  if(error)throw error;
+});
+
+el('adminLoginForm').addEventListener('submit',async event=>{
+  event.preventDefault(); const button=event.currentTarget.querySelector('button'); button.disabled=true;
+  message(loginMessage,'Signing in…');
+  try{
+    const {data,error}=await supabase.auth.signInWithPassword({email:el('adminEmail').value.trim(),password:el('adminPassword').value});
+    if(error)throw error;
+    if(!requireAdmin(data.user)){
+      await supabase.auth.signOut();
+      throw new Error('This account is not authorised as the platform administrator.');
+    }
+    await showDashboard(data.user);
+  }catch(error){message(loginMessage,error.message,'error');}
+  finally{button.disabled=false;}
+});
+async function showDashboard(user){
+  if(!requireAdmin(user)){loginPanel.hidden=false;dashboard.hidden=true;return;}
+  loginPanel.hidden=true;dashboard.hidden=false;
+  el('adminIdentity').textContent='Signed in: '+(user.email||'Administrator');
+  try{await loadAll();message(status,'Admin access verified.','success');}
+  catch(error){message(status,'Could not load admin data: '+error.message,'error');}
+}
+el('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';});
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await showDashboard(session.user);
