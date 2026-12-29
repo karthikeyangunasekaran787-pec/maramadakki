@@ -69,3 +69,8 @@
 .admin-edit-fields textarea{min-height:110px;resize:vertical}
 .admin-edit-actions{display:flex;justify-content:flex-end;gap:.7rem;flex-wrap:wrap}
 @media(max-width:560px){.admin-edit-fields{grid-template-columns:1fr}.admin-edit-fields label.wide{grid-column:auto}}
+
+.admin-record-search{display:grid;gap:.25rem;min-width:min(100%,280px);font-size:.82rem;font-weight:800;color:#294b38}
+.admin-record-search input{width:100%;min-height:42px;padding:.55rem .75rem;border:1px solid #b9cbbd;border-radius:9px;background:#fff;color:#173b2a;font:inherit}
+#adminRecordSearchStatus{margin:.25rem 0 .75rem}
+@media(max-width:680px){.admin-toolbar{align-items:stretch;flex-wrap:wrap}.admin-record-search{order:3;flex-basis:100%}}
