@@ -2495,3 +2495,82 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
   outline-offset:5px;
   border-radius:10px;
 }
+
+
+/* Maramadakki visual simplification pass — 29 Dec 2026
+   Reduce repeated navigation blocks and give the existing sections one calm,
+   consistent visual system. Content and the original bus timetable are untouched. */
+:root{
+  --primary:#176b46;
+  --secondary:#2b8067;
+  --accent:#e4ad42;
+  --text:#183629;
+  --page-gutter:clamp(1rem,4vw,3.25rem);
+  --content-width:74rem;
+}
+body{background:#f5f8f5;color:#20372b}
+.site-header{
+  min-height:68px;padding:.55rem clamp(.8rem,2.5vw,2rem);
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid #e5ece6;
+  box-shadow:0 5px 22px rgba(19,54,36,.07);
+}
+.main-nav{gap:.3rem .45rem;align-items:center}
+.main-nav a{
+  min-height:40px;display:inline-flex;align-items:center;
+  padding:.45rem .7rem;border-radius:10px;
+  font-size:.88rem;font-weight:700;box-shadow:none!important;
+}
+.main-nav a.active-link{background:#eaf4ed;color:#145d3d}
+.main-nav a:hover{background:#f0f5f1;color:#145d3d}
+.site-section{
+  min-height:0;padding:clamp(2.2rem,5vw,4.2rem) var(--page-gutter);
+}
+.site-section.active{animation:fadeIn .28s ease both}
+.section-heading{margin:0 auto 1.65rem;text-align:center}
+.section-heading h2{color:#174b35;letter-spacing:-.035em}
+.section-heading p{margin:.45rem auto 0;color:#607267}
+.community-card,.service-card,.business-card,.ad-card,.contact-box,
+.contact-card,.about-content,.map-container,.bus-destination-group{
+  border:1px solid #e2ebe4!important;border-radius:17px!important;
+  box-shadow:0 5px 18px rgba(24,55,38,.045)!important;
+}
+.community-card,.service-card,.business-card,.ad-card,.contact-box{
+  background:#fff;
+}
+.hero{height:min(78svh,720px);min-height:500px}
+.hero-overlay{padding:clamp(1rem,4vw,3rem)}
+.hero-card{max-width:850px}
+.village-name{font-size:clamp(2.8rem,8vw,5.4rem);letter-spacing:-.035em}
+.hero-tagline{max-width:38rem;margin:.65rem auto 0;font-size:clamp(1rem,2vw,1.2rem);line-height:1.55}
+.hero-action-btn{
+  background:#f0bd55;color:#183629;
+  box-shadow:0 10px 28px rgba(0,0,0,.2);
+}
+.hero-action-btn:hover{background:#ffd477}
+.village-explore{display:none!important}
+.site-footer .footer-nav{display:none!important}
+.site-footer{
+  margin-top:1.5rem!important;padding:.8rem 1rem!important;
+  background:#123d2b;
+}
+.site-footer .footer-content>p:first-child{font-size:.8rem}
+.site-footer .footer-note{font-size:.7rem}
+#bus .bus-overview{box-shadow:0 12px 28px rgba(16,62,45,.13)}
+#bus .bus-destination-group{background:#fff}
+#bus .bus-destination-group tbody tr{box-shadow:none}
+#bus .bus-destination-group tbody tr:hover{transform:none;box-shadow:0 4px 12px rgba(20,60,40,.06)}
+@media(max-width:768px){
+ .site-header{min-height:58px}
+ .main-nav{gap:.25rem}
+ .main-nav a{font-size:.8rem;padding:.4rem .55rem}
+ .hero{height:72svh;min-height:440px}
+ .site-section{padding:2.2rem 1rem}
+ .section-heading{margin-bottom:1.2rem}
+ .community-card,.service-card,.business-card,.ad-card,.contact-box{border-radius:14px!important}
+}
+@media(max-width:430px){
+ .hero{height:68svh;min-height:410px}
+ .hero-welcome{letter-spacing:.04em}
+ .hero-action-btn{width:auto;min-width:0}
+}
