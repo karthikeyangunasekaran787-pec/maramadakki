@@ -18,7 +18,49 @@ function message(node, text, state = '') {
 function escapeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function requireAdmin(user) {
+
+async function uploadVillageImage(file) {
+  if (!file) throw new Error('Choose an image first.');
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Image must be 5 MB or smaller.');
+  const extension = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+  const path = 'uploads/' + new Date().toISOString().slice(0,10) + '/' + crypto.randomUUID() + '.' + extension;
+  const { error } = await supabase.storage.from('village-media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('village-media').getPublicUrl(path);
+  if (!data?.publicUrl) throw new Error('Upload completed but the public image URL could not be created.');
+  return data.publicUrl;
+}
+function wireVillageImageUpload(fileInputId, urlInputId, statusId) {
+  const picker = el(fileInputId);
+  if (!picker) return;
+  picker.addEventListener('change', async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    const output = el(statusId);
+    const urlField = el(urlInputId);
+    picker.disabled = true;
+    if (output) output.textContent = 'Uploading image…';
+    try {
+      const url = await uploadVillageImage(file);
+      urlField.value = url;
+      if (output) output.textContent = 'Upload complete. Image URL added automatically.';
+      message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
+    } catch (error) {
+      if (output) output.textContent = error.message || 'Image upload failed.';
+      message(status, error.message || 'Image upload failed.', 'error');
+    } finally {
+      picker.disabled = false;
+      picker.value = '';
+    }
+  });
+}
+\nfunction requireAdmin(user) {
   return user?.app_metadata?.role === 'admin';
 }
 function option(value, label) {
@@ -296,7 +338,7 @@ function renderPlatformContent(){
   actions.append(edit,toggle,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
-el('platformContentForm')?.addEventListener('submit',async event=>{
+wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus');\nwireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus');\n\nel('platformContentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
  try{
   const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null;
