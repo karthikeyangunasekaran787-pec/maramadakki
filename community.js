@@ -16,7 +16,7 @@ function card(title, body, meta, imageUrl, kind = 'community') {
       const url = new URL(imageUrl);
       if (url.protocol === 'https:') {
         const image = document.createElement('img');
-        image.src = url.href; image.alt = String(title || 'Village news image'); image.loading = 'lazy';
+        image.src = url.href; image.alt = String(title || 'Village news image'); image.loading = 'lazy'; image.decoding = 'async';
         article.appendChild(image);
       }
     } catch (_) {}
