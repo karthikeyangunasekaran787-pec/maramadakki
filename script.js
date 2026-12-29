@@ -5,8 +5,16 @@ const exploreBtn = document.querySelector('.explore-btn');
 const logoEl = document.querySelector('.logo');
 if (logoEl) {
   logoEl.style.cursor = 'pointer';
-  logoEl.addEventListener('click', () => {
-    setActiveSection('home');
+  logoEl.setAttribute('role', 'link');
+  logoEl.setAttribute('tabindex', '0');
+  logoEl.setAttribute('aria-label', 'Maramadakki home');
+  const goHome = () => navigateToSection('home');
+  logoEl.addEventListener('click', goHome);
+  logoEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      goHome();
+    }
   });
 }
 
@@ -21,6 +29,14 @@ const setActiveSection = (targetId) => {
       link.dataset.target === targetId
     );
   });
+};
+
+const navigateToSection = (targetId) => {
+  if (!sections.some((section) => section.id === targetId)) return;
+  setActiveSection(targetId);
+  if (window.location.hash !== `#${targetId}`) {
+    window.history.pushState(null, '', `#${targetId}`);
+  }
 };
 
 navLinks.forEach((link) => {
@@ -122,7 +138,7 @@ if (menuToggle && mainNav) {
 }
 
 if (exploreBtn) {
-  exploreBtn.addEventListener('click', () => setActiveSection(exploreBtn.dataset.target || 'news'));
+  exploreBtn.addEventListener('click', () => navigateToSection(exploreBtn.dataset.target || 'news'));
 }
 
 // show main content as soon as DOM is ready (faster than waiting for all resources)
