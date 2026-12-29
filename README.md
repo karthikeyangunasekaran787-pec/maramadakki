@@ -18,7 +18,9 @@ A community information and village-development platform for Maramadakki. The ex
 - Supabase project connection using a browser-safe publishable key.
 - Supabase schema with Row Level Security for transport, content, complaint and project modules.
 - Database-backed recurring bus schedules with fallback to the original static timetable.
-- Admin sign-in page and dashboard for bus operators, buses, routes and schedules.
+- Admin sign-in page and dashboard for bus operators, buses, routes, schedules, trip dispatch and GPS device registration/revocation.
+- Deployed GPS ingestion Edge Function with one-time device tokens stored only as SHA-256 digests.
+- GitHub Actions static syntax and PWA manifest validation workflow.
 - 70 historical timetable entries imported across six routes/destinations.
 
 ## Important status and limitations
