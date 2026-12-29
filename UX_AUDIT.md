@@ -19,7 +19,7 @@ Status key:
 5. **FIXED — current pass · P1** Remove obsolete testing/demo announcement translations; the public news area keeps a clear empty state until real content is published.
 6. **FIXED IN CODE — verification pending · P2** Display database-maintained last-updated dates on timetable, news, events, business listings and managed public-service/content cards.
 7. **FIXED IN CODE — verification pending · P1** Distinguish verified information from community-submitted or unverified information.
-8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
+8. **FIXED IN CODE — verification pending · P2** Removed the duplicated homepage publication disclaimer and kept a distinct announcement placeholder; continue reviewing other sections for repeated copy.
 9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
 10. **FIXED — current pass · P2** Make the footer useful with working privacy, contact, about and navigation links.
 
@@ -39,7 +39,7 @@ Status key:
 21. **EXISTS · P1** Preserve the skip-to-content link and verify it is visible on keyboard focus.
 22. **FIXED — current pass · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
 23. **EXISTS · P1** Added stronger muted-text defaults and a `prefers-contrast: more` mode; measured WCAG contrast verification for every component/state remains required.
-24. **TODO · P2** Check heading order so each page has one clear H1 and logical H2/H3 nesting.
+24. **FIXED IN CODE — verification pending · P2** Added automated checks for one H1 per page and no skipped heading levels; real assistive-technology review remains pending.
 25. **FIXED — current pass · P1** Give the bus timetable search a visible programmatic label; business search already has a visible label.
 26. **EXISTS · P1** Use live status regions for upload, complaint, notification and admin save feedback; verify announcements with a screen reader.
 27. **FIXED — current pass · P2** Add meaningful alt text to dynamically rendered news and managed-content images.
@@ -49,7 +49,7 @@ Status key:
 
 ### D. Tamil and English experience
 31. **TODO · P1** Human-proofread every Tamil label, message, heading and button before launch.
-32. **TODO · P1** Translate all admin form labels, validation messages, list actions and confirmation prompts.
+32. **FIXED IN CODE — verification pending · P1** Expanded the Tamil dictionary for administrator forms, actions, upload feedback and status messages, and localised destructive/trip confirmation dialogs.
 33. **EXISTS · P1** Verify dynamic Tamil news, events, businesses and managed content switch correctly after language changes.
 34. **TODO · P2** Test Tamil font rendering, line wrapping and mixed Tamil/English text on low-cost Android devices.
 35. **FIXED — current pass · P1** Format dates, times and numbers consistently for Tamil and English locales.
@@ -132,6 +132,10 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Removed a repeated homepage publication disclaimer and replaced the second copy with a useful announcement placeholder.
+- Expanded administrator Tamil coverage for common form labels, navigation, CRUD actions, upload feedback and confirmation dialogs; browser verification of every dynamic string remains pending.
+
 
 - Added a public-site responsive quality layer covering 320–430px phones, tablet widths, short landscape screens, fluid content grids, safe image sizing, touch target sizing, keyboard focus visibility, stronger muted-text defaults, high-contrast preferences and reduced-motion behavior.
 - Added matching administrator responsive rules for narrow screens, landscape, long record text, admin navigation, list actions, dialogs, 16px form controls, high-contrast preferences and reduced motion. These are source-level changes; visual browser/device verification is still pending.
