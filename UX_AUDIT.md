@@ -26,7 +26,7 @@ Status key:
 ### B. Mobile navigation and responsive layout
 11. **EXISTS · P1** Verify the mobile menu opens and closes reliably on small Android screens.
 12. **FIXED — current pass · P1** Connect the menu button to the navigation with `aria-controls` and an explicit button type.
-13. **TODO · P1** Trap keyboard focus inside the open mobile menu and return focus to the menu button on close.
+13. **FIXED — current pass · P1** Trap Tab and Shift+Tab focus inside the open mobile menu; closing the menu returns focus to its toggle.
 14. **FIXED — current pass · P1** Ensure the horizontal navigation can be scrolled with touch without trapping page scroll.
 15. **TODO · P1** Test the page at 320, 360, 390 and 430 CSS-pixel widths.
 16. **TODO · P2** Test landscape orientation and tablet breakpoints, not just portrait mobile.
@@ -149,6 +149,7 @@ Status key:
 - Added a compact village section index and removed stale testing announcements from the Tamil translation dictionary.
 - Fixed the admin timetable HH:MM validation regex; new timetable entries now require explicit service-day selection, and the public events list includes currently ongoing events.
 - Hardened notification click handling so push payloads cannot navigate users to external origins.
+- Added a keyboard focus trap to the open mobile navigation; Escape and menu close return focus to the toggle.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
