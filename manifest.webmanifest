@@ -9,10 +9,10 @@
   "theme_color": "#145b42",
   "icons": [
     {
-      "src": "icons/maramadakki-icon.svg",
+      "src": "hero.jpeg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ],
   "shortcuts": [
