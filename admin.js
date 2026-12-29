@@ -190,7 +190,7 @@ function applyAdminRecordSearch(){
     record.hidden=!matches;
     if(matches)visible++;
   });
-  if(output)output.textContent=term?visible+' matching records in the loaded lists.':'Search covers the records currently loaded in this dashboard.';
+  if(output)output.textContent=document.documentElement.lang==='ta'?(term?'ஏற்றப்பட்ட பட்டியல்களில் '+visible+' பொருத்தமான பதிவுகள்.':'இந்த நிர்வாகப் பலகையில் தற்போது ஏற்றப்பட்ட பதிவுகளைத் தேடலாம்.'):(term?visible+' matching records in the loaded lists.':'Search covers the records currently loaded in this dashboard.');
 }
 el('adminRecordSearch')?.addEventListener('input',applyAdminRecordSearch);
 
