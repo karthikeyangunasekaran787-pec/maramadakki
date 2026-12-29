@@ -115,7 +115,7 @@ function renderDatabaseSchedules(rows) {
     const table = document.createElement('table');
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    [tr('Bus','பேருந்து'), tr('Departure','புறப்படும் நேரம்'), tr('Via','வழியாக'), tr('Service days','இயங்கும் நாட்கள்'), tr('Operator','இயக்குநர்')].forEach((label) => appendCell(headRow, label, true));
+    [tr('Bus','பேருந்து'), tr('Departure','புறப்படும் நேரம்'), tr('Arrival','வருகை நேரம்'), tr('Via','வழியாக'), tr('Service days','இயங்கும் நாட்கள்'), tr('Operator','இயக்குநர்')].forEach((label) => appendCell(headRow, label, true));
     thead.appendChild(headRow);
     table.appendChild(thead);
 
@@ -127,6 +127,7 @@ function renderDatabaseSchedules(rows) {
       const values = [
         bus.display_name || item.service_label || 'Bus',
         formatTime(item.departure_time),
+        item.arrival_time ? formatTime(item.arrival_time) : tr('Arrival not published','வருகை நேரம் வெளியிடப்படவில்லை'),
         item.service_label || (Array.isArray(route.via_stops) ? route.via_stops.join(', ') : ''),
         dayNames(item.days_of_week),
         operator.name || (operator.operator_type === 'government' ? tr('Government','அரசு') : operator.operator_type === 'private' ? tr('Private','தனியார்') : tr('Not specified','குறிப்பிடப்படவில்லை'))
