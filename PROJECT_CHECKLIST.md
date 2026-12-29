@@ -66,7 +66,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Add public event cards and admin event creation with dates, venue, Tamil/English text, and publish controls.
 - [x] Remove unverified sample notices from the homepage; show an empty state until real news is published.
 - [ ] Add scheduled publication, expiry, archive, correction/edit history, and source/last-verified metadata.
-- [ ] Add moderated image upload with file type/size checks and accessible alt text (currently HTTPS image URLs only).
+- [x] Add moderated image upload with file type/size checks, client-side resizing and WebP compression; informative alt-text entry is still pending.
 - [ ] Add emergency/service alerts with expiry and clear source/verification labels.
 
 ## 5. Local businesses and services
@@ -93,6 +93,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Add RLS policies so browser-side writes are still restricted to the admin claim.
 - [x] Add admin management for operators, buses, routes, and recurring schedules.
 - [ ] Complete real browser sign-in and permission tests after the updated site is deployed.
+- [x] Replace prompt-based content, route, bus and timetable edits with an accessible native edit dialog.
 - [x] Add admin news, events, business publication and private complaint review controls.
 - [ ] Enable MFA and test recovery process (requires Supabase plan/identity-provider capability and owner setup).
 - [ ] Add audit logs for all create/edit/deactivate/publish actions.
@@ -163,5 +164,6 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 ## Latest implementation notes (2026-12-29)
 - [x] Added admin attention counts for unpublished content, unresolved reports and GPS devices with no update in 10 minutes.
 - [x] Added a clear offline limitation notice for administrator and online-only actions.
+- [x] Replaced prompt-based admin editing with an accessible edit dialog and compressed images before upload.
 - [x] Added footer navigation, optional-notification consent explanation and matching Tamil translations.
 - [ ] Real Android/iOS, keyboard-only, push delivery, GPS operator pilot, MFA, retention, backup/restore and security acceptance tests remain release blockers.
