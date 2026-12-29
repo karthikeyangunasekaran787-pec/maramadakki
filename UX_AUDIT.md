@@ -68,7 +68,7 @@ Status key:
 46. **FIXED — current pass · P0** Stop preselecting every service day for new timetable entries; require the administrator to select only operator-confirmed days. Existing imported day metadata still needs separate confirmation.
 47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
 48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
-49. **TODO · P1** Add a route detail view with ordered stops, map links and a clear origin/destination.
+49. **FIXED — current pass · P1** Add a route detail view with ordered stops, map links and a clear origin/destination.
 50. **TODO · P0** Pilot GPS with a consenting operator and authorised device before advertising live tracking.
 
 ### F. Administrator dashboard and workflows
@@ -140,6 +140,7 @@ Status key:
 - Completed Tamil/English labels for bus destinations, government/private operator types, service-day labels and the main timetable empty states.
 - Added a bilingual public explanation of the community complaint statuses, explicitly distinguishing platform status from official government closure.
 - Added mobile-friendly Move up / Move down controls for ordering managed content in the administrator dashboard.
+- Added expandable bus route details with origin, destination, ordered via-stops and a Google Maps transit-directions link.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
