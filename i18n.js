@@ -13,6 +13,8 @@
   "To": "சேருமிடம்",
   "Via stops": "இடைநிறுத்தங்கள்",
   "Open route in Google Maps": "Google வரைபடத்தில் வழித்தடத்தைத் திறக்க",
+  "Search loaded records": "ஏற்றப்பட்ட பதிவுகளைத் தேடு",
+  "Bus, route, report reference or content": "பேருந்து, வழித்தடம், புகார் குறிப்பு எண் அல்லது உள்ளடக்கம்",
   "Needs attention": "கவனம் தேவை",
   "Items below are calculated from the records currently loaded in this dashboard.": "இந்த நிர்வாகப் பலகையில் தற்போது ஏற்றப்பட்ட பதிவுகளின் அடிப்படையில் கீழே உள்ள எண்ணிக்கைகள் கணக்கிடப்பட்டுள்ளன.",
   "Unpublished content awaiting review": "பரிசீலனைக்காக காத்திருக்கும் வெளியிடப்படாத உள்ளடக்கங்கள்",
