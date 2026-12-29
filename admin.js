@@ -271,13 +271,13 @@ function renderComplaints(){
   });
 }
 function localDateValue(value){return value?new Date(value).toISOString():null;}
-async function sendAdminPush(topic,title,body,url){
+async function sendAdminPush(topic,title,body,url,titleTa='',bodyTa=''){
  const {data:{session}}=await supabase.auth.getSession();
  if(!session?.access_token)throw new Error('Administrator session expired.');
  const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{
   method:'POST',
   headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},
-  body:JSON.stringify({topic,title:String(title||'Maramadakki update').slice(0,100),body:String(body||'There is a new village update.').slice(0,240),url})
+  body:JSON.stringify({topic,title:String(title||'Maramadakki update').slice(0,100),body:String(body||'There is a new village update.').slice(0,240),title_ta:String(titleTa||'').slice(0,100),body_ta:String(bodyTa||'').slice(0,240),url})
  });
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
@@ -299,7 +299,7 @@ function wireAdminForm(id, table, build){
         try{
           const title=payload.title;
           const summary=table==='news'?payload.body:payload.description;
-          const result=await sendAdminPush(table==='news'?'news':'events',title,summary||title,table==='news'?'/#news':'/#events');
+          const result=await sendAdminPush(table==='news'?'news':'events',title,summary||title,table==='news'?'/#news':'/#events',payload.title_ta,table==='news'?payload.body_ta:payload.description_ta);
           notice=' Push notifications sent to '+result.sent+' devices.';
         }catch(pushError){notice=' Content saved, but notification failed: '+pushError.message;}
       }
@@ -355,7 +355,7 @@ if(pushForm)pushForm.addEventListener('submit',async event=>{
  const payload={topic:el('pushTopic').value,title:el('pushTitle').value.trim(),body:el('pushBody').value.trim(),url:el('pushUrl').value.trim()||'/'};
  const button=pushForm.querySelector('button[type="submit"]');button.disabled=true;
  try{
-  const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},body:JSON.stringify(payload)});
+  const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},body:JSON.stringify({...payload,title_ta:el('pushTitleTa').value.trim(),body_ta:el('pushBodyTa').value.trim()})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
   message(output,'Sent: '+result.sent+' · Failed: '+result.failed+' · Expired devices removed: '+result.expired,'success');
