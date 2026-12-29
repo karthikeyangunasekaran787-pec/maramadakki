@@ -33,6 +33,7 @@
   "No internet connection": "இணைய இணைப்பு இல்லை",
   "The internet connection is unavailable. Previously visited pages may still be available. Please reconnect and try again.": "இணைய இணைப்பு இல்லை. முன்பு திறந்த பக்கங்கள் கிடைக்கலாம். இணையத்தை மீண்டும் இணைத்து முயற்சிக்கவும்.",
   "Try again": "மீண்டும் முயற்சிக்கவும்",
+  "The internet connection is unavailable. Previously visited public pages may still be available. Administrator sign-in, database changes, uploads, reports and notifications require an internet connection. Please reconnect and try again.": "இணைய இணைப்பு இல்லை. முன்பு பார்வையிட்ட பொதுப் பக்கங்கள் கிடைக்கலாம். நிர்வாகி உள்நுழைவு, தரவுத்தள மாற்றங்கள், பதிவேற்றங்கள், புகார்கள் மற்றும் அறிவிப்புகளுக்கு இணைய இணைப்பு அவசியம். மீண்டும் இணையத்தை இணைத்து முயற்சிக்கவும்.",
 
   "LOCAL BUSINESS · COMMUNITY PROMOTION": "உள்ளூர் வணிகம் · சமூக விளம்பரம்",
   "Advertise in Maramadakki": "மரமடக்கியில் விளம்பரம் செய்யுங்கள்",
