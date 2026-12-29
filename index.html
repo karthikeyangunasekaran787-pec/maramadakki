@@ -113,7 +113,7 @@
         </div>
 
         <div class="announcements-carousel" aria-live="polite">
-          <div class="announcement-board">No verified announcements have been published yet.</div>
+          <div class="announcement-board">Announcements are reviewed for publication by the platform administrator; this does not mean every detail has been independently verified.</div>
         </div>
       </section>
 
@@ -149,6 +149,16 @@
             <li><strong>Rejected:</strong> The report was not accepted for follow-up on this platform.</li>
           </ul>
         </details>
+        <section class="complaint-lookup" aria-labelledby="complaintLookupTitle">
+          <h3 id="complaintLookupTitle">Check an existing report</h3>
+          <p>Enter the reference shown after submission. Only the report status and dates are displayed; contact details and private notes are never returned.</p>
+          <form id="complaintLookupForm" class="community-form">
+            <label for="complaintLookupReference">Report reference</label>
+            <input id="complaintLookupReference" name="reference_code" type="text" inputmode="text" autocomplete="off" maxlength="19" placeholder="MM-0123456789" pattern="MM-[A-Fa-f0-9]{10,16}" required>
+            <button type="submit">Check report status</button>
+          </form>
+          <div id="complaintLookupResult" role="status" aria-live="polite" aria-atomic="true"></div>
+        </section>
         <p class="privacy-note">Please do not submit emergencies, passwords, identity documents, or sensitive personal information. Your contact details are private to the administrator and are not shown publicly.</p>
       </section>
       <section id="about" class="site-section">
