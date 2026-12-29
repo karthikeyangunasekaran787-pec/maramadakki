@@ -25,7 +25,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Human-proofread every Tamil translation and test dynamic messages on Android/iOS devices.
 - [ ] Add a consistent mobile-first design system, clear section hierarchy, loading/empty/error states, and accessible contrast.
 - [ ] Verify all internal navigation, external links, images, gallery, video, contact details, and mobile layouts.
-- [x] Add a privacy notice and clear independent community-platform disclaimer.\n- [ ] Finalise and publish a retention/deletion schedule only after database/storage retention behavior is confirmed; a full terms-of-use page remains pending.
+- [x] Add a privacy notice and clear independent community-platform disclaimer.
+- [ ] Finalise and publish a retention/deletion schedule only after database/storage retention behavior is confirmed; a full terms-of-use page remains pending.
 - [x] Add favicon and scalable PWA app icon.
 - [ ] Review sitemap, robots rules and canonical URL. Basic description, robots and social-sharing metadata are now present.
 - [ ] Run performance, accessibility, broken-link, and cross-browser checks on real devices; static responsive safeguards are in place.
@@ -157,4 +158,10 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - **Community beta:** Fully bilingual content, verified timetable, notices/events/business directory, safe complaint workflow.
 - **GPS pilot:** Operator consent, device authentication, live map, stale-state handling, and pilot validation.
 - **Public launch:** Security review, backups/restore test, accessibility/performance checks, deployment verification, and documented support process.
-\n\n## Latest implementation notes (2026-12-29)\n- [x] Added admin attention counts for unpublished content, unresolved reports and GPS devices with no update in 10 minutes.\n- [x] Added a clear offline limitation notice for administrator and online-only actions.\n- [x] Added footer navigation, optional-notification consent explanation and matching Tamil translations.\n- [ ] Real Android/iOS, keyboard-only, push delivery, GPS operator pilot, MFA, retention, backup/restore and security acceptance tests remain release blockers.\n
+
+
+## Latest implementation notes (2026-12-29)
+- [x] Added admin attention counts for unpublished content, unresolved reports and GPS devices with no update in 10 minutes.
+- [x] Added a clear offline limitation notice for administrator and online-only actions.
+- [x] Added footer navigation, optional-notification consent explanation and matching Tamil translations.
+- [ ] Real Android/iOS, keyboard-only, push delivery, GPS operator pilot, MFA, retention, backup/restore and security acceptance tests remain release blockers.
