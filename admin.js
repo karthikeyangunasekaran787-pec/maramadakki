@@ -271,6 +271,19 @@ function renderComplaints(){
   });
 }
 function localDateValue(value){return value?new Date(value).toISOString():null;}
+async function sendAdminPush(topic,title,body,url){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session?.access_token)throw new Error('Administrator session expired.');
+ const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify({topic,title:String(title||'Maramadakki update').slice(0,100),body:String(body||'There is a new village update.').slice(0,240),url})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
+ return result;
+}
+
 function wireAdminForm(id, table, build){
   const form=el(id);if(!form)return;
   form.addEventListener('submit',async event=>{
@@ -280,7 +293,17 @@ function wireAdminForm(id, table, build){
       if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
       if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
       const {error}=await supabase.from(table).insert(payload);if(error)throw error;
-      form.reset();message(status,'Saved successfully.','success');await loadAll();
+      let notice='';
+      const shouldNotify=table==='news'?el('newsNotify')?.checked:table==='events'?el('eventNotify')?.checked:false;
+      if(payload.is_published&&shouldNotify&&(table==='news'||table==='events')){
+        try{
+          const title=payload.title;
+          const summary=table==='news'?payload.body:payload.description;
+          const result=await sendAdminPush(table==='news'?'news':'events',title,summary||title,table==='news'?'/#news':'/#events');
+          notice=' Push notifications sent to '+result.sent+' devices.';
+        }catch(pushError){notice=' Content saved, but notification failed: '+pushError.message;}
+      }
+      form.reset();message(status,'Saved successfully.'+notice,'success');await loadAll();
     }catch(error){message(status,error.message||'Save failed.','error');}
     finally{button.disabled=false;}
   });
