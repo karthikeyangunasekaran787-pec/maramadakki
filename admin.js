@@ -126,6 +126,7 @@ async function loadAll() {
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false),async x=>editRecord('buses',x,[['display_name','Bus name / number'],['registration_number','Registration number'],['bus_type','Bus type']]),'buses');
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false),async x=>{const origin=prompt('Origin',x.origin);if(origin===null)return;const destination=prompt('Destination',x.destination);if(destination===null)return;const via=prompt('Via stops (comma separated)',(x.via_stops||[]).join(', '));if(via===null)return;const {error}=await supabase.from('routes').update({origin:origin.trim(),destination:destination.trim(),name:origin.trim()+' to '+destination.trim(),via_stops:via.split(',').map(v=>v.trim()).filter(Boolean)}).eq('id',x.id);if(error){message(status,error.message,'error');return;}message(status,'Route updated.','success');await loadAll();},'routes');
 
+  renderAdminAttention();
   renderTrips();
   renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
   renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
@@ -164,6 +165,35 @@ async function loadAll() {
       await loadAll();
     }
   , 'bus_schedules');
+}
+
+function renderAdminAttention(){
+  const host=el('adminAttentionList');
+  if(!host)return;
+  host.replaceChildren();
+  const unpublished=[
+    ...newsItems.filter(item=>!item.is_published),
+    ...events.filter(item=>!item.is_published),
+    ...businesses.filter(item=>!item.is_published),
+    ...platformContent.filter(item=>!item.is_published)
+  ].length;
+  const unresolved=complaints.filter(item=>!['resolved','rejected'].includes(item.status)).length;
+  const cutoff=Date.now()-10*60*1000;
+  const disconnected=gpsDevices.filter(device=>!device.last_seen_at||new Date(device.last_seen_at).getTime()<cutoff).length;
+  const items=[
+    [unpublished,'Unpublished content awaiting review'],
+    [unresolved,'Community reports not yet closed'],
+    [disconnected,'GPS devices with no update in the last 10 minutes']
+  ];
+  items.forEach(([count,label])=>{
+    const li=document.createElement('li');
+    const strong=document.createElement('strong');strong.textContent=String(count);
+    li.append(strong,document.createTextNode(' '+label));
+    host.appendChild(li);
+  });
+  if(items.every(([count])=>count===0)){
+    const li=document.createElement('li');li.textContent='No pending items were found in the records currently loaded.';host.appendChild(li);
+  }
 }
 
 function renderTrips(){
