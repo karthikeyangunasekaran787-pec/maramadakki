@@ -91,7 +91,7 @@ Status key:
 65. **FIXED — current pass · P1** Provide a visual preview for uploaded news and managed-section images.
 66. **FIXED — current pass · P1** Resize/compress large images before upload and generate appropriate display sizes.
 67. **TODO · P1** Require useful alternative text for informative images.
-68. **TODO · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
+68. **FIXED — current pass · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
 69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
 70. **FIXED — current pass · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
 
@@ -142,6 +142,7 @@ Status key:
 - Added mobile-friendly Move up / Move down controls for ordering managed content in the administrator dashboard.
 - Added expandable bus route details with origin, destination, ordered via-stops and a Google Maps transit-directions link.
 - Displayed arrival times as a separate field and labelled absent arrival data as “Arrival not published”; no arrival estimate is fabricated.
+- Warned administrators when an uploaded image has low pixel dimensions or an extreme aspect ratio, and retained compression fallback behavior.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
