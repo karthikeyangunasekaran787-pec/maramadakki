@@ -7,3 +7,12 @@
 .admin-complaint h3{margin:.1rem 0 .5rem;color:#145b42}
 .admin-complaint .admin-row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 .admin-complaint input{min-width:180px;flex:1}
+
+.admin-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.admin-brand>img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid #e1e9e2;padding:4px}
+.admin-brand h1{line-height:1.2;color:#174d35}
+.admin-header-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-header-actions button{min-height:42px;border:1px solid #cbd9cf;border-radius:10px;background:#fff;color:#155b3c;padding:8px 14px;font:inherit;font-weight:700}
+.admin-header-actions a{padding:8px 12px;border-radius:10px;background:#eaf3ed;text-decoration:none}
+.admin-page{font-family:"Noto Sans Tamil","Nunito",system-ui,sans-serif!important}
+@media(max-width:650px){.admin-header{align-items:flex-start;padding:1rem .25rem;gap:.8rem}.admin-brand{gap:10px}.admin-brand>img{width:50px;height:50px}.admin-header-actions{width:100%;justify-content:space-between}}
