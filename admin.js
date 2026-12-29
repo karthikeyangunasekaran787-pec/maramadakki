@@ -432,7 +432,7 @@ function renderContentList(hostId, items, label, table) {
   if(!items.length){host.textContent='No records yet.';return;}
   items.forEach(item=>{
     const row=document.createElement('div');row.className='admin-list-row';
-    const detail=document.createElement('span');detail.textContent=label(item);
+    const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+label(item);
     const actions=document.createElement('span');actions.className='admin-row-actions';
     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
     edit.addEventListener('click',()=>editContent(table,item));
@@ -442,9 +442,11 @@ function renderContentList(hostId, items, label, table) {
       if(error){message(status,error.message,'error');return;}
       message(status,'Publication status updated.','success');await loadAll();
     });
+    const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';
+    archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from(table).update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Record restored.':'Record archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
     const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
     remove.addEventListener('click',()=>deleteRecord(table,item.id,label(item)));
-    actions.append(edit,button,remove);row.append(detail,actions);host.appendChild(row);
+    actions.append(edit,button,archive,remove);row.append(detail,actions);host.appendChild(row);
   });
 }
 
@@ -452,7 +454,7 @@ function renderPlatformContent(){
  const host=el('platformContentList');if(!host)return;host.replaceChildren();
  if(!platformContent.length){host.textContent='No extra website content yet.';return;}
  platformContent.forEach(item=>{
-  const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
+  const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
   const actions=document.createElement('span');actions.className='admin-row-actions';
   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
    const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
@@ -466,8 +468,9 @@ function renderPlatformContent(){
   const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='Move up';moveUp.setAttribute('aria-label','Move '+item.title+' up');moveUp.addEventListener('click',async()=>{moveUp.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)-1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveUp.disabled=false;}});
   const moveDown=document.createElement('button');moveDown.type='button';moveDown.textContent='Move down';moveDown.setAttribute('aria-label','Move '+item.title+' down');moveDown.addEventListener('click',async()=>{moveDown.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)+1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveDown.disabled=false;}});
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{const {error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id);if(error){message(status,error.message,'error');return;}await loadAll();});
+  const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from('platform_content').update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Content restored.':'Content archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';remove.addEventListener('click',()=>deleteRecord('platform_content',item.id,item.title));
-  actions.append(edit,moveUp,moveDown,toggle,remove);row.append(detail,actions);host.appendChild(row);
+  actions.append(edit,moveUp,moveDown,toggle,archive,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
 wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus', 'newsImagePreview');
