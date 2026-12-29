@@ -6,6 +6,7 @@ const supabase = createClient(
 );
 const el = (id) => document.getElementById(id);
 const adminLocale=()=>document.documentElement.lang==='ta'?'ta-IN':'en-IN';
+const adminText=(english,tamil)=>document.documentElement.lang==='ta'?tamil:english;
 const formatAdminDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString(adminLocale(),{dateStyle:'medium',timeStyle:'short'});};
 const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
