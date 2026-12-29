@@ -172,6 +172,7 @@ jobs:
           test -f supabase/migrations/202612290005_admin_audit_trail.sql
           test -f supabase/migrations/202612290012_public_content_metadata_archive.sql
           test -f supabase/migrations/202612290013_scheduled_publication_expiry.sql
+          test -f supabase/migrations/202612290014_atomic_push_subscription_rate_limit.sql
           test -f supabase/functions/push-subscribe/index.ts
           test -f supabase/functions/push-send/index.ts
           test -f app.js
@@ -194,6 +195,18 @@ jobs:
               if (!fs.existsSync(src)) throw new Error(file + ' missing script: ' + src);
             }
           }
+          NODE
+
+      - name: Validate atomic push subscription rate limiting
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const edge = fs.readFileSync('supabase/functions/push-subscribe/index.ts', 'utf8');
+          const migration = fs.readFileSync('supabase/migrations/202612290014_atomic_push_subscription_rate_limit.sql', 'utf8');
+          if (!edge.includes('admin.rpc("consume_api_rate_limit"')) throw new Error('Push subscription endpoint must use the database-atomic rate limiter');
+          if (!edge.includes('p_scope:"push-subscribe",p_ip_hash:ipHash,p_window_seconds:3600,p_maximum:10')) throw new Error('Push subscription rate limit must remain 10 attempts per hour');
+          if (!migration.includes("'push-subscribe'") || !migration.includes('pg_advisory_xact_lock')) throw new Error('Push subscription migration must allow and serialize this rate-limit scope');
+          if (!edge.includes('join("");')) throw new Error('Rate-limit identity must be a 64-character hexadecimal SHA-256 digest');
           NODE
 
       - name: Validate streamed request body limits
