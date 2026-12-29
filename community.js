@@ -83,24 +83,105 @@ async function loadCommunityContent() {
     renderManagedContent(managedResult.data || []);
   } catch (error) {
     console.error('Could not load community content:', error);
+    if (newsHost) newsHost.textContent = text('News is temporarily unavailable.', 'செய்திகள் தற்காலிகமாக கிடைக்கவில்லை.');
     if (eventsHost) eventsHost.textContent = text('Events are temporarily unavailable.', 'நிகழ்வுகள் தற்காலிகமாக கிடைக்கவில்லை.');
     if (businessHost) businessHost.textContent = text('Business listings are temporarily unavailable.', 'வணிகப் பட்டியல் தற்காலிகமாக கிடைக்கவில்லை.');
   }
 }
 
 
-function renderManagedContent(items){
- const hosts={service:byId('managedServices'),advertisement:byId('managedAdvertisements'),gallery:byId('managedGallery'),video:byId('managedVideos'),project:byId('managedProjects')};
- Object.values(hosts).forEach(host=>host?.replaceChildren());
- (items||[]).forEach(item=>{
-  const title=language()==='ta'&&item.title_ta?item.title_ta:item.title||'',body=language()==='ta'&&item.description_ta?item.description_ta:item.description||'',host=hosts[item.content_type];if(!host)return;
-  if(item.content_type==='gallery'){if(!item.image_url)return;const figure=document.createElement('figure'),img=document.createElement('img');img.src=item.image_url;img.alt=title;img.loading='lazy';figure.appendChild(img);if(title){const cap=document.createElement('figcaption');cap.textContent=title;figure.appendChild(cap);}host.appendChild(figure);return;}
-  const article=document.createElement('article');article.className=item.content_type==='service'?'service-card community-card':'community-card';
-  if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt=title||'Village content image';img.loading='lazy';article.appendChild(img);}
-  const heading=document.createElement('h3');heading.textContent=title;const desc=document.createElement('p');desc.textContent=body;article.append(heading,desc);
-  const meta=document.createElement('p');meta.className='community-meta';meta.textContent=[item.category,item.location_text].filter(Boolean).join(' · ');if(meta.textContent)article.appendChild(meta);
-  if(item.target_url){const link=document.createElement('a');link.href=item.target_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.content_type==='video'?text('Watch video','காணொளியைப் பார்க்க'):text('Learn more','மேலும் அறிய');article.appendChild(link);}host.appendChild(article);
- });
+function safeHttpsUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' ? url.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function renderManagedContent(items) {
+  const hosts = {
+    service: byId('managedServices'),
+    advertisement: byId('managedAdvertisements'),
+    gallery: byId('managedGallery'),
+    video: byId('managedVideos'),
+    project: byId('managedProjects')
+  };
+  Object.values(hosts).forEach(host => host?.replaceChildren());
+  const counts = { service: 0, advertisement: 0, gallery: 0, video: 0, project: 0 };
+
+  (items || []).forEach(item => {
+    const host = hosts[item.content_type];
+    if (!host) return;
+    const title = language() === 'ta' && item.title_ta ? item.title_ta : item.title || '';
+    const body = language() === 'ta' && item.description_ta ? item.description_ta : item.description || '';
+    const imageUrl = safeHttpsUrl(item.image_url);
+    const targetUrl = safeHttpsUrl(item.target_url);
+
+    if (item.content_type === 'gallery') {
+      if (!imageUrl) return;
+      const figure = document.createElement('figure');
+      const img = document.createElement('img');
+      img.src = imageUrl;
+      img.alt = title || text('Village gallery image', 'கிராமப் புகைப்படம்');
+      img.loading = 'lazy';
+      figure.appendChild(img);
+      if (title) {
+        const caption = document.createElement('figcaption');
+        caption.textContent = title;
+        figure.appendChild(caption);
+      }
+      host.appendChild(figure);
+      counts.gallery++;
+      return;
+    }
+
+    const article = document.createElement('article');
+    article.className = item.content_type === 'service' ? 'service-card community-card' : 'community-card';
+    if (imageUrl) {
+      const img = document.createElement('img');
+      img.src = imageUrl;
+      img.alt = title || text('Village content image', 'கிராம உள்ளடக்கப் படம்');
+      img.loading = 'lazy';
+      article.appendChild(img);
+    }
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const desc = document.createElement('p');
+    desc.textContent = body;
+    article.append(heading, desc);
+
+    const meta = document.createElement('p');
+    meta.className = 'community-meta';
+    meta.textContent = [item.category, item.location_text].filter(Boolean).join(' · ');
+    if (meta.textContent) article.appendChild(meta);
+
+    if (targetUrl) {
+      const link = document.createElement('a');
+      link.href = targetUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.content_type === 'video'
+        ? text('Watch video', 'காணொளியைப் பார்க்க')
+        : text('Learn more', 'மேலும் அறிய');
+      article.appendChild(link);
+    }
+    host.appendChild(article);
+    counts[item.content_type]++;
+  });
+
+  const emptyMessages = {
+    service: ['Public service information will be added after review.', 'பரிசீலனைக்குப் பிறகு பொது சேவைத் தகவல்கள் சேர்க்கப்படும்.'],
+    advertisement: ['No approved advertisements yet.', 'ஒப்புதல் பெற்ற விளம்பரங்கள் இன்னும் இல்லை.'],
+    gallery: ['Village photos will appear here after approval.', 'ஒப்புதல் கிடைத்த பிறகு கிராமப் புகைப்படங்கள் இங்கே காட்டப்படும்.'],
+    video: ['No village videos have been published yet.', 'கிராமக் காணொளிகள் இன்னும் வெளியிடப்படவில்லை.'],
+    project: ['Development project updates will appear here when published.', 'வெளியிடப்படும் போது வளர்ச்சித் திட்டத் தகவல்கள் இங்கே காட்டப்படும்.']
+  };
+  Object.entries(hosts).forEach(([kind, host]) => {
+    if (host && counts[kind] === 0) {
+      host.textContent = text(emptyMessages[kind][0], emptyMessages[kind][1]);
+    }
+  });
 }
 
 function renderBusinesses() {
