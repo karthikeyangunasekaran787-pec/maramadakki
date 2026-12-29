@@ -16,7 +16,7 @@ function card(title, body, meta, imageUrl, kind = 'community') {
       const url = new URL(imageUrl);
       if (url.protocol === 'https:') {
         const image = document.createElement('img');
-        image.src = url.href; image.alt = ''; image.loading = 'lazy';
+        image.src = url.href; image.alt = String(title || 'Village news image'); image.loading = 'lazy';
         article.appendChild(image);
       }
     } catch (_) {}
@@ -36,7 +36,7 @@ async function loadCommunityContent() {
   try {
     const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
       supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
-      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).order('starts_at', { ascending: true }).limit(30),
+      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).gte('starts_at', new Date().toISOString()).order('starts_at', { ascending: true }).limit(30),
       supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),
       supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
@@ -96,10 +96,10 @@ function renderManagedContent(items){
   const title=language()==='ta'&&item.title_ta?item.title_ta:item.title||'',body=language()==='ta'&&item.description_ta?item.description_ta:item.description||'',host=hosts[item.content_type];if(!host)return;
   if(item.content_type==='gallery'){if(!item.image_url)return;const figure=document.createElement('figure'),img=document.createElement('img');img.src=item.image_url;img.alt=title;img.loading='lazy';figure.appendChild(img);if(title){const cap=document.createElement('figcaption');cap.textContent=title;figure.appendChild(cap);}host.appendChild(figure);return;}
   const article=document.createElement('article');article.className=item.content_type==='service'?'service-card community-card':'community-card';
-  if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt='';img.loading='lazy';article.appendChild(img);}
+  if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt=title||'Village content image';img.loading='lazy';article.appendChild(img);}
   const heading=document.createElement('h3');heading.textContent=title;const desc=document.createElement('p');desc.textContent=body;article.append(heading,desc);
   const meta=document.createElement('p');meta.className='community-meta';meta.textContent=[item.category,item.location_text].filter(Boolean).join(' · ');if(meta.textContent)article.appendChild(meta);
-  if(item.target_url){const link=document.createElement('a');link.href=item.target_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=text('Learn more','மேலும் அறிய');article.appendChild(link);}host.appendChild(article);
+  if(item.target_url){const link=document.createElement('a');link.href=item.target_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.content_type==='video'?text('Watch video','காணொளியைப் பார்க்க'):text('Learn more','மேலும் அறிய');article.appendChild(link);}host.appendChild(article);
  });
 }
 
