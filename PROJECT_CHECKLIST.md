@@ -51,7 +51,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Add admin trip dispatch controls; ingestion accepts updates only for a running trip assigned to that device's bus.
 - [x] Validate coordinates, timestamps, speed, trip association, out-of-order updates, and a minimum update interval.
 - [ ] Add retention and cleanup policy for raw location history.
-- [ ] Build a map with LIVE / STALE / SCHEDULED / REPORTED / CANCELLED / UNAVAILABLE states and last-updated timestamps.
+- [x] Add a public live-position panel with LIVE / STALE labels, route, speed, last-updated time and map links. The panel remains empty when no authenticated GPS feed is active.
+- [ ] Add a full interactive route map with scheduled/reported/cancelled/unavailable trip states and last-updated timestamps.
 - [ ] Add route progress, estimated arrival only when supported by adequate data, and service alerts.
 - [ ] Pilot with at least one consenting operator and real vehicle before public launch.
 
