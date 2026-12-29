@@ -1895,3 +1895,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .site-header>.main-nav{max-height:50px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Navigation usability patch: keep every destination reachable on narrow screens. */
+.site-header>.main-nav{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:.35rem!important;
+  width:100%;
+  min-width:0;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#9bb9a5 #edf3ee;
+  white-space:nowrap;
+  touch-action:pan-x pan-y;
+  padding:.15rem .1rem .4rem!important;
+}
+.site-header>.main-nav a{
+  flex:0 0 auto!important;
+  white-space:nowrap;
+  scroll-snap-align:start;
+}
+.site-header>.main-nav::-webkit-scrollbar{height:4px}
+.site-header>.main-nav::-webkit-scrollbar-track{background:#edf3ee;border-radius:99px}
+.site-header>.main-nav::-webkit-scrollbar-thumb{background:#9bb9a5;border-radius:99px}
+@media(max-width:768px){
+  .site-header>.main-nav{max-height:52px!important}
+  .site-header>.main-nav a{min-height:40px!important;display:inline-flex;align-items:center}
+}
+@media(min-width:769px){
+  .site-header>.main-nav{max-height:54px!important}
+}
