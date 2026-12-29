@@ -271,46 +271,127 @@
   "Send notification": "அறிவிப்பை அனுப்பு",
   "Maramadakki has been installed.": "மரமடக்கி செயலி நிறுவப்பட்டது."
 };
-  const reverse = Object.fromEntries(Object.entries(dictionary).map(([en,ta])=>[ta,en]));
-  const key = 'maramadakki-language';
-  let language = localStorage.getItem(key) === 'ta' ? 'ta' : 'en';
-  const normal = value => value.replace(/\s+/g,' ').trim();
-  function translateTextNodes(root=document.body) {
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-    const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(node=>{
-      const original=node.nodeValue; const clean=normal(original);
-      let translated=language==='ta'?dictionary[clean]:reverse[clean];
-      if(!translated && language==='ta' && /^MARAMADAKKI To (.+)$/i.test(clean)) translated='மரமடக்கியிலிருந்து '+clean.replace(/^MARAMADAKKI To /i,'')+'-க்கு';
-      if(!translated && language==='en' && /^மரமடக்கியிலிருந்து (.+)-க்கு$/.test(clean)) translated='MARAMADAKKI To '+clean.replace(/^மரமடக்கியிலிருந்து /,'').replace(/-க்கு$/,'');
-      if(translated) node.nodeValue=original.replace(clean,translated);
-    });
-    root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],img[alt]').forEach(node=>{
-      ['placeholder','aria-label','alt'].forEach(attr=>{
-        const value=node.getAttribute(attr); if(!value)return;
-        const translated=language==='ta'?dictionary[value]:reverse[value];
-        if(translated)node.setAttribute(attr,translated);
+
+  Object.assign(dictionary, {
+    "🏠 Home":"🏠 முகப்பு","📰 News":"📰 செய்திகள்","📅 Events":"📅 நிகழ்வுகள்",
+    "🏪 Businesses":"🏪 வணிகங்கள்","📝 Complaints":"📝 புகார்கள்","ℹ️ About":"ℹ️ அறிமுகம்",
+    "🕒 Bus Timings":"🕒 பேருந்து நேரங்கள்","🏢 Public Services":"🏢 பொது சேவைகள்",
+    "📣 Advertisements":"📣 விளம்பரங்கள்","🎥 Village Video":"🎥 கிராமக் காணொளி",
+    "🖼️ Gallery":"🖼️ புகைப்படத் தொகுப்பு","📧 Contact":"📧 தொடர்பு",
+    "No upcoming events have been published yet.":"வரவிருக்கும் நிகழ்வுகள் எதுவும் இதுவரை வெளியிடப்படவில்லை.",
+    "Events are temporarily unavailable.":"நிகழ்வுகள் தற்காலிகமாகக் கிடைக்கவில்லை.",
+    "Business listings are temporarily unavailable.":"வணிகப் பட்டியல் தற்காலிகமாகக் கிடைக்கவில்லை.",
+    "No matching businesses found.":"பொருந்தும் வணிகங்கள் எதுவும் இல்லை.",
+    "Call business":"வணிகத்தைத் தொடர்பு கொள்ளுங்கள்",
+    "No live bus positions are available yet.":"நேரலை பேருந்து இருப்பிடங்கள் இதுவரை இல்லை.",
+    "Search by destination or bus name...":"செல்லுமிடம் அல்லது பேருந்துப் பெயரைத் தேடுங்கள்...",
+    "No records yet.":"பதிவுகள் எதுவும் இல்லை.",
+    "No community reports have been submitted.":"சமூகப் புகார்கள் எதுவும் சமர்ப்பிக்கப்படவில்லை.",
+    "Saved successfully.":"வெற்றிகரமாகச் சேமிக்கப்பட்டது.",
+    "Saving…":"சேமிக்கப்படுகிறது…",
+    "Signing in…":"உள்நுழைகிறது…",
+    "Could not load admin data:":"நிர்வாகத் தரவை ஏற்ற முடியவில்லை:",
+    "Not authorised":"அனுமதி இல்லை",
+    "Install Maramadakki App":"மரமடக்கி செயலியை நிறுவு",
+    "Enable notifications":"அறிவிப்புகளை இயக்கு",
+    "Turn off notifications":"அறிவிப்புகளை நிறுத்து",
+    "Choose the notifications you want":"உங்களுக்கு வேண்டிய அறிவிப்புகளைத் தேர்ந்தெடுக்கவும்"
+  });
+
+  const reverse = new Map();
+  Object.entries(dictionary).forEach(([english,tamil]) => {
+    if (!reverse.has(tamil)) reverse.set(tamil, english);
+  });
+  const storageKey = 'maramadakki-language';
+  let language = localStorage.getItem(storageKey) === 'ta' ? 'ta' : 'en';
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
+  const normalize = value => String(value).replace(/\\s+/g, ' ').trim();
+
+  function translateNode(node) {
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+    const original = originalText.get(node);
+    const clean = normalize(original);
+    if (!clean) return;
+    let translated = language === 'ta' ? dictionary[clean] : reverse.get(clean);
+    if (!translated && language === 'ta' && /^MARAMADAKKI To (.+)$/i.test(clean)) {
+      translated = 'மரமடக்கியிலிருந்து ' + clean.replace(/^MARAMADAKKI To /i, '') + '-க்கு';
+    }
+    if (!translated && language === 'en' && /^மரமடக்கியிலிருந்து (.+)-க்கு$/.test(clean)) {
+      translated = 'MARAMADAKKI To ' + clean.replace(/^மரமடக்கியிலிருந்து /, '').replace(/-க்கு$/, '');
+    }
+    if (!translated) return;
+    const leading = original.match(/^\\s*/)?.[0] || '';
+    const trailing = original.match(/\\s*$/)?.[0] || '';
+    const next = leading + translated + trailing;
+    if (node.nodeValue !== next) node.nodeValue = next;
+  }
+
+  function translateAttributes(root) {
+    const selector = '[placeholder],[aria-label],[alt],[title]';
+    const nodes = [];
+    if (root.nodeType === Node.ELEMENT_NODE && root.matches(selector)) nodes.push(root);
+    if (root.querySelectorAll) nodes.push(...root.querySelectorAll(selector));
+    nodes.forEach(node => {
+      ['placeholder','aria-label','alt','title'].forEach(attribute => {
+        if (!node.hasAttribute(attribute)) return;
+        let saved = originalAttributes.get(node);
+        if (!saved) { saved = {}; originalAttributes.set(node, saved); }
+        if (!(attribute in saved)) saved[attribute] = node.getAttribute(attribute);
+        const original = saved[attribute];
+        const translated = language === 'ta' ? dictionary[original] : reverse.get(original);
+        if (translated && node.getAttribute(attribute) !== translated) node.setAttribute(attribute, translated);
       });
     });
   }
-  function applyLanguage() {
-    document.documentElement.lang=language;
-    document.querySelectorAll('[data-language-toggle]').forEach(button=>{
-      button.textContent=language==='ta'?'English':'தமிழ்';
-      button.setAttribute('aria-label',language==='ta'?'Switch to English':'தமிழுக்கு மாற்றவும்');
+
+  function translateTree(root = document.body) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
     });
-    translateTextNodes();
-    window.dispatchEvent(new CustomEvent('maramadakki:language-change',{detail:{language}}));
+    const nodes = [];
+    if (root.nodeType === Node.TEXT_NODE) nodes.push(root);
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(translateNode);
+    if (root.nodeType === Node.ELEMENT_NODE) translateAttributes(root);
   }
-  document.addEventListener('click',event=>{
-    if(event.target.closest('[data-language-toggle]')){
-      language=language==='en'?'ta':'en';localStorage.setItem(key,language);applyLanguage();
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.language = language;
+    document.querySelectorAll('[data-language-toggle]').forEach(button => {
+      button.textContent = language === 'ta' ? 'English' : 'தமிழ்';
+      button.setAttribute('aria-label', language === 'ta' ? 'Switch to English' : 'தமிழுக்கு மாற்றவும்');
+    });
+    translateTree();
+    window.dispatchEvent(new CustomEvent('maramadakki:language-change', {detail:{language}}));
+  }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-language-toggle]')) {
+      language = language === 'en' ? 'ta' : 'en';
+      localStorage.setItem(storageKey, language);
+      applyLanguage();
     }
   });
-  window.maradamLanguage=()=>language;
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyLanguage,{once:true});else applyLanguage();
-  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
-    if(node.nodeType===Node.ELEMENT_NODE)translateTextNodes(node);
-    else if(node.nodeType===Node.TEXT_NODE){const clean=normal(node.nodeValue);const translated=language==='ta'?dictionary[clean]:reverse[clean];if(translated)node.nodeValue=node.nodeValue.replace(clean,translated);}
-  }))).observe(document.documentElement,{childList:true,subtree:true});
+  window.maradamLanguage = () => language;
+  window.maradamTranslate = translateTree;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyLanguage, {once:true});
+  else applyLanguage();
+
+  const observer = new MutationObserver(records => {
+    records.forEach(record => {
+      if (record.type === 'characterData') translateNode(record.target);
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) translateNode(node);
+        else if (node.nodeType === Node.ELEMENT_NODE) translateTree(node);
+      });
+    });
+  });
+  observer.observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
