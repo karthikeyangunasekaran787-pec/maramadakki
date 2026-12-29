@@ -90,3 +90,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  byId("notificationOffButton")?.addEventListener("click",disableNotifications);
  updateNotificationButton();
 });
+
+window.addEventListener("maramadakki:language-change",()=>{
+ const install=byId("installAppButton");
+ if(install&&!install.hidden)install.textContent=say("Install Maramadakki App","மரமடக்கி செயலியை நிறுவு");
+ updateNotificationButton();
+});
