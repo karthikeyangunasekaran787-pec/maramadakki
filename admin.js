@@ -73,7 +73,7 @@ function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
       const result = await uploadVillageImage(file);
       urlField.value = result.url;
       if (preview) { preview.src = result.url; preview.hidden = false; }
-      if (output) output.textContent = 'Upload complete. Image URL added automatically.' + (result.qualityWarning || '');
+      if (output) output.textContent = document.documentElement.lang==='ta'?'படம் பதிவேற்றப்பட்டது. பட URL சேர்க்கப்பட்டது.'+(result.qualityWarning?' படத்தின் தெளிவுத்திறன் அல்லது வெட்டப்பட்ட அமைப்பைச் சரிபார்க்கவும்.':''):'Upload complete. Image URL added automatically.'+(result.qualityWarning||'');
       message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
     } catch (error) {
       if (output) output.textContent = error.message || 'Image upload failed.';
