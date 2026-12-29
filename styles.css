@@ -2027,3 +2027,48 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   border:2px solid #145b42;font-weight:800;
 }
 .skip-link:focus{transform:translateY(0)}
+
+
+/* Journey-first bus timetable refresh */
+#bus .section-heading{max-width:1120px;margin:0 auto 1.1rem;text-align:left}
+#bus .section-heading>h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.035em;margin-bottom:.35rem}
+#bus .section-heading>p{margin:.35rem 0;color:#52665a}
+#bus .tracking-notice{margin:1rem 0;padding:.85rem 1rem;border:1px solid #e8d8ad;border-radius:12px;background:#fff9e9;color:#72551b;line-height:1.55}
+#bus .live-bus-tracking{margin:1rem 0}
+#bus .bus-overview{display:flex;align-items:center;gap:1rem;max-width:1120px;margin:1.2rem auto;padding:1.25rem 1.4rem;border-radius:20px;background:linear-gradient(120deg,#123f31,#176b4a);color:#fff;box-shadow:0 12px 28px rgba(16,69,48,.16)}
+#bus .bus-overview-copy{display:grid;gap:.25rem;flex:1}
+#bus .bus-overview-copy strong{font-size:clamp(1.05rem,2vw,1.35rem)}
+#bus .bus-overview-copy>span:last-child{color:rgba(255,255,255,.78);font-size:.9rem}
+#bus .bus-eyebrow{font-size:.68rem;font-weight:900;letter-spacing:.13em;color:#b8e4c9}
+#bus .bus-overview-stat{min-width:92px;padding-left:1rem;border-left:1px solid rgba(255,255,255,.22);display:grid;gap:.1rem}
+#bus .bus-overview-stat strong{font-size:1.55rem;line-height:1.1}
+#bus .bus-overview-stat span{font-size:.75rem;color:rgba(255,255,255,.76)}
+#bus .bus-search-container{max-width:1120px;margin:1.1rem auto .7rem;position:relative}
+#bus .bus-search-input{min-height:54px;padding:0 1rem 0 3rem;border:1px solid #d5e1d8;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(24,65,44,.06)}
+#bus .bus-search-container:before{content:'⌕';position:absolute;left:1.05rem;top:50%;transform:translateY(-53%);font-size:1.7rem;color:#52715e;pointer-events:none}
+#bus .bus-destination-filters{display:flex;gap:.55rem;overflow-x:auto;max-width:1120px;margin:.8rem auto 1.4rem;padding:.15rem .1rem .65rem;scrollbar-width:thin;overscroll-behavior-x:contain}
+#bus .bus-filter-chip{flex:0 0 auto;border:1px solid #d5e1d8;border-radius:999px;background:#fff;color:#294b38;padding:.65rem 1rem;font:inherit;font-size:.88rem;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+#bus .bus-filter-chip:hover{border-color:#176b4a}
+#bus .bus-filter-chip.is-active{background:#176b4a;border-color:#176b4a;color:#fff}
+#bus .bus-destination-group{max-width:1120px;margin:0 auto 1.15rem;padding:1rem 1.1rem 1.1rem;border:1px solid #dce7df;border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(25,65,43,.055)}
+#bus .destination-title{font-size:1.08rem;font-weight:850;letter-spacing:0;border:0;padding:0 0 .7rem;margin:0 0 .55rem;color:#174c34}
+#bus .bus-destination-group .table-wrapper{overflow-x:auto;border:1px solid #e6eee8;border-radius:12px}
+#bus .bus-destination-group table{min-width:590px;border-collapse:separate;border-spacing:0}
+#bus .bus-destination-group thead th{padding:.8rem .9rem;background:#edf5ef;color:#315943;font-size:.76rem;text-transform:uppercase;letter-spacing:.055em}
+#bus .bus-destination-group tbody td{padding:.78rem .9rem;border-bottom:1px solid #edf1ee;font-size:.9rem}
+#bus .bus-destination-group tbody tr:last-child td{border-bottom:0}
+#bus .bus-destination-group tbody tr:nth-child(even){background:#fbfdfb}
+#bus .bus-destination-group tbody td:nth-child(2){font-family:inherit;font-size:.95rem;font-weight:850;color:#174c34;white-space:nowrap}
+#bus .bus-destination-group tbody tr[hidden],#bus .bus-destination-group[hidden]{display:none!important}
+#bus .bus-no-results{max-width:1120px;margin:1rem auto;padding:1.2rem;border:1px dashed #b9cbbf;border-radius:14px;text-align:center;color:#52665a;background:#fff}
+#bus .database-bus-schedules{max-width:1120px;margin:0 auto}
+@media(max-width:650px){
+ #bus .bus-overview{margin:.9rem .1rem;padding:1rem;gap:.7rem;flex-wrap:wrap}
+ #bus .bus-overview-copy{flex-basis:100%}
+ #bus .bus-overview-stat{flex:1;min-width:0;border-left:0;border-top:1px solid rgba(255,255,255,.22);padding:.7rem 0 0}
+ #bus .bus-search-container{margin:.9rem .1rem .55rem}
+ #bus .bus-destination-filters{margin:.7rem .1rem 1rem}
+ #bus .bus-destination-group{padding:.85rem;margin:0 .1rem 1rem;border-radius:14px}
+ #bus .bus-destination-group table{min-width:520px}
+ #bus .bus-destination-group tbody td{padding:.7rem .75rem;font-size:.84rem}
+}
