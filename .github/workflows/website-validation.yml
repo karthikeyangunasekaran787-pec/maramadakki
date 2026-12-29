@@ -23,6 +23,7 @@ jobs:
           node --check --input-type=module < admin.js
           node --check --input-type=module < supabase-client.js
           node --check --input-type=module < community.js
+          node --check --input-type=module < app.js
       - name: Check translation engine syntax
         run: node --check i18n.js
       - name: Set up Deno
@@ -33,8 +34,30 @@ jobs:
         run: |
           deno check supabase/functions/gps-ingest/index.ts
           deno check supabase/functions/complaint-submit/index.ts
+          deno check supabase/functions/complaint-status/index.ts
           deno check supabase/functions/push-subscribe/index.ts
           deno check supabase/functions/push-send/index.ts
+      - name: Validate bilingual complaint lookup wiring
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('app.js', 'utf8');
+          const translations = fs.readFileSync('i18n.js', 'utf8');
+          const required = [
+            'Check an existing report',
+            'Report reference',
+            'Check report status',
+            'The public reference lookup shows only the report reference, current status and received / status-update dates. It does not return the submitter’s name, phone number, location details or private administrator notes. Lookup attempts are rate-limited to reduce automated guessing.'
+          ];
+          for (const phrase of required) {
+            if (!html.includes(phrase) && !translations.includes(phrase)) throw new Error('Missing public lookup text: ' + phrase);
+          }
+          for (const phrase of ['complaintLookupForm','complaintLookupReference','complaintLookupResult','/functions/v1/complaint-status']) {
+            if (!html.includes(phrase) && !app.includes(phrase)) throw new Error('Missing complaint lookup wiring: ' + phrase);
+          }
+          if (!app.includes('MM-[A-F0-9]{10,16}')) throw new Error('Missing strict complaint reference validation');
+          NODE
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
@@ -44,6 +67,8 @@ jobs:
           test -f supabase/migrations/202612290001_platform_foundation.sql
           test -f supabase/functions/gps-ingest/index.ts
           test -f supabase/functions/complaint-submit/index.ts
+          test -f supabase/functions/complaint-status/index.ts
+          test -f supabase/migrations/202612290002_atomic_api_rate_limits.sql
           test -f supabase/functions/push-subscribe/index.ts
           test -f supabase/functions/push-send/index.ts
           test -f app.js
