@@ -60,7 +60,8 @@ function wireVillageImageUpload(fileInputId, urlInputId, statusId) {
     }
   });
 }
-\nfunction requireAdmin(user) {
+
+function requireAdmin(user) {
   return user?.app_metadata?.role === 'admin';
 }
 function option(value, label) {
@@ -338,7 +339,10 @@ function renderPlatformContent(){
   actions.append(edit,toggle,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
-wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus');\nwireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus');\n\nel('platformContentForm')?.addEventListener('submit',async event=>{
+wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus');
+wireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus');
+
+el('platformContentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
  try{
   const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null;
@@ -347,7 +351,8 @@ wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus');\n
   const {error}=await supabase.from('platform_content').insert(payload);if(error)throw error;form.reset();el('platformContentOrder').value='0';message(status,'Website content added.','success');await loadAll();
  }catch(error){message(status,error.message||'Could not save content.','error');}finally{button.disabled=false;}
 });
-\nfunction renderComplaints(){
+
+function renderComplaints(){
   const host=el('complaintList');if(!host)return;host.replaceChildren();
   if(!complaints.length){host.textContent='No community reports have been submitted.';return;}
   complaints.forEach(item=>{
