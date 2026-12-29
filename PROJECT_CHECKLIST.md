@@ -2,6 +2,8 @@
 
 Last reviewed: 2026-12-29
 
+- [x] Add database-maintained update timestamps to bus schedules and public content, and show them in public views (browser verification pending).
+
 This checklist is the source of truth for delivery. A feature is not complete merely because a page or database table exists: it must be implemented, connected, tested, and verified.
 
 ## Product decisions (confirmed)
