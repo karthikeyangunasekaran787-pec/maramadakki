@@ -59,26 +59,27 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 **External dependency:** The secure ingestion endpoint and admin provisioning workflow are deployed, but real GPS requires a participating operator and an authorised phone/device on the bus. No device has been issued/connected and no live GPS feed is currently available. Browser-only passenger GPS is not a reliable bus-tracking source.
 
 ## 4. News, events, notices, and village information
-- [ ] Add admin-managed news and announcements with draft, publish, schedule, expire, archive, and correction states.
-- [ ] Add event records with dates, venue, organiser, Tamil/English text, and status.
+- [x] Add public news rendering and admin create/draft/publish/unpublish controls with Tamil/English fields.
+- [x] Add public event cards and admin event creation with dates, venue, Tamil/English text, and publish controls.
+- [x] Remove unverified sample notices from the homepage; show an empty state until real news is published.
+- [ ] Add scheduled publication, expiry, archive, correction/edit history, and source/last-verified metadata.
+- [ ] Add moderated image upload with file type/size checks and accessible alt text (currently HTTPS image URLs only).
 - [ ] Add emergency/service alerts with expiry and clear source/verification labels.
-- [ ] Review or remove placeholder/sample notices before public release.
-- [ ] Add image upload with file type/size checks, moderation, and accessible alt text.
-- [ ] Add a source and last-verified date for time-sensitive public information.
 
 ## 5. Local businesses and services
-- [ ] Add business listings with owner consent, category, address/landmark, hours, phone, and Tamil/English descriptions.
-- [ ] Add local services directory (health, education, government offices, utilities, transport, emergency contacts) with verification dates.
-- [ ] Add map links and search/filter.
-- [ ] Add claim/update request workflow with administrator approval.
-- [ ] Do not publish personal contact details without permission.
+- [x] Add public searchable business listings and admin create/publish/unpublish controls with Tamil/English names and descriptions.
+- [x] Add category, address/landmark, and optional phone fields; admin form warns to publish phone only with owner permission.
+- [ ] Add opening hours, map links, listing verification date, and service directory verification.
+- [ ] Add business claim/update request workflow with administrator approval.
+- [ ] Verify owner consent before publishing each business or personal contact detail.
 
 ## 6. Complaints and development projects
 - [x] Create complaint, complaint-update, and project data structures.
-- [ ] Build a privacy-conscious complaint form with category, location/landmark, description, optional contact, and consent.
-- [ ] Add spam protection, rate limiting, validation, file upload restrictions, and abuse reporting before enabling public submissions.
-- [ ] Generate a non-guessable complaint reference and safe status lookup without exposing personal information.
-- [ ] Add admin workflow: received, reviewing, forwarded, action in progress, resolved, closed; record dates and update history.
+- [x] Build a bilingual privacy-conscious complaint form with category, location, description, optional contact, and consent.
+- [x] Route submissions through a server-side Edge Function with field validation, honeypot, and IP-hash rate limit (3 submissions per 15 minutes per detected IP).
+- [x] Generate a random complaint reference and keep contact details private to the administrator.
+- [x] Add admin workflow for received, reviewing, in progress, resolved, and rejected; append timestamped update history.
+- [ ] Add safe public reference lookup that reveals status only, plus abuse monitoring and rate-limit concurrency hardening.
 - [ ] Add project progress records with milestones, photos, responsible body (only when verified), budget/source fields (only when documented), and public updates.
 - [ ] Clearly distinguish community-reported issues from official responses or government action.
 
@@ -89,6 +90,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Add RLS policies so browser-side writes are still restricted to the admin claim.
 - [x] Add admin management for operators, buses, routes, and recurring schedules.
 - [ ] Complete real browser sign-in and permission tests after the updated site is deployed.
+- [x] Add admin news, events, business publication and private complaint review controls.
 - [ ] Enable MFA and test recovery process.
 - [ ] Add audit logs for all create/edit/deactivate/publish actions.
 - [ ] Add session timeout, sign-out, rate limiting, and admin security monitoring.
@@ -106,15 +108,18 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Re-run current security advisors after every schema/policy change.
 - [ ] Add automated migration checks and schema backup/restore test.
 - [ ] Add database indexes based on measured query patterns and pagination for growing datasets.
-- [ ] Add server-side validation, abuse controls, and safe error handling.
-- [ ] Verify no private complaint/contact data is exposed to anonymous users.
+- [x] Add server-side complaint validation, IP-hash rate limiting, and safe error responses.
+- [x] Revoke anonymous/authenticated direct INSERT on complaints; only the Edge Function service role can submit.
+- [ ] Verify complaint/contact privacy with anonymous and non-admin authenticated browser tests.
 - [ ] Configure backup schedule and test restore; document retention and deletion.
 - [ ] Add monitoring for database/API failures and admin activity.
 
 ## 9. Deployment, QA, and launch
 - [ ] Confirm the production hosting provider, domain, HTTPS, and deployment configuration.
 - [ ] Configure environment-specific public settings without committing secrets.
-- [ ] Run tests for public pages, database reads, admin CRUD, RLS denial cases, and mobile layouts.
+- [x] Expand automated CI syntax checks for site scripts and Deno type-checking for Edge Functions.
+- [x] Add CI checks for duplicate HTML IDs and local script references.
+- [ ] Run browser tests for public pages, database reads, admin CRUD, RLS denial cases, and mobile layouts.
 - [ ] Test Tamil fonts and rendering on low-cost Android phones.
 - [ ] Test slow/unstable network and offline shell behaviour.
 - [ ] Verify PWA install/update behaviour and stale-cache recovery.
@@ -127,7 +132,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 2. The database has 70 timetable rows, but operators have not independently verified those timings. The imported daily-service setting is an assumption inherited from missing source information.
 3. Live GPS cannot be completed without an operator and an authorised tracking device/app.
 4. The admin role is configured, but browser login and dashboard operations have not yet been tested.
-5. News, events, businesses, stops, trips, GPS positions, and complaints currently have no live records in the queried tables.
+5. News, events and businesses have admin/public workflows but no verified records yet. Complaint intake is deployed; no real reports have been submitted.
 6. The website is only partly bilingual; full Tamil/English translation and review remain.
 7. Public complaint submission needs abuse controls and a privacy review before launch.
 
