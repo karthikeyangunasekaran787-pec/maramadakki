@@ -19,9 +19,10 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 ## 1. Existing website and user experience
 - [x] Preserve the existing HTML/CSS/JavaScript website and village assets.
 - [x] Responsive navigation and accessibility refinements.
-- [x] Initial English/Tamil switch for primary navigation and selected headings.
+- [x] Site-wide English/Tamil translation engine with saved language preference.
+- [x] Translate primary content, navigation, public forms, service listings, bus headings and administrator labels.
 - [x] PWA manifest, scalable app icon, app shortcuts, install prompt and static-shell service worker.
-- [ ] Translate and review every page, form, validation message, bus label, admin screen, and accessibility label in Tamil and English.
+- [ ] Human-proofread every Tamil translation and test dynamic messages on Android/iOS devices.
 - [ ] Add a consistent mobile-first design system, clear section hierarchy, loading/empty/error states, and accessible contrast.
 - [ ] Verify all internal navigation, external links, images, gallery, video, contact details, and mobile layouts.
 - [ ] Add privacy notice, terms/use disclaimer, data-retention notice, and clear community-platform disclaimer.
@@ -148,7 +149,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 5. News, events and businesses have admin/public workflows but no verified records yet. Complaint intake is deployed; no real reports have been submitted.
 6. Site-wide Tamil/English switching is implemented; human proofreading and device rendering checks remain.
 7. Push notification backend and app install experience are implemented, but real-device push delivery testing remains.
-8. Public complaint submission needs public status lookup and final privacy review before launch.
+8. Latest Vercel preview deployment is currently blocked by the Vercel build-rate limit; the latest branch code is not confirmed live on the preview site.
+9. Public complaint submission needs public status lookup and final privacy review before launch.
 
 ## Release gates
 - **Foundation preview:** Existing site and Supabase-backed timetable work; admin access tested.
