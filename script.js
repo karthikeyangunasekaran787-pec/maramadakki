@@ -170,7 +170,15 @@ function applyBusFilters() {
   const groups = Array.from(document.querySelectorAll('.bus-destination-group'));
   let visibleGroups = 0;
   let visibleServices = 0;
+  const databaseHost = document.getElementById('databaseBusSchedules');
+  const databaseHasRoutes = Boolean(databaseHost && !databaseHost.hidden && databaseHost.querySelector('.database-route-group'));
   groups.forEach(group => {
+    const isLegacyFallback = !group.classList.contains('database-route-group');
+    if (databaseHasRoutes && isLegacyFallback) {
+      group.hidden = true;
+      group.classList.add('hidden');
+      return;
+    }
     const destination = (group.dataset.destination || '').trim().toLocaleUpperCase();
     const title = (group.querySelector('.destination-title')?.textContent || '').toLocaleLowerCase();
     const destinationMatches = activeBusDestination === 'all' || destination === activeBusDestination;
