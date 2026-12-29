@@ -439,11 +439,11 @@ function renderPlatformContent(){
   const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
   const actions=document.createElement('span');actions.className='admin-row-actions';
   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
-   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
+   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
    const patch=await openEditDialog('Edit website content',fields,item);
    if(!patch)return;
    patch.sort_order=Number(patch.sort_order)||0;
-   if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
+   if(patch.image_url&&!patch.image_alt){message(status,'Add meaningful alternative text for this image.','error');return;}\n   if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
    const {error}=await supabase.from('platform_content').update(patch).eq('id',item.id);if(error){message(status,error.message,'error');return;}message(status,'Website content updated.','success');await loadAll();
   });
   const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='Move up';moveUp.setAttribute('aria-label','Move '+item.title+' up');moveUp.addEventListener('click',async()=>{moveUp.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)-1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveUp.disabled=false;}});
@@ -474,9 +474,9 @@ wireImagePreview('platformContentImage', 'platformContentImagePreview');
 el('platformContentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
  try{
-  const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null;
-  if((image&&!/^https:\/\//i.test(image))||(target&&!/^https:\/\//i.test(target)))throw new Error('Image and link URLs must use HTTPS.');
-  const payload={content_type:el('platformContentType').value,title:el('platformContentTitle').value.trim(),title_ta:el('platformContentTitleTa').value.trim()||null,description:el('platformContentDescription').value.trim()||null,description_ta:el('platformContentDescriptionTa').value.trim()||null,category:el('platformContentCategory').value.trim()||null,image_url:image,target_url:target,location_text:el('platformContentLocation').value.trim()||null,sort_order:Number(el('platformContentOrder').value)||0,is_published:el('platformContentPublish').checked};
+  const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null,imageAlt=el('platformContentImageAlt').value.trim()||null;
+  if((image&&!/^https:\/\//i.test(image))||(target&&!/^https:\/\//i.test(target)))throw new Error('Image and link URLs must use HTTPS.');\n  if(image&&!imageAlt)throw new Error('Add meaningful alternative text for this image.');
+  const payload={content_type:el('platformContentType').value,title:el('platformContentTitle').value.trim(),title_ta:el('platformContentTitleTa').value.trim()||null,description:el('platformContentDescription').value.trim()||null,description_ta:el('platformContentDescriptionTa').value.trim()||null,category:el('platformContentCategory').value.trim()||null,image_url:image,image_alt:imageAlt,target_url:target,location_text:el('platformContentLocation').value.trim()||null,sort_order:Number(el('platformContentOrder').value)||0,is_published:el('platformContentPublish').checked};
   const {error}=await supabase.from('platform_content').insert(payload);if(error)throw error;form.reset();el('platformContentOrder').value='0';message(status,'Website content added.','success');await loadAll();
  }catch(error){message(status,error.message||'Could not save content.','error');}finally{button.disabled=false;}
 });
@@ -531,7 +531,7 @@ function wireAdminForm(id, table, build){
     event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
       const payload=build();
-      if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
+      if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');\n      if(table==='news'&&payload.image_url&&!payload.image_alt)throw new Error('Add meaningful alternative text for this image.');
       if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
       const {error}=await supabase.from(table).insert(payload);if(error)throw error;
       let notice='';
@@ -552,7 +552,7 @@ function wireAdminForm(id, table, build){
 wireAdminForm('newsForm','news',()=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
-  image_url:el('newsImage').value.trim()||null,is_published:el('newsPublish').checked,
+  image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,is_published:el('newsPublish').checked,
   published_at:el('newsPublish').checked?new Date().toISOString():null
 }));
 wireAdminForm('eventForm','events',()=>({
@@ -571,13 +571,13 @@ wireAdminForm('businessForm','businesses',()=>({
 
 async function editContent(table,item){
   const fields=table==='news'
-    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL']]
+    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL'],['image_alt','Image alternative text']]
     : table==='events'
       ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)']]
       : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
   const patch=await openEditDialog('Edit '+table,fields,item);
   if(!patch)return;
-  if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
+  if(table==='news'&&patch.image_url&&!patch.image_alt){message(status,'Add meaningful alternative text for this image.','error');return;}\n  if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
   if(table==='events'&&patch.starts_at&&patch.ends_at&&new Date(patch.ends_at)<new Date(patch.starts_at)){message(status,'Event end time must be after start time.','error');return;}
   const {error}=await supabase.from(table).update(patch).eq('id',item.id);
   if(error){message(status,error.message,'error');return;}
