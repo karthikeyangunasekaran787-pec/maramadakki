@@ -163,8 +163,8 @@ async function loadAll() {
 
   renderAdminAttention();
   renderTrips();
-  renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
-  renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
+  renderContentList('newsList', newsItems, x => publicationLabel(x)+' · '+x.title, 'news');
+  renderContentList('eventList', events, x => publicationLabel(x)+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
   renderComplaints();
   renderPlatformContent();
@@ -427,6 +427,7 @@ This cannot be undone.'))return;
   if(error){message(status,'Delete failed: '+error.message,'error');return;}
   message(status,'Record permanently deleted.','success'); await loadAll();
 }
+function publicationLabel(item){const now=Date.now();if(item.is_archived)return 'Archived';if(!item.is_published)return 'Draft';if(item.publish_at&&Date.parse(item.publish_at)>now)return 'Scheduled · '+formatAdminDate(item.publish_at);if(item.expires_at&&Date.parse(item.expires_at)<=now)return 'Expired';return 'Published';}
 function renderContentList(hostId, items, label, table) {
   const host=el(hostId); if(!host)return; host.replaceChildren();
   if(!items.length){host.textContent='No records yet.';return;}
@@ -558,7 +559,7 @@ function wireAdminForm(id, table, build){
       const {error}=await supabase.from(table).insert(payload);if(error)throw error;
       let notice='';
       const shouldNotify=table==='news'?el('newsNotify')?.checked:table==='events'?el('eventNotify')?.checked:false;
-      if(payload.is_published&&shouldNotify&&(table==='news'||table==='events')){
+      if(payload.is_published&&(!payload.publish_at||Date.parse(payload.publish_at)<=Date.now())&&shouldNotify&&(table==='news'||table==='events')){
         try{
           const title=payload.title;
           const summary=table==='news'?payload.body:payload.description;
@@ -575,13 +576,16 @@ wireAdminForm('newsForm','news',()=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
   image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,is_published:el('newsPublish').checked,
-  published_at:el('newsPublish').checked?new Date().toISOString():null
+  published_at:el('newsPublish').checked?new Date().toISOString():null,
+  publish_at:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
+  is_published:el('newsPublish').checked||!!el('newsPublishAt').value
 }));
 wireAdminForm('eventForm','events',()=>({
   title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
   description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
   venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
-  is_published:el('eventPublish').checked
+  publish_at:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),
+  is_published:el('eventPublish').checked||!!el('eventPublishAt').value
 }));
 wireAdminForm('businessForm','businesses',()=>({
   name:el('businessName').value.trim(),name_ta:el('businessNameTa').value.trim(),
@@ -593,9 +597,9 @@ wireAdminForm('businessForm','businesses',()=>({
 
 async function editContent(table,item){
   const fields=table==='news'
-    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL'],['image_alt','Image alternative text']]
+    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['publish_at','Publish at (ISO date/time)'],['expires_at','Hide after (ISO date/time)']]
     : table==='events'
-      ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)']]
+      ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)'],['publish_at','Publish at (ISO date/time)'],['expires_at','Hide after (ISO date/time)']]
       : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
   const patch=await openEditDialog('Edit '+table,fields,item);
   if(!patch)return;
