@@ -43,19 +43,15 @@ Deno.serve(async(req:Request)=>{
   if(!ip) return reply(503,{error:"Could not determine a safe submission rate-limit identity"});
   const ipHash=await sha256(ip+":"+secret);
   const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
-  const cutoff=new Date(Date.now()-15*60*1000).toISOString();
-  const {count,error:countError}=await admin.from("complaint_submission_events")
-    .select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).gte("created_at",cutoff);
-  if(countError) return reply(503,{error:"Could not validate submission limit"});
-  if((count||0)>=3) return reply(429,{error:"Submission limit reached. Please try again later."});
+  const {data:allowed,error:rateError}=await admin.rpc("consume_api_rate_limit",{p_scope:"complaint-submit",p_ip_hash:ipHash,p_window_seconds:900,p_maximum:3});
+  if(rateError) return reply(503,{error:"Could not validate submission limit"});
+  if(!allowed) return reply(429,{error:"Submission limit reached. Please try again later."});
   const reference="MM-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
-  const {error:eventError}=await admin.from("complaint_submission_events").insert({ip_hash:ipHash});
-  if(eventError) return reply(503,{error:"Could not record submission limit"});
   const {data:created,error:insertError}=await admin.from("complaints").insert({
     reference_code:reference,category,subject,description,location_text:location||null,
     contact_name:contactName||null,contact_phone:contactPhone||null,status:"received"
   }).select("reference_code").single();
   if(insertError) return reply(500,{error:"Could not save the report"});
-  await admin.from("complaint_submission_events").delete().lt("created_at",new Date(Date.now()-24*60*60*1000).toISOString());
+  await admin.from("api_rate_limit_events").delete().lt("created_at",new Date(Date.now()-24*60*60*1000).toISOString());
   return reply(201,{accepted:true,reference_code:created.reference_code});
 });
