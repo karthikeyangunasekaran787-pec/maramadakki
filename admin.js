@@ -238,7 +238,7 @@ async function openEditDialog(title,fields,values){
     const multiline=/body|description/i.test(key);
     const control=document.createElement(multiline?'textarea':'input');
     control.name=key;
-    if(!multiline)control.type=key==='image_url'?'url':key==='phone'?'tel':'text';
+    if(!multiline)control.type=key==='image_url'||key==='target_url'?'url':key==='phone'?'tel':key==='sort_order'?'number':'text';
     const raw=values[key];
     control.value=Array.isArray(raw)?raw.join(', '):(raw==null?'':String(raw));
     if(/title|^name$|^origin$|^destination$/i.test(key))control.required=true;
@@ -407,9 +407,10 @@ function renderPlatformContent(){
   const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
   const actions=document.createElement('span');actions.className='admin-row-actions';
   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
-   const patch={};for(const [key,label] of [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']]){
-    const value=prompt(label,item[key]??'');if(value===null)return;patch[key]=key==='sort_order'?Number(value)||0:(value.trim()||null);
-   }
+   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
+   const patch=await openEditDialog('Edit website content',fields,item);
+   if(!patch)return;
+   patch.sort_order=Number(patch.sort_order)||0;
    if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
    const {error}=await supabase.from('platform_content').update(patch).eq('id',item.id);if(error){message(status,error.message,'error');return;}message(status,'Website content updated.','success');await loadAll();
   });
