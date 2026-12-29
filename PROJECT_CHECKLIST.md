@@ -99,6 +99,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Public browser uses a publishable key; no service-role key is embedded.
 - [x] Public read and admin write grants/policies configured for the current schema.
 - [x] Initial security advisor check returned no warnings at the time of the check.
+- [ ] Enable Supabase leaked-password protection (current security check reports it disabled).
+- [ ] Review and consolidate overlapping permissive RLS SELECT policies where safe (current performance check reports multiple permissive policies on 15 tables).
 - [ ] Re-run current security advisors after every schema/policy change.
 - [ ] Add automated migration checks and schema backup/restore test.
 - [ ] Add database indexes based on measured query patterns and pagination for growing datasets.
