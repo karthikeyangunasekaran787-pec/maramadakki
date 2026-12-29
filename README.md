@@ -13,15 +13,17 @@ A community information and village-development platform for Maramadakki. The ex
 
 ## Current implementation
 - Existing village website, responsive navigation and core information sections.
-- Initial Tamil/English switch for primary navigation and selected headings (not yet full bilingual coverage).
+- Site-wide English/Tamil translation engine covering primary content, navigation, forms, services, bus headings, and admin labels; human review and device testing remain.
 - PWA manifest and static app-shell service worker.
 - Supabase project connection using a browser-safe publishable key.
 - Supabase schema with Row Level Security for transport, content, complaint and project modules.
 - Database-backed recurring bus schedules with fallback to the original static timetable.
-- Admin sign-in page and dashboard for bus operators, buses, routes, schedules, trip dispatch and GPS device registration/revocation.
+- Admin sign-in page and dashboard for bus operators, buses, routes, schedules, trip dispatch, GPS devices, news/events/business publishing, and private complaint handling.
 - Deployed GPS ingestion Edge Function with one-time device tokens stored only as SHA-256 digests.
 - Public live-position panel showing LIVE/STALE status, route, speed, update age and map links; it stays empty rather than inventing locations when no device is connected.
-- GitHub Actions static syntax and PWA manifest validation workflow.
+- GitHub Actions syntax, HTML ID/script-reference, PWA manifest and Deno Edge Function type-check workflow.
+- Public news/events/business directory with bilingual fields and search; administrator-only CMS publication controls.
+- Bilingual complaint form routed through a server-side Edge Function with input validation, honeypot and IP-hash rate limiting; private admin review and update history.
 - 70 historical timetable entries imported across six routes/destinations.
 
 ## Important status and limitations
@@ -29,10 +31,10 @@ A community information and village-development platform for Maramadakki. The ex
 - Timetable entries were copied from the previous website. They are not independently verified with operators. Their service days were set to daily because the original source did not specify days.
 - The administrator account has been provisioned with the trusted Supabase `app_metadata.role = 'admin'` claim. Browser sign-in and dashboard CRUD still need end-to-end testing after deployment.
 - A secure `gps-ingest` Supabase Edge Function is deployed. The admin dashboard can register/revoke per-bus device credentials and create/start/complete trips. The function validates device token, bus-to-trip association, coordinates, timestamps, out-of-order updates and update frequency. No device has yet been issued or connected, so there is still no live GPS feed. Do not describe a bus as live without a fresh authenticated device update.
-- The website is only partly bilingual; complete Tamil/English translation and review remain.
+- Site-wide Tamil/English switching is implemented; human review, dynamic error-state checks and low-cost Android rendering tests remain.
 - The contact form currently opens the visitor's email application; it does not store submissions in the database.
-- Public complaint intake requires additional spam protection, rate limiting and privacy validation before production use.
-- News, events and business modules have database foundations but need complete public and admin workflows and verified content.
+- Complaint intake is rate-limited server-side (3 reports per 15 minutes per detected IP hash); public status lookup and full privacy/abuse testing remain.
+- News, events and business workflows are implemented, but the administrator must add and verify real content and obtain business-owner consent before publication.
 
 ## Run locally
 Serve this folder with a static web server and open `index.html`. The project currently does not require a Node/Express backend. Supabase browser modules load the Supabase JS client from the configured CDN.
