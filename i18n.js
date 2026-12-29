@@ -1,6 +1,11 @@
 /* Complete English/Tamil interface translations. Dynamic community records use their Tamil database fields. */
 (() => {
   const dictionary = {
+  "Notifications are optional. Choose your topics first; your browser will ask for permission only when you press Enable notifications.": "அறிவிப்புகள் விருப்பத்திற்குரியவை. முதலில் விரும்பும் தலைப்புகளைத் தேர்ந்தெடுக்கவும்; அறிவிப்புகளை இயக்கு என்பதை அழுத்தும்போது மட்டுமே உலாவி அனுமதி கேட்கும்.",
+  "An independent community initiative; not an official government website.": "இது ஒரு சுயாதீன சமூக முயற்சி; அரசு இணையதளம் அல்ல.",
+  "Privacy & data use": "தனியுரிமை மற்றும் தரவுப் பயன்பாடு",
+  "Local businesses": "உள்ளூர் வணிகங்கள்",
+  "Report an issue": "பிரச்சினையைப் புகாரளிக்கவும்",
   "Privacy and data use": "தனியுரிமை மற்றும் தரவுப் பயன்பாடு",
   "This page explains how the Maramadakki community platform handles information.": "மரமடக்கி சமூக இணையதளம் தகவல்களை எவ்வாறு கையாள்கிறது என்பதை இந்தப் பக்கம் விளக்குகிறது.",
   "Information you choose to submit": "நீங்கள் வழங்கும் தகவல்கள்",
