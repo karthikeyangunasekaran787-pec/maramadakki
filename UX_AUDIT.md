@@ -40,7 +40,7 @@ Status key:
 22. **TODO · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
 23. **TODO · P1** Audit text/background contrast for normal text, muted labels and button states.
 24. **TODO · P2** Check heading order so each page has one clear H1 and logical H2/H3 nesting.
-25. **TODO · P1** Give every search field a programmatic label, not only placeholder text.
+25. **FIXED — current pass · P1** Give the bus timetable search a visible programmatic label; business search already has a visible label.
 26. **EXISTS · P1** Use live status regions for upload, complaint, notification and admin save feedback; verify announcements with a screen reader.
 27. **FIXED — current pass · P2** Add meaningful alt text to dynamically rendered news and managed-content images.
 28. **EXISTS · P2** Respect reduced-motion preferences and test carousels with motion disabled.
@@ -64,7 +64,7 @@ Status key:
 42. **EXISTS · P1** Test destination filter chips on touch devices and ensure selected state is obvious.
 43. **TODO · P1** Include via-stops, route names and operator names in search matching.
 44. **TODO · P1** Sort matching departures by time and make the next departure easy to identify.
-45. **TODO · P0** Mark the imported 70 timetable entries as unverified until operators confirm timings and service days.
+45. **FIXED — current pass · P0** Display a prominent bilingual warning that historical timetable times and service days are not independently verified with operators.
 46. **TODO · P0** Confirm whether each bus runs daily, weekdays only, weekends or selected days; remove unsupported “daily” assumptions.
 47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
 48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
@@ -141,6 +141,7 @@ Status key:
 - Added direct-upload image previews and accessible upload-status descriptions.
 - Improved mobile menu semantics with `type`, `aria-controls` and a navigation ID.
 - Made language preference storage resilient when browser storage is unavailable.
+- Added a visible, bilingual bus timetable search label and a prominent warning that historical timings and service days are unverified.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
