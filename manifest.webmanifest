@@ -7,5 +7,38 @@
   "display": "standalone",
   "background_color": "#f4f8f3",
   "theme_color": "#145b42",
-  "icons": []
+  "icons": [
+    {
+      "src": "icons/maramadakki-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Bus Timings",
+      "short_name": "Buses",
+      "url": "./#bus"
+    },
+    {
+      "name": "Village News",
+      "short_name": "News",
+      "url": "./#news"
+    },
+    {
+      "name": "Local Businesses",
+      "short_name": "Businesses",
+      "url": "./#businesses"
+    }
+  ],
+  "categories": [
+    "lifestyle",
+    "travel",
+    "utilities"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
 }
