@@ -105,7 +105,7 @@ Status key:
 77. **EXISTS · P1** Test saving and changing notification topic preferences.
 78. **TODO · P0** Test real Tamil and English push delivery, unsubscribe, expired subscriptions and no-subscriber behavior.
 79. **FIXED — current pass · P1** Restrict notification click destinations to the Maramadakki origin; malformed or external destinations fall back to the app homepage. Correct section routing still requires end-to-end push testing.
-80. **TODO · P2** Define which admin pages should remain unavailable offline and show a clear message.
+80. **FIXED — current pass · P2** Define which admin pages should remain unavailable offline and show a clear message.
 
 ### I. Complaints, privacy and community trust
 81. **EXISTS · P1** Test the consent checkbox, optional contact fields and honeypot behavior.
@@ -138,6 +138,7 @@ Status key:
 - Explained that push notifications are optional and permission is requested only after the user presses the enable button; added Tamil translations.
 - Expanded footer navigation and clarified the independent community-platform disclaimer.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
+- Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
 
 ## Fixes made during this audit pass
