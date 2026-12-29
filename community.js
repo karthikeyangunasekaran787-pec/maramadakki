@@ -7,6 +7,12 @@ const supabase = createClient(
 const byId = (id) => document.getElementById(id);
 const language = () => document.documentElement.lang === 'ta' ? 'ta' : 'en';
 const text = (en, ta) => language() === 'ta' ? ta : en;
+const formatUpdated = value => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return text('Updated · ', 'புதுப்பிக்கப்பட்டது · ') + date.toLocaleString(language() === 'ta' ? 'ta-IN' : 'en-IN', { dateStyle: 'medium' });
+};
 
 function card(title, body, meta, imageUrl, kind = 'community', imageAlt = '') {
   const article = document.createElement('article');
@@ -35,9 +41,9 @@ async function loadCommunityContent() {
   const businessHost = byId('publicBusinesses');
   try {
     const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
-      supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,image_alt,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
-      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).or('ends_at.gte.' + new Date().toISOString() + ',and(ends_at.is.null,starts_at.gte.' + new Date().toISOString() + ')').order('starts_at', { ascending: true }).limit(30),
-      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),
+      supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,image_alt,published_at,updated_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
+      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at,updated_at').eq('is_published', true).or('ends_at.gte.' + new Date().toISOString() + ',and(ends_at.is.null,starts_at.gte.' + new Date().toISOString() + ')').order('starts_at', { ascending: true }).limit(30),
+      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone,updated_at').eq('is_published', true).order('name').limit(100),
       supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
     for (const result of [newsResult, eventResult, businessResult, managedResult]) if (result.error) throw result.error;
@@ -48,7 +54,7 @@ async function loadCommunityContent() {
         newsHost.appendChild(card(
           language() === 'ta' && item.title_ta ? item.title_ta : item.title,
           language() === 'ta' && item.body_ta ? item.body_ta : item.body,
-          published ? text('Published · ', 'வெளியிடப்பட்டது · ') + published : text('Community update', 'சமூகச் செய்தி'),
+          [published ? text('Published · ', 'வெளியிடப்பட்டது · ') + published : text('Community update', 'சமூகச் செய்தி'), formatUpdated(item.updated_at)].filter(Boolean).join(' · '),
           item.image_url, 'news-card', item.image_alt
         ));
       });
@@ -74,7 +80,7 @@ async function loadCommunityContent() {
         const content = document.createElement('div'); content.className = 'event-content';
         const heading = document.createElement('h3'); heading.textContent = language() === 'ta' && item.title_ta ? item.title_ta : item.title || '';
         const description = document.createElement('p'); description.textContent = language() === 'ta' && item.description_ta ? item.description_ta : item.description || '';
-        const meta = document.createElement('p'); meta.className = 'community-meta'; meta.textContent = [date, item.venue].filter(Boolean).join(' · ');
+        const meta = document.createElement('p'); meta.className = 'community-meta'; meta.textContent = [date, item.venue, formatUpdated(item.updated_at)].filter(Boolean).join(' · ');
         content.append(heading, description, meta); article.append(dateBlock, content); eventsHost.appendChild(article);
       });
     }
@@ -153,7 +159,7 @@ function renderManagedContent(items) {
 
     const meta = document.createElement('p');
     meta.className = 'community-meta';
-    meta.textContent = [item.category, item.location_text].filter(Boolean).join(' · ');
+    meta.textContent = [item.category, item.location_text, formatUpdated(item.updated_at)].filter(Boolean).join(' · ');
     if (meta.textContent) article.appendChild(meta);
 
     if (targetUrl) {
@@ -194,7 +200,7 @@ function renderBusinesses() {
     const phone = item.phone && /^[+()0-9 -]{7,30}$/.test(item.phone) ? item.phone : '';
     const article = card(language() === 'ta' && item.name_ta ? item.name_ta : item.name,
       language() === 'ta' && item.description_ta ? item.description_ta : item.description,
-      [item.category, item.address, phone].filter(Boolean).join(' · '));
+      [item.category, item.address, phone, formatUpdated(item.updated_at)].filter(Boolean).join(' · '));
     if (phone) {
       const link = document.createElement('a'); link.href = 'tel:' + phone.replace(/[^+0-9]/g, '');
       link.textContent = text('Call business', 'தொடர்பு கொள்ள'); article.appendChild(link);
