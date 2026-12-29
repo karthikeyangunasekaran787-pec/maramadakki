@@ -122,7 +122,22 @@ if (menuToggle && mainNav) {
     if (mainNav.classList.contains('open')) closeMenu();
   });
 
-  // Allow Escape to close the menu
+  // Keep keyboard focus inside the open mobile navigation.
+  mainNav.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || !mainNav.classList.contains('open')) return;
+    const focusable = Array.from(mainNav.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter(node => !node.hidden && node.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === mainNav)) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  });
+
+  // Allow Escape to close the menu.
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mainNav.classList.contains('open')) {
       closeMenu();
