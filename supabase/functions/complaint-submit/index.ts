@@ -9,6 +9,20 @@ const headers = {
 function reply(status:number, body:Record<string,unknown>) {
   return new Response(JSON.stringify(body), {status, headers});
 }
+async function readJsonLimited(req:Request,maximumBytes:number){
+ const reader=req.body?.getReader();
+ if(!reader)throw new Error("Request body is required");
+ const chunks:Uint8Array[]=[];let total=0;
+ while(true){
+  const {done,value}=await reader.read();if(done)break;
+  total+=value.byteLength;
+  if(total>maximumBytes){await reader.cancel();throw new Error("Request body too large");}
+  chunks.push(value);
+ }
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
 async function sha256(value:string) {
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
@@ -21,9 +35,12 @@ function clean(value:unknown,max:number,required=false) {
 Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS") return new Response("ok",{headers});
   if(req.method!=="POST") return reply(405,{error:"Method not allowed"});
-  if(Number(req.headers.get("content-length")||0)>12000) return reply(413,{error:"Request too large"});
   let data:Record<string,unknown>;
-  try { data=await req.json(); } catch { return reply(400,{error:"Invalid JSON"}); }
+  try { data=await readJsonLimited(req,12000); }
+  catch(error) {
+    if(error instanceof Error&&error.message==="Request body too large")return reply(413,{error:"Request too large"});
+    return reply(400,{error:"Invalid JSON"});
+  }
   if(data.website) return reply(200,{accepted:true});
   const category=clean(data.category,80,true);
   const subject=clean(data.subject,140,true);
