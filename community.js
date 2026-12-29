@@ -37,7 +37,8 @@ async function loadCommunityContent() {
     const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
       supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
       supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).order('starts_at', { ascending: true }).limit(30),
-      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),\n      supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
+      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),
+      supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
     for (const result of [newsResult, eventResult, businessResult, managedResult]) if (result.error) throw result.error;
     if (newsHost && newsResult.data?.length) {
@@ -101,7 +102,8 @@ function renderManagedContent(items){
   if(item.target_url){const link=document.createElement('a');link.href=item.target_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=text('Learn more','மேலும் அறிய');article.appendChild(link);}host.appendChild(article);
  });
 }
-\nfunction renderBusinesses() {
+
+function renderBusinesses() {
   const host = byId('publicBusinesses'); if (!host) return;
   const term = (byId('businessSearch')?.value || '').trim().toLowerCase();
   const matches = businesses.filter(item => [item.name, item.name_ta, item.category, item.description, item.address].join(' ').toLowerCase().includes(term));
