@@ -104,7 +104,7 @@ jobs:
           import fs from 'node:fs';
           for (const file of ['index.html','admin.html']) {
             const html = fs.readFileSync(file, 'utf8');
-            const headings = [...html.matchAll(/<h([1-6])\\b[^>]*>/gi)].map(match => Number(match[1]));
+            const headings = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map(match => Number(match[1]));
             if (headings.filter(level => level === 1).length !== 1) throw new Error(file + ' must contain exactly one H1');
             let previous = 0;
             for (const level of headings) {
