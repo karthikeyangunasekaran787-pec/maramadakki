@@ -161,30 +161,64 @@ window.addEventListener('load', () => {
   }, 200);
 });
 
-// Bus Search Functionality
+// Bus timetable filters: work with both the legacy timetable and database-backed routes.
 const busSearch = document.getElementById('busSearch');
-if (busSearch) {
-  const filterBusGroups = () => {
-    const searchTerm = busSearch.value.toLocaleLowerCase().trim();
-    // Query at interaction time so schedules loaded later from Supabase are included.
-    document.querySelectorAll('.bus-destination-group').forEach(group => {
-      const title = group.querySelector('.destination-title')?.textContent.toLocaleLowerCase() || '';
-      const destination = (group.dataset.destination || '').toLocaleLowerCase();
-      const matchesDestination = !searchTerm || destination.includes(searchTerm) || title.includes(searchTerm);
-      let visibleRows = 0;
-      group.querySelectorAll('tbody tr').forEach(row => {
-        const matches = !searchTerm || matchesDestination ||
-          (row.dataset.busName || '').toLocaleLowerCase().includes(searchTerm) ||
-          row.textContent.toLocaleLowerCase().includes(searchTerm);
-        row.classList.toggle('hidden', !matches);
-        if (matches) visibleRows++;
-      });
-      group.classList.toggle('hidden', Boolean(searchTerm) && !matchesDestination && visibleRows === 0);
+const busFilterButtons = Array.from(document.querySelectorAll('[data-bus-filter]'));
+let activeBusDestination = 'all';
+function applyBusFilters() {
+  const term = (busSearch?.value || '').trim().toLocaleLowerCase();
+  const groups = Array.from(document.querySelectorAll('.bus-destination-group'));
+  let visibleGroups = 0;
+  let visibleServices = 0;
+  groups.forEach(group => {
+    const destination = (group.dataset.destination || '').trim().toLocaleUpperCase();
+    const title = (group.querySelector('.destination-title')?.textContent || '').toLocaleLowerCase();
+    const destinationMatches = activeBusDestination === 'all' || destination === activeBusDestination;
+    let rowsVisible = 0;
+    group.querySelectorAll('tbody tr').forEach(row => {
+      const searchable = [row.dataset.busName || '', row.textContent || ''].join(' ').toLocaleLowerCase();
+      const matches = !term || title.includes(term) || destination.toLocaleLowerCase().includes(term) || searchable.includes(term);
+      row.hidden = !matches;
+      row.classList.toggle('hidden', !matches);
+      if (matches) rowsVisible++;
     });
-  };
-  busSearch.addEventListener('input', filterBusGroups);
-  window.addEventListener('maramadakki:language-change', filterBusGroups);
+    const hasRows = group.querySelectorAll('tbody tr').length > 0;
+    const matches = destinationMatches && (!term || title.includes(term) || rowsVisible > 0 || !hasRows);
+    group.hidden = !matches;
+    group.classList.toggle('hidden', !matches);
+    if (matches) visibleGroups++;
+    visibleServices += matches ? rowsVisible : 0;
+  });
+  const routeCount = document.getElementById('busRouteCount');
+  const serviceCount = document.getElementById('busServiceCount');
+  if (routeCount) routeCount.textContent = String(visibleGroups);
+  if (serviceCount) serviceCount.textContent = String(visibleServices);
+  busFilterButtons.forEach(button => {
+    const selected = button.dataset.busFilter === activeBusDestination;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  let empty = document.getElementById('busNoResults');
+  if (!visibleGroups && groups.length) {
+    if (!empty) {
+      empty = document.createElement('p');
+      empty.id = 'busNoResults';
+      empty.className = 'bus-no-results';
+      empty.setAttribute('role', 'status');
+      document.getElementById('databaseBusSchedules')?.after(empty);
+    }
+    if (empty) empty.textContent = document.documentElement.lang === 'ta' ? 'இந்தத் தேடலுக்கு பேருந்துகள் கிடைக்கவில்லை.' : 'No buses match this search. Try another destination or bus number.';
+  } else if (empty) empty.remove();
 }
+busSearch?.addEventListener('input', applyBusFilters);
+busFilterButtons.forEach(button => button.addEventListener('click', () => {
+  activeBusDestination = button.dataset.busFilter || 'all';
+  applyBusFilters();
+}));
+window.addEventListener('maramadakki:language-change', applyBusFilters);
+window.addEventListener('maramadakki:supabase-ready', () => setTimeout(applyBusFilters, 500));
+document.addEventListener('DOMContentLoaded', applyBusFilters);
+
 
 // Contact form -> open email client with prefilled details
 const contactForm = document.getElementById('contactForm');
