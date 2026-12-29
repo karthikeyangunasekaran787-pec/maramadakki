@@ -319,41 +319,6 @@ if (contactForm) {
 
 
 
-/* Language support for the primary navigation and key page headings. */
-(() => {
-  const toggle = document.getElementById('languageToggle');
-  if (!toggle) return;
-  const translations = [
-    ['.logo-text','MARAMADAKKI','மரமடக்கி'],
-    ['.main-nav a[data-target="home"]','🏠 Home','🏠 முகப்பு'],
-    ['.main-nav a[data-target="news"]','📰 News','📰 செய்திகள்'],
-    ['.main-nav a[data-target="about"]','ℹ️ About','ℹ️ அறிமுகம்'],
-    ['.main-nav a[data-target="bus"]','🕒 Bus Timings','🕒 பேருந்து நேரம்'],
-    ['.main-nav a[data-target="services"]','🏢 Public Services','🏢 பொது சேவைகள்'],
-    ['.main-nav a[data-target="ads"]','📣 Advertisements','📣 விளம்பரங்கள்'],
-    ['.main-nav a[data-target="video"]','🎥 Village Video','🎥 கிராம வீடியோ'],
-    ['.main-nav a[data-target="gallery"]','🖼️ Gallery','🖼️ புகைப்படங்கள்'],
-    ['.main-nav a[data-target="contact"]','📧 Contact','📧 தொடர்பு'],
-    ['#news .section-heading h2','Village News & Updates','கிராமச் செய்திகள் மற்றும் அறிவிப்புகள்'],
-    ['#about .section-heading h2','About Maramadakki','மரமடக்கி பற்றி'],
-    ['#bus .section-heading h2','Bus Timings','பேருந்து நேரங்கள்'],
-    ['#services .section-heading h2','Public Services','பொது சேவைகள்'],
-    ['#gallery .section-heading h2','Gallery','புகைப்படத் தொகுப்பு'],
-    ['#contact .section-heading h2','Contact','தொடர்பு']
-  ];
-  let language='en';
-  const apply=()=>{
-    translations.forEach(([selector,en,ta])=>{
-      const node=document.querySelector(selector);
-      if(node) node.textContent=language==='ta'?ta:en;
-    });
-    toggle.textContent=language==='ta'?'English':'தமிழ்';
-    toggle.setAttribute('aria-label',language==='ta'?'Switch to English':'தமிழுக்கு மாற்றவும்');
-    document.documentElement.lang=language;
-  };
-  toggle.addEventListener('click',()=>{language=language==='en'?'ta':'en';apply();});
-})();
-
 /* Keep section navigation shareable and restore the selected section on reload. */
 (() => {
   const originalSetActive=window.setActiveSection;
