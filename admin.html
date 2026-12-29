@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145b42">
+  <title>Maramadakki Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><p class="admin-eyebrow">MARAMADAKKI PLATFORM</p><h1>Administrator</h1><p>Manage bus routes, operators and published timings.</p></div>
+      <a href="index.html">← Back to website</a>
+    </header>
+
+    <section id="adminLoginPanel" class="admin-panel">
+      <h2>Secure administrator sign in</h2>
+      <p>Only the authorised platform administrator can sign in. Public registration is disabled.</p>
+      <form id="adminLoginForm" class="admin-form">
+        <label>Email<input id="adminEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="adminLoginMessage" class="admin-message" role="status"></p>
+    </section>
+
+    <section id="adminDashboard" hidden>
+      <div class="admin-toolbar"><p id="adminIdentity"></p><button id="adminSignOut" class="secondary-button" type="button">Sign out</button></div>
+      <p id="adminStatus" class="admin-message" role="status" aria-live="polite"></p>
+
+      <section class="admin-panel">
+        <h2>Bus operators</h2>
+        <form id="operatorForm" class="admin-form admin-grid">
+          <label>Operator name<input id="operatorName" required maxlength="120" placeholder="e.g. Tamil Nadu State Transport"></label>
+          <label>Operator type<select id="operatorType" required><option value="government">Government</option><option value="private">Private</option></select></label>
+          <label>Phone (optional)<input id="operatorPhone" type="tel" maxlength="30"></label>
+          <button type="submit">Add operator</button>
+        </form>
+        <div id="operatorList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Buses</h2>
+        <form id="busForm" class="admin-form admin-grid">
+          <label>Bus name / number<input id="busName" required maxlength="100" placeholder="e.g. 3 or A7"></label>
+          <label>Operator<select id="busOperator"><option value="">Not specified</option></select></label>
+          <label>Registration number (optional)<input id="busRegistration" maxlength="30"></label>
+          <label>Bus type (optional)<input id="busType" maxlength="60" placeholder="Ordinary / Express"></label>
+          <button type="submit">Add bus</button>
+        </form>
+        <div id="busList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Routes</h2>
+        <form id="routeForm" class="admin-form admin-grid">
+          <label>Origin<input id="routeOrigin" value="Maramadakki" required maxlength="100"></label>
+          <label>Destination<input id="routeDestination" required maxlength="100"></label>
+          <label>Via stops (comma separated)<input id="routeVia" maxlength="500" placeholder="Alangudi, ..."></label>
+          <button type="submit">Add route</button>
+        </form>
+        <div id="routeList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Bus timetable</h2>
+        <p>Add a departure to an existing route. The days selection defaults to every day.</p>
+        <form id="scheduleForm" class="admin-form admin-grid">
+          <label>Route<select id="scheduleRoute" required></select></label>
+          <label>Bus<select id="scheduleBus" required></select></label>
+          <label>Departure time<input id="scheduleDeparture" type="time" required></label>
+          <label>Arrival time (optional)<input id="scheduleArrival" type="time"></label>
+          <label>Via / service note<input id="scheduleLabel" maxlength="500" placeholder="Optional route details"></label>
+          <fieldset class="admin-days"><legend>Service days</legend>
+            <label><input type="checkbox" value="1" checked>Mon</label><label><input type="checkbox" value="2" checked>Tue</label>
+            <label><input type="checkbox" value="3" checked>Wed</label><label><input type="checkbox" value="4" checked>Thu</label>
+            <label><input type="checkbox" value="5" checked>Fri</label><label><input type="checkbox" value="6" checked>Sat</label>
+            <label><input type="checkbox" value="0" checked>Sun</label>
+          </fieldset>
+          <button type="submit">Add timetable entry</button>
+        </form>
+        <div id="scheduleList" class="admin-list"></div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
