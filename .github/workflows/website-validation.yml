@@ -209,6 +209,18 @@ jobs:
           if (!edge.includes('join("");')) throw new Error('Rate-limit identity must be a 64-character hexadecimal SHA-256 digest');
           NODE
 
+      - name: Validate safe public content formatting
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('community.js', 'utf8');
+          for (const required of ['function appendInlineFormatting(', 'function appendFormattedText(', 'appendFormattedText(bodyContent', 'appendFormattedText(description', 'appendFormattedText(desc']) {
+            if (!source.includes(required)) throw new Error('Missing safe content renderer wiring: ' + required);
+          }
+          if (source.includes('.innerHTML')) throw new Error('Public content renderer must not inject HTML');
+          if (!source.includes("url.protocol === 'https:' && !url.username && !url.password")) throw new Error('Formatted links must be HTTPS and credential-free');
+          NODE
+
       - name: Validate streamed request body limits
         run: |
           node --input-type=module <<'NODE'

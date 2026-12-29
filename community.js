@@ -14,6 +14,62 @@ const formatUpdated = value => {
   return text('Updated · ', 'புதுப்பிக்கப்பட்டது · ') + date.toLocaleString(language() === 'ta' ? 'ta-IN' : 'en-IN', { dateStyle: 'medium' });
 };
 
+function appendInlineFormatting(parent, value) {
+  const source = String(value ?? '');
+  const pattern = /\*\*([^*]{1,200})\*\*|\[([^\]]{1,100})\]\((https:\/\/[^\s)]+)\)/g;
+  let cursor = 0;
+  for (const match of source.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    parent.appendChild(document.createTextNode(source.slice(cursor, index)));
+    if (match[1]) {
+      const strong = document.createElement('strong');
+      strong.textContent = match[1];
+      parent.appendChild(strong);
+    } else {
+      try {
+        const url = new URL(match[3]);
+        if (url.protocol === 'https:' && !url.username && !url.password) {
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.rel = 'noopener noreferrer';
+          link.target = '_blank';
+          link.textContent = match[2];
+          parent.appendChild(link);
+        } else {
+          parent.appendChild(document.createTextNode(match[0]));
+        }
+      } catch (_) {
+        parent.appendChild(document.createTextNode(match[0]));
+      }
+    }
+    cursor = index + match[0].length;
+  }
+  parent.appendChild(document.createTextNode(source.slice(cursor)));
+}
+
+function appendFormattedText(parent, value) {
+  const blocks = String(value ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/);
+  blocks.forEach(block => {
+    const lines = block.split('\n');
+    if (lines.length && lines.every(line => /^\s*[-*]\s+/.test(line))) {
+      const list = document.createElement('ul');
+      lines.forEach(line => {
+        const item = document.createElement('li');
+        appendInlineFormatting(item, line.replace(/^\s*[-*]\s+/, ''));
+        list.appendChild(item);
+      });
+      parent.appendChild(list);
+      return;
+    }
+    const paragraph = document.createElement('p');
+    lines.forEach((line, index) => {
+      if (index) paragraph.appendChild(document.createElement('br'));
+      appendInlineFormatting(paragraph, line);
+    });
+    if (paragraph.textContent.trim()) parent.appendChild(paragraph);
+  });
+}
+
 function card(title, body, meta, imageUrl, kind = 'community', imageAlt = '') {
   const article = document.createElement('article');
   article.className = 'community-card ' + kind;
@@ -28,8 +84,9 @@ function card(title, body, meta, imageUrl, kind = 'community', imageAlt = '') {
     } catch (_) {}
   }
   const heading = document.createElement('h3'); heading.textContent = title || '';
-  const paragraph = document.createElement('p'); paragraph.textContent = body || '';
-  article.append(heading, paragraph);
+  const bodyContent = document.createElement('div'); bodyContent.className = 'community-card-body';
+  appendFormattedText(bodyContent, body || '');
+  article.append(heading, bodyContent);
   if (meta) { const detail = document.createElement('p'); detail.className = 'community-meta'; detail.textContent = meta; article.appendChild(detail); }
   return article;
 }
@@ -80,7 +137,8 @@ async function loadCommunityContent() {
         dateBlock.append(day, month);
         const content = document.createElement('div'); content.className = 'event-content';
         const heading = document.createElement('h3'); heading.textContent = language() === 'ta' && item.title_ta ? item.title_ta : item.title || '';
-        const description = document.createElement('p'); description.textContent = language() === 'ta' && item.description_ta ? item.description_ta : item.description || '';
+        const description = document.createElement('div'); description.className = 'community-card-body';
+        appendFormattedText(description, language() === 'ta' && item.description_ta ? item.description_ta : item.description || '');
         const meta = document.createElement('p'); meta.className = 'community-meta'; meta.textContent = [date, item.venue, formatUpdated(item.updated_at)].filter(Boolean).join(' · ');
         content.append(heading, description, meta); article.append(dateBlock, content); eventsHost.appendChild(article);
       });
@@ -154,8 +212,8 @@ function renderManagedContent(items) {
     }
     const heading = document.createElement('h3');
     heading.textContent = title;
-    const desc = document.createElement('p');
-    desc.textContent = body;
+    const desc = document.createElement('div'); desc.className = 'community-card-body';
+    appendFormattedText(desc, body);
     article.append(heading, desc);
 
     const meta = document.createElement('p');
