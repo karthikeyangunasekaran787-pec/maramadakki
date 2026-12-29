@@ -21,7 +21,7 @@ Status key:
 7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
 8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
 9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
-10. **TODO · P2** Make the footer useful with working privacy, contact, about and navigation links.
+10. **FIXED — current pass · P2** Make the footer useful with working privacy, contact, about and navigation links.
 
 ### B. Mobile navigation and responsive layout
 11. **EXISTS · P1** Verify the mobile menu opens and closes reliably on small Android screens.
@@ -53,7 +53,7 @@ Status key:
 33. **EXISTS · P1** Verify dynamic Tamil news, events, businesses and managed content switch correctly after language changes.
 34. **TODO · P2** Test Tamil font rendering, line wrapping and mixed Tamil/English text on low-cost Android devices.
 35. **FIXED — current pass · P1** Format dates, times and numbers consistently for Tamil and English locales.
-36. **TODO · P1** Translate all bus destinations, operator types, service days and empty states.
+36. **FIXED — current pass · P1** Translate all bus destinations, operator types, service days and empty states.
 37. **TODO · P1** Translate network errors, login failures, upload failures and permission errors.
 38. **EXISTS · P2** Verify language preference persists after refresh, PWA relaunch and navigation to admin/privacy pages.
 39. **TODO · P1** Add automated checks that detect untranslated visible strings in both languages.
@@ -136,7 +136,8 @@ Status key:
 - Added administrator attention indicators for unpublished content, unresolved community reports and GPS devices without a recent update; counts are based on currently loaded dashboard records.
 - Added sticky-header scroll offsets for sections and controls, with compact small-screen, tablet and landscape adjustments and a stronger reduced-motion rule.
 - Explained that push notifications are optional and permission is requested only after the user presses the enable button; added Tamil translations.
-- Expanded footer navigation and clarified the independent community-platform disclaimer.
+- Expanded footer navigation with working privacy, contact, about, bus, business and complaint links; clarified the independent community-platform disclaimer.
+- Completed Tamil/English labels for bus destinations, government/private operator types, service-day labels and the main timetable empty states.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
