@@ -32,7 +32,7 @@ navLinks.forEach((link) => {
     event.preventDefault();
     setActiveSection(targetId);
     if (window.location.hash !== `#${targetId}`) {
-      window.history.replaceState(null, '', `#${targetId}`);
+      window.history.pushState(null, '', `#${targetId}`);
     }
     const activeLink = document.querySelector(`.main-nav a[data-target="${targetId}"]`);
     activeLink?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
@@ -136,6 +136,7 @@ function showSectionFromLocation() {
 
 document.addEventListener('DOMContentLoaded', showSectionFromLocation);
 window.addEventListener('popstate', showSectionFromLocation);
+window.addEventListener('hashchange', showSectionFromLocation);
 
 // keep adding a `loaded` class after full load for subtle fade-in effects
 window.addEventListener('load', () => {
@@ -299,21 +300,6 @@ if (contactForm) {
   });
 
 
-
-/* Keep section navigation shareable and restore the selected section on reload. */
-(() => {
-  const originalSetActive=window.setActiveSection;
-  const links=Array.from(document.querySelectorAll('.main-nav a[data-target],.footer-nav a[data-target]'));
-  const show=(id)=>{
-    const target=document.getElementById(id);
-    if(!target||!target.classList.contains('site-section')) return;
-    document.querySelectorAll('.site-section').forEach(s=>s.classList.toggle('active',s.id===id));
-    links.forEach(a=>a.classList.toggle('active-link',a.dataset.target===id));
-  };
-  links.forEach(a=>a.addEventListener('click',()=>{const id=a.dataset.target;if(id){history.replaceState(null,'','#'+id);show(id);}}));
-  const initial=location.hash.slice(1);
-  if(initial&&document.getElementById(initial)?.classList.contains('site-section')) show(initial);
-})();
 
 /* Register the lightweight offline shell. Dynamic/live data is never cached as current. */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
