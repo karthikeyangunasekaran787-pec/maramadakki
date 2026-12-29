@@ -66,7 +66,7 @@ Status key:
 44. **FIXED — current pass · P1** Sort timetable departures chronologically within each destination group without altering the original time values.
 45. **FIXED — current pass · P0** Show a clear bilingual note that preserves the original Maramadakki timetable timings confirmed by the user, without falsely labelling the timings unverified.
 46. **FIXED — current pass · P0** Stop preselecting every service day for new timetable entries; require the administrator to select only operator-confirmed days. Existing imported day metadata still needs separate confirmation.
-47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
+47. **FIXED — current pass · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
 48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
 49. **FIXED — current pass · P1** Add a route detail view with ordered stops, map links and a clear origin/destination.
 50. **TODO · P0** Pilot GPS with a consenting operator and authorised device before advertising live tracking.
@@ -141,6 +141,7 @@ Status key:
 - Added a bilingual public explanation of the community complaint statuses, explicitly distinguishing platform status from official government closure.
 - Added mobile-friendly Move up / Move down controls for ordering managed content in the administrator dashboard.
 - Added expandable bus route details with origin, destination, ordered via-stops and a Google Maps transit-directions link.
+- Displayed arrival times as a separate field and labelled absent arrival data as “Arrival not published”; no arrival estimate is fabricated.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
