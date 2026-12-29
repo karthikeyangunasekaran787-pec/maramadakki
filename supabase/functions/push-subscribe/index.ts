@@ -56,7 +56,7 @@ Deno.serve(async(req:Request)=>{
   const requested=Array.isArray(body.topics)?body.topics.filter((topic:unknown)=>typeof topic==="string"&&allowedTopics.includes(topic as string)):allowedTopics;
   if(!requested.length)return reply(400,{error:"Choose at least one notification category"});
   const topics=requested;
-  const {error}=await admin.from("push_subscriptions").upsert({endpoint,p256dh,auth,user_agent:String(req.headers.get("user-agent")||"").slice(0,300),topics,is_active:true,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
+  const {error}=await admin.from("push_subscriptions").upsert({endpoint,p256dh,auth,user_agent:String(req.headers.get("user-agent")||"").slice(0,300),language:body.language==="ta"?"ta":"en",topics,is_active:true,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
   if(error)return reply(500,{error:"Could not save notification subscription"});
   return reply(200,{ok:true});
  }catch(error){console.error("push-subscribe error",error);return reply(503,{error:"Notification service is not ready"});}
