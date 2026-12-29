@@ -184,3 +184,5 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Pilot GPS with a consenting bus operator and authorised device.
 - [ ] Test push delivery and unsubscribe on real Android / iOS devices.
 - [ ] Complete browser, keyboard, zoom, contrast and screen-reader acceptance tests on the latest preview.
+
+- [x] Add administrator-managed alternative text for news and managed public images, with validation before saving new image content.
