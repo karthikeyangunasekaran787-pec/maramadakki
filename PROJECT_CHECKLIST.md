@@ -170,3 +170,17 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Added an administrator search field across currently loaded lists; pagination beyond the current query limits remains pending.
 - [x] Added footer navigation, optional-notification consent explanation and matching Tamil translations.
 - [ ] Real Android/iOS, keyboard-only, push delivery, GPS operator pilot, MFA, retention, backup/restore and security acceptance tests remain release blockers.
+
+
+## Public reporting and operational safety (29 Dec 2026)
+- [x] Add public complaint reference lookup that reveals only reference, status and received / updated dates.
+- [x] Add atomic database-backed rate limiting for complaint submission (3 attempts / 15 minutes per IP hash) and status lookup (10 attempts / 15 minutes per IP hash).
+- [x] Store the deployed complaint status Edge Function source and rate-limit migration in this repository.
+- [x] Fetch admin tables in ordered 500-row pages rather than fixed 100/200/500 row limits (guarded at 20,000 rows per list).
+- [x] Clarify that administrator review is not independent factual verification.
+- [ ] Run concurrency/load tests against complaint submission and status lookup.
+- [ ] Enrol and test administrator MFA; this requires the administrator to complete a secure authenticator setup.
+- [ ] Confirm a lawful retention period and deletion process before publishing a fixed retention schedule.
+- [ ] Pilot GPS with a consenting bus operator and authorised device.
+- [ ] Test push delivery and unsubscribe on real Android / iOS devices.
+- [ ] Complete browser, keyboard, zoom, contrast and screen-reader acceptance tests on the latest preview.
