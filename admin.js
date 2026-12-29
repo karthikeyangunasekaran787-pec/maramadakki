@@ -13,8 +13,23 @@ const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
 let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [], platformContent = [];
 
+function localizeAdminMessage(value) {
+  const raw = String(value ?? '');
+  if (document.documentElement.lang !== 'ta') return raw;
+  const rules = [
+    [/invalid login credentials/i, 'உள்நுழைவு விவரங்கள் தவறானவை.'],
+    [/email not confirmed/i, 'மின்னஞ்சல் இன்னும் உறுதிப்படுத்தப்படவில்லை.'],
+    [/failed to fetch|network request failed|networkerror|load failed/i, 'இணைய இணைப்பில் சிக்கல் உள்ளது. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'],
+    [/jwt expired|session.*expired|token.*expired/i, 'நிர்வாகி அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.'],
+    [/permission denied|row-level security|not authorized|unauthorized|user not allowed/i, 'இந்தச் செயலைச் செய்ய உங்களுக்கு அனுமதி இல்லை.'],
+    [/too many requests|rate limit/i, 'பல முயற்சிகள் செய்யப்பட்டுள்ளன. சிறிது நேரம் கழித்து முயற்சிக்கவும்.'],
+    [/timed out|timeout/i, 'கோரிக்கை நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.']
+  ];
+  for (const [pattern, translated] of rules) if (pattern.test(raw)) return translated;
+  return raw;
+}
 function message(node, text, state = '') {
-  node.textContent = text;
+  node.textContent = localizeAdminMessage(text);
   node.dataset.state = state;
 }
 function installAccessibleValidation(){
@@ -119,7 +134,7 @@ function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
       if (output) output.textContent = document.documentElement.lang==='ta'?'படம் பதிவேற்றப்பட்டது. பட URL சேர்க்கப்பட்டது.'+(result.qualityWarning?' படத்தின் தெளிவுத்திறன் அல்லது வெட்டப்பட்ட அமைப்பைச் சரிபார்க்கவும்.':''):'Upload complete. Image URL added automatically.'+(result.qualityWarning||'');
       message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
     } catch (error) {
-      if (output) output.textContent = error.message || 'Image upload failed.';
+      if (output) output.textContent = localizeAdminMessage(error.message || 'Image upload failed.');
       message(status, error.message || 'Image upload failed.', 'error');
     } finally {
       picker.disabled = false;
