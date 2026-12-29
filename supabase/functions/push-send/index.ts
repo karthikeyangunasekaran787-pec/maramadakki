@@ -29,9 +29,10 @@ Deno.serve(async(req:Request)=>{
   webpush.setVapidDetails(vapid.subject,vapid.public_key,vapid.private_key);
   const {data:subscriptions,error:subError}=await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth,language").eq("is_active",true).contains("topics",[topic]).limit(5000);
   if(subError)return reply(500,{error:"Could not load notification recipients"});
-  const payload=JSON.stringify({title,body:message,url:path,tag:"maramadakki-"+topic,icon:"/icons/maramadakki-icon.svg",badge:"/icons/maramadakki-icon.svg"});
   let sent=0,failed=0,expired=0;
   for(const item of subscriptions||[]){
+   const tamil=item.language==="ta";
+   const payload=JSON.stringify({title:tamil?(titleTa||title):title,body:tamil?(messageTa||message):message,url:path,tag:"maramadakki-"+topic,icon:"/icons/maramadakki-icon.svg",badge:"/icons/maramadakki-icon.svg"});
    try{
     await webpush.sendNotification({endpoint:item.endpoint,keys:{p256dh:item.p256dh,auth:item.auth}},payload,{TTL:3600});
     sent++;
