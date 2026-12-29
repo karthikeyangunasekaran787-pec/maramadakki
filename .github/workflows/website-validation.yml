@@ -58,6 +58,21 @@ jobs:
           }
           if (!app.includes('MM-[A-F0-9]{10,16}')) throw new Error('Missing strict complaint reference validation');
           NODE
+      - name: Validate scheduled publication controls
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const adminHtml = fs.readFileSync('admin.html', 'utf8');
+          const adminJs = fs.readFileSync('admin.js', 'utf8');
+          const community = fs.readFileSync('community.js', 'utf8');
+          for (const id of ['newsPublishAt','newsExpiresAt','eventPublishAt','eventExpiresAt']) {
+            if (!adminHtml.includes('id="' + id + '"')) throw new Error('Missing schedule control: ' + id);
+          }
+          for (const field of ['publish_at','expires_at']) {
+            if (!adminJs.includes(field) || !community.includes(field)) throw new Error('Missing publication window handling: ' + field);
+          }
+          if (!adminJs.includes('Choose a future publication date') || !adminJs.includes('hide-after date must be later')) throw new Error('Missing publication date validation');
+          NODE
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
@@ -73,6 +88,7 @@ jobs:
           test -f supabase/migrations/202612290004_image_alt_text.sql
           test -f supabase/migrations/202612290005_admin_audit_trail.sql
           test -f supabase/migrations/202612290012_public_content_metadata_archive.sql
+          test -f supabase/migrations/202612290013_scheduled_publication_expiry.sql
           test -f supabase/functions/push-subscribe/index.ts
           test -f supabase/functions/push-send/index.ts
           test -f app.js
