@@ -204,3 +204,5 @@ Status key:
 ## Release test limitations
 
 The repository CI validates JavaScript syntax, Edge Function types, manifest JSON, required files, duplicate HTML IDs and local script references. It does not simulate a real browser. The Vercel preview found during this audit was built from an older branch commit, not the latest audited source. Therefore the fixes above are committed to the development branch but have not been visually or end-to-end verified on a deployed browser session. Do not merge or call the release production-ready until the TODO/P0 items and real-device tests are complete.
+
+- Replaced the push-subscription endpoint's count-then-insert rate-limit check with the existing advisory-lock-backed database limiter (10 changes per IP-derived identity per hour). The request identity is now a 64-character hexadecimal SHA-256 digest, and a new migration enables the dedicated limiter scope. CI checks the endpoint wiring and migration. Runtime abuse/load testing is still required.
