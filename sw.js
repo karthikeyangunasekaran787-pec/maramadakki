@@ -53,7 +53,13 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || './', self.location.origin).href;
+  let target = new URL('./', self.location.origin).href;
+  try {
+    const requested = new URL(event.notification.data?.url || './', self.location.origin);
+    if (requested.origin === self.location.origin) target = requested.href;
+  } catch (_) {
+    // Ignore malformed notification destinations and open the app homepage.
+  }
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
     for (const client of windowClients) {
       if (client.url.startsWith(self.location.origin) && 'focus' in client) {
