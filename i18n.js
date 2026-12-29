@@ -479,6 +479,20 @@
     "near GHSS":"அரசு மேல்நிலைப் பள்ளி அருகில்",
     "opposite to shiva temple":"சிவன் கோயிலுக்கு எதிரில்",
     "near bus stand":"பேருந்து நிலையம் அருகில்"
+    "Show": "காட்டு",
+    "Hide": "மறை",
+    "Select only the days confirmed by the bus operator; no days are preselected.": "பேருந்து இயக்குநர் உறுதிப்படுத்திய நாட்களை மட்டும் தேர்ந்தெடுக்கவும்; எந்த நாளும் முன்கூட்டியே தேர்ந்தெடுக்கப்படவில்லை.",
+    "Scheduled posts become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately; scheduled posts do not send a later automatic notification.": "தேர்ந்தெடுத்த நேரத்தில் திட்டமிடப்பட்ட பதிவுகள் தானாகக் காட்டப்படும்; காலாவதியானதும் மறைக்கப்படும். உடனடியாக வெளியிடும்போது மட்டுமே புஷ் அறிவிப்புகள் அனுப்பப்படும்; திட்டமிடப்பட்ட பதிவுகளுக்கு பின்னர் தானியங்கி அறிவிப்பு அனுப்பப்படாது.",
+    "Upload news image": "செய்திப் படத்தைப் பதிவேற்றவும்",
+    "Add website content": "இணையதள உள்ளடக்கத்தைச் சேர்க்கவும்",
+    "Copy this token now. It cannot be displayed again.": "இந்தக் குறியீட்டை இப்போது நகலெடுக்கவும். மீண்டும் காட்ட முடியாது.",
+    "Departure time": "புறப்படும் நேரம்",
+    "Publish on website": "இணையதளத்தில் வெளியிடவும்",
+    "Image URL (HTTPS)": "பட URL (HTTPS)",
+    "Link URL (HTTPS)": "இணைப்பு URL (HTTPS)",
+    "Display order": "காட்சிப்படுத்தும் வரிசை",
+    "Category / label": "வகை / குறிச்சொல்",
+    "Location / venue": "இடம் / நிகழ்விடம்",
   });
 
   const reverse = new Map();
