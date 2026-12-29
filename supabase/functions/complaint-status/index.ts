@@ -8,6 +8,21 @@ const headers={
   "Cache-Control":"no-store"
 };
 const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers});
+async function readJsonLimited(req:Request,maximumBytes:number){
+  if(!req.body)throw new Error("Request body is required");
+  const reader=req.body.getReader(),chunks:Uint8Array[]=[];
+  let total=0;
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    total+=value.byteLength;
+    if(total>maximumBytes){await reader.cancel();throw new Error("Request body too large");}
+    chunks.push(value);
+  }
+  const bytes=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 async function sha256(value:string){
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
@@ -29,7 +44,12 @@ Deno.serve(async(req:Request)=>{
     });
     if(rateError)throw rateError;
     if(!allowed)return reply(429,{error:"Too many lookup attempts. Please try again in 15 minutes."});
-    const body=await req.json().catch(()=>null);
+    let body;
+    try{body=await readJsonLimited(req,2000);}
+    catch(error){
+      if(error instanceof Error&&error.message==="Request body too large")return reply(413,{error:"Request too large"});
+      return reply(400,{error:"Invalid JSON body"});
+    }
     const reference=typeof body?.reference_code==="string"?body.reference_code.trim().toUpperCase():"";
     if(!/^MM-[A-F0-9]{10,16}$/.test(reference))return reply(404,{found:false,error:"No report was found for that reference."});
     const {data,error}=await admin.from("complaints")
