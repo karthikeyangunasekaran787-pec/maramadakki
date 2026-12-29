@@ -2301,3 +2301,17 @@ html{scroll-padding-top:6.5rem}
  #bus .database-route-group tbody td:nth-child(5){grid-column:2;grid-row:4}
  #bus .database-route-group tbody td:nth-child(6){grid-column:2;grid-row:5}
 }
+
+
+.complaint-lookup{max-width:760px;margin:1.25rem auto;padding:clamp(1rem,3vw,1.4rem);border:1px solid #dce8df;border-radius:16px;background:#f8fbf8}
+.complaint-lookup h3{margin:0 0 .45rem;color:#145b42}
+.complaint-lookup>p{max-width:68ch;color:#52675b;line-height:1.6}
+#complaintLookupForm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.75rem}
+#complaintLookupForm label{grid-column:1/-1;font-weight:750;color:#294b38}
+#complaintLookupReference{width:100%;min-height:46px;padding:.7rem .8rem;border:1px solid #b9cbbd;border-radius:9px;font:inherit;text-transform:uppercase}
+#complaintLookupForm button{min-height:46px}
+#complaintLookupResult{margin-top:.75rem;padding:.75rem;border-radius:10px;overflow-wrap:anywhere}
+#complaintLookupResult:not(:empty){background:#fff;border:1px solid #dce8df}
+#complaintLookupResult h4{margin:.1rem 0 .5rem;color:#145b42}
+#complaintLookupResult p{margin:.3rem 0}
+@media(max-width:560px){#complaintLookupForm{grid-template-columns:1fr}#complaintLookupForm label{grid-column:auto}}
