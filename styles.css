@@ -1542,3 +1542,14 @@ th {
   text-align: left;
   white-space: nowrap;
 }
+
+
+/* Live bus position cards */
+.live-bus-tracking{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1rem auto;max-width:1100px;text-align:left}
+.live-bus-card{background:var(--card-bg);border:1px solid rgba(20,91,66,.16);border-radius:14px;padding:1rem;box-shadow:var(--shadow)}
+.live-bus-card-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.live-bus-card p{margin:.45rem 0;color:#43564a}
+.live-bus-card a{display:inline-block;margin-top:.35rem;color:var(--primary);font-weight:800}
+.live-state{font-size:.72rem;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:.25rem .55rem}
+.live-state.live{background:#e7f7ec;color:#176b38}
+.live-state.stale{background:#fff2d7;color:#79520b}
