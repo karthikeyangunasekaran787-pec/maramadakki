@@ -17,6 +17,8 @@
   "Open route in Google Maps": "Google வரைபடத்தில் வழித்தடத்தைத் திறக்க",
   "Search loaded records": "ஏற்றப்பட்ட பதிவுகளைத் தேடு",
   "Bus, route, report reference or content": "பேருந்து, வழித்தடம், புகார் குறிப்பு எண் அல்லது உள்ளடக்கம்",
+  " The selected image has low pixel dimensions and may look soft when enlarged.": "தேர்ந்தெடுத்த படத்தின் தெளிவுத்திறன் குறைவாக உள்ளது; பெரிதாக்கும்போது மங்கலாகத் தோன்றலாம்.",
+  " The image is unusually wide or tall; check its crop.": "படம் வழக்கத்தை விட அகலமாகவோ உயரமாகவோ உள்ளது; வெட்டப்பட்ட அமைப்பைச் சரிபார்க்கவும்.",
   "Needs attention": "கவனம் தேவை",
   "Items below are calculated from the records currently loaded in this dashboard.": "இந்த நிர்வாகப் பலகையில் தற்போது ஏற்றப்பட்ட பதிவுகளின் அடிப்படையில் கீழே உள்ள எண்ணிக்கைகள் கணக்கிடப்பட்டுள்ளன.",
   "Unpublished content awaiting review": "பரிசீலனைக்காக காத்திருக்கும் வெளியிடப்படாத உள்ளடக்கங்கள்",
