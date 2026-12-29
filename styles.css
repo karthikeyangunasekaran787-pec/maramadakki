@@ -2318,3 +2318,144 @@ html{scroll-padding-top:6.5rem}
 
 
 .verification-note{max-width:76ch;margin:.45rem 0;padding:.65rem .85rem;border-left:3px solid #8b9b8e;border-radius:0 8px 8px 0;background:#f4f7f4;color:#42594a;font-size:.9rem;line-height:1.55}
+
+
+/* Responsive quality pass — 29 Dec 2026 */
+:root {
+  --page-gutter: clamp(1rem, 4vw, 3.5rem);
+  --content-width: 76rem;
+  --surface-border: rgba(18, 48, 38, .16);
+  --muted-text: #42594b;
+  scroll-padding-top: 6rem;
+}
+html { scroll-behavior: smooth; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body { min-width: 320px; overflow-wrap: anywhere; }
+img, video, iframe { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0b63ce !important;
+  outline-offset: 3px;
+}
+:where(.section-heading p, .service-description, .business-description, .contact-box p,
+       .ad-card p, .ad-poster-card p, .social-caption, .footer-note, .community-meta) {
+  color: var(--muted-text);
+}
+.site-section { scroll-margin-top: 5.5rem; }
+.site-section:not(#home) { padding-inline: max(1rem, calc((100vw - var(--content-width)) / 2)); }
+.section-heading { max-width: 56rem; }
+.section-heading p { max-width: 68ch; }
+.card, .ad-card, .service-card, .business-card, .contact-box, .contact-card,
+.community-card, .admin-panel { min-width: 0; }
+.card-grid, .ad-grid, .services-grid, .business-grid, .gallery-grid,
+.community-card-grid, .contact-top-grid, .split {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.community-card, .service-card, .business-card, .ad-card, .contact-box {
+  overflow-wrap: anywhere;
+}
+.community-card img, .service-card img, .business-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+:where(.main-nav a, .header-tools button, .header-tools a, .hero-action-btn,
+       .explore-btn, .ad-contact-btn, .contact-submit-btn, .app-tools-actions button) {
+  min-height: 44px;
+}
+.main-nav { overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.table-wrapper { max-width: 100%; overscroll-behavior-inline: contain; }
+.table-wrapper table { min-width: 34rem; }
+.bus-search-input, .directory-search input, .contact-form input,
+.contact-form textarea, .community-form input, .community-form select,
+.community-form textarea {
+  min-height: 46px;
+  max-width: 100%;
+}
+:where(.community-form, .contact-form) label { min-width: 0; }
+:where(.community-form, .contact-form) input,
+:where(.community-form, .contact-form) select,
+:where(.community-form, .contact-form) textarea { width: 100%; }
+.site-footer { overflow-wrap: anywhere; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 22, 14, .28), rgba(5, 22, 14, .58));
+  pointer-events: none;
+}
+.hero-overlay { z-index: 2; }
+@media (min-width: 769px) and (max-width: 1100px) {
+  .site-header { padding-inline: 1rem; gap: 1rem; }
+  .main-nav { max-width: 70vw; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  .site-section:not(#home) { padding-inline: clamp(1.25rem, 4vw, 3rem); }
+  .poster-area { grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); }
+  .contact-grid { grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 1fr); }
+}
+@media (max-width: 768px) {
+  :root { scroll-padding-top: 5rem; }
+  .site-header { padding: .5rem .75rem; gap: .5rem; }
+  .logo { min-width: 0; }
+  .logo-text { font-size: .92rem; }
+  .logo-img { height: 2.15rem; }
+  .site-section:not(#home) { padding: 2rem 1rem; }
+  .section-heading { margin-bottom: 1.25rem; }
+  .section-heading h2 { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.2; }
+  .card-grid, .ad-grid, .services-grid, .business-grid, .gallery-grid,
+  .community-card-grid, .contact-top-grid, .split { gap: 1rem; }
+  .card, .ad-card, .service-card, .business-card, .contact-box,
+  .contact-card, .ad-poster-card { padding: 1.1rem; }
+  .table-wrapper { padding: .65rem; border-radius: 12px; }
+  .table-wrapper th, .table-wrapper td { padding: .7rem .6rem; }
+  .hero { min-height: 32rem; height: min(72svh, 46rem); }
+  .hero-overlay { padding: 1rem; }
+  .hero-tagline { max-width: 28rem; }
+  .contact-submit-btn { align-self: stretch; justify-content: center; min-height: 46px; }
+}
+@media (max-width: 430px) {
+  .site-header { align-items: center; }
+  .header-tools { gap: .35rem; }
+  .admin-entry { font-size: .78rem; padding-inline: .45rem; }
+  .language-toggle, .menu-toggle { min-width: 42px; min-height: 42px; }
+  .village-name { font-size: clamp(2rem, 11vw, 2.8rem); overflow-wrap: normal; }
+  .hero-welcome { font-size: 1rem; }
+  .hero-action-btn { padding-inline: .8rem; }
+  .app-tools { margin-inline: .75rem; }
+  .notification-topics { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .poster-quick-grid { gap: .6rem; }
+  .poster-quick-grid .small-card { min-width: min(78vw, 17rem); }
+}
+@media (max-width: 360px) {
+  .logo-text { font-size: .78rem; letter-spacing: -.02em; }
+  .logo-img { height: 1.9rem; }
+  .admin-entry { font-size: .7rem; }
+  .hero-actions, .hero-action-btn { width: 100%; }
+  .notification-topics { grid-template-columns: 1fr; }
+  .site-section:not(#home) { padding-inline: .8rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero { min-height: 28rem; height: auto; }
+  .hero-overlay { padding-block: 3rem; }
+  .site-header { position: sticky; }
+  main { padding-top: 0; }
+}
+@media (min-resolution: 1.5dppx) {
+  .site-header, .card, .community-card { -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted-text: #263b2e; --surface-border: #52675b; }
+  .card, .community-card, .service-card, .business-card, .contact-box,
+  .ad-card, .table-wrapper { border: 1px solid #52675b; }
+  .main-nav a, .site-footer a { text-decoration-thickness: .12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
