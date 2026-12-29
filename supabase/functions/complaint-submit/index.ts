@@ -39,7 +39,8 @@ Deno.serve(async(req:Request)=>{
   const secret=keys.default;
   const url=Deno.env.get("SUPABASE_URL");
   if(!url||!secret) return reply(503,{error:"Complaint service is not configured"});
-  const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
+  const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
+  if(!ip) return reply(503,{error:"Could not determine a safe submission rate-limit identity"});
   const ipHash=await sha256(ip+":"+secret);
   const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
   const cutoff=new Date(Date.now()-15*60*1000).toISOString();
@@ -48,13 +49,13 @@ Deno.serve(async(req:Request)=>{
   if(countError) return reply(503,{error:"Could not validate submission limit"});
   if((count||0)>=3) return reply(429,{error:"Submission limit reached. Please try again later."});
   const reference="MM-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+  const {error:eventError}=await admin.from("complaint_submission_events").insert({ip_hash:ipHash});
+  if(eventError) return reply(503,{error:"Could not record submission limit"});
   const {data:created,error:insertError}=await admin.from("complaints").insert({
     reference_code:reference,category,subject,description,location_text:location||null,
     contact_name:contactName||null,contact_phone:contactPhone||null,status:"received"
   }).select("reference_code").single();
   if(insertError) return reply(500,{error:"Could not save the report"});
-  const {error:eventError}=await admin.from("complaint_submission_events").insert({ip_hash:ipHash});
-  if(eventError) return reply(503,{error:"Report saved, but rate-limit logging failed"});
   await admin.from("complaint_submission_events").delete().lt("created_at",new Date(Date.now()-24*60*60*1000).toISOString());
   return reply(201,{accepted:true,reference_code:created.reference_code});
 });
