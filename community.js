@@ -1,0 +1,126 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://vrcitjefafdpigcsebiv.supabase.co',
+  'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv'
+);
+const byId = (id) => document.getElementById(id);
+const language = () => document.documentElement.lang === 'ta' ? 'ta' : 'en';
+const text = (en, ta) => language() === 'ta' ? ta : en;
+
+function card(title, body, meta, imageUrl) {
+  const article = document.createElement('article');
+  article.className = 'community-card';
+  if (imageUrl) {
+    try {
+      const url = new URL(imageUrl);
+      if (url.protocol === 'https:') {
+        const image = document.createElement('img');
+        image.src = url.href; image.alt = ''; image.loading = 'lazy';
+        article.appendChild(image);
+      }
+    } catch (_) {}
+  }
+  const heading = document.createElement('h3'); heading.textContent = title || '';
+  const paragraph = document.createElement('p'); paragraph.textContent = body || '';
+  article.append(heading, paragraph);
+  if (meta) { const detail = document.createElement('p'); detail.className = 'community-meta'; detail.textContent = meta; article.appendChild(detail); }
+  return article;
+}
+
+let businesses = [];
+async function loadCommunityContent() {
+  const newsHost = document.querySelector('.announcements-carousel');
+  const eventsHost = byId('publicEvents');
+  const businessHost = byId('publicBusinesses');
+  try {
+    const [newsResult, eventResult, businessResult] = await Promise.all([
+      supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
+      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).order('starts_at', { ascending: true }).limit(30),
+      supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100)
+    ]);
+    for (const result of [newsResult, eventResult, businessResult]) if (result.error) throw result.error;
+    if (newsHost && newsResult.data?.length) {
+      newsHost.replaceChildren();
+      newsResult.data.forEach(item => newsHost.appendChild(card(
+        language() === 'ta' && item.title_ta ? item.title_ta : item.title,
+        language() === 'ta' && item.body_ta ? item.body_ta : item.body,
+        item.published_at ? new Date(item.published_at).toLocaleDateString(language() === 'ta' ? 'ta-IN' : 'en-IN') : '',
+        item.image_url
+      )));
+    }
+    if (eventsHost) {
+      eventsHost.replaceChildren();
+      if (!eventResult.data?.length) eventsHost.textContent = text('No upcoming events have been published yet.', 'வரவிருக்கும் நிகழ்வுகள் இதுவரை வெளியிடப்படவில்லை.');
+      eventResult.data.forEach(item => {
+        const date = item.starts_at ? new Date(item.starts_at).toLocaleString(language() === 'ta' ? 'ta-IN' : 'en-IN') : '';
+        eventsHost.appendChild(card(language() === 'ta' && item.title_ta ? item.title_ta : item.title,
+          language() === 'ta' && item.description_ta ? item.description_ta : item.description,
+          [date, item.venue].filter(Boolean).join(' · ')));
+      });
+    }
+    businesses = businessResult.data || [];
+    renderBusinesses();
+  } catch (error) {
+    console.error('Could not load community content:', error);
+    if (eventsHost) eventsHost.textContent = text('Events are temporarily unavailable.', 'நிகழ்வுகள் தற்காலிகமாக கிடைக்கவில்லை.');
+    if (businessHost) businessHost.textContent = text('Business listings are temporarily unavailable.', 'வணிகப் பட்டியல் தற்காலிகமாக கிடைக்கவில்லை.');
+  }
+}
+
+function renderBusinesses() {
+  const host = byId('publicBusinesses'); if (!host) return;
+  const term = (byId('businessSearch')?.value || '').trim().toLowerCase();
+  const matches = businesses.filter(item => [item.name, item.name_ta, item.category, item.description, item.address].join(' ').toLowerCase().includes(term));
+  host.replaceChildren();
+  if (!matches.length) { host.textContent = text('No matching businesses found.', 'பொருந்தும் வணிகங்கள் எதுவும் இல்லை.'); return; }
+  matches.forEach(item => {
+    const phone = item.phone && /^[+()0-9 -]{7,30}$/.test(item.phone) ? item.phone : '';
+    const article = card(language() === 'ta' && item.name_ta ? item.name_ta : item.name,
+      language() === 'ta' && item.description_ta ? item.description_ta : item.description,
+      [item.category, item.address, phone].filter(Boolean).join(' · '));
+    if (phone) {
+      const link = document.createElement('a'); link.href = 'tel:' + phone.replace(/[^+0-9]/g, '');
+      link.textContent = text('Call business', 'தொடர்பு கொள்ள'); article.appendChild(link);
+    }
+    host.appendChild(article);
+  });
+}
+byId('businessSearch')?.addEventListener('input', renderBusinesses);
+
+const complaintForm = byId('complaintForm');
+complaintForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const output = byId('complaintMessage');
+  const submit = complaintForm.querySelector('button[type="submit"]');
+  if (byId('complaintWebsite').value) return;
+  if (!byId('complaintConsent').checked) { output.textContent = text('Please provide consent before submitting.', 'சமர்ப்பிக்கும் முன் ஒப்புதல் அளிக்கவும்.'); return; }
+  const last = Number(sessionStorage.getItem('mm_complaint_last') || 0);
+  if (Date.now() - last < 60000) { output.textContent = text('Please wait before submitting another report.', 'மற்றொரு புகாரை அனுப்புவதற்கு முன் காத்திருக்கவும்.'); return; }
+  submit.disabled = true; output.textContent = text('Submitting…', 'சமர்ப்பிக்கப்படுகிறது…');
+  try {
+    const bytes = new Uint8Array(8); crypto.getRandomValues(bytes);
+    const reference = 'MM-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const { error } = await supabase.from('complaints').insert({
+      reference_code: reference,
+      category: byId('complaintCategory').value,
+      subject: byId('complaintSubject').value.trim(),
+      description: byId('complaintDescription').value.trim(),
+      location_text: byId('complaintLocation').value.trim() || null,
+      contact_name: byId('complaintName').value.trim() || null,
+      contact_phone: byId('complaintPhone').value.trim() || null,
+      status: 'received'
+    });
+    if (error) throw error;
+    sessionStorage.setItem('mm_complaint_last', String(Date.now()));
+    complaintForm.reset();
+    output.textContent = text('Submitted. Save your private reference: ', 'சமர்ப்பிக்கப்பட்டது. உங்கள் குறிப்பு எண்ணை சேமிக்கவும்: ') + reference +
+      text('. The administrator can use it to locate your report. Do not share it publicly.', '. நிர்வாகி இதைப் பயன்படுத்தி உங்கள் புகாரைக் கண்டறியலாம். இதை பொதுவில் பகிர வேண்டாம்.');
+  } catch (error) {
+    console.error('Complaint submission failed:', error);
+    output.textContent = text('Could not submit right now. Please try again later.', 'தற்போது சமர்ப்பிக்க முடியவில்லை. பின்னர் முயற்சிக்கவும்.');
+  } finally { submit.disabled = false; }
+});
+
+loadCommunityContent();
+window.addEventListener('maramadakki:language-change', loadCommunityContent);
