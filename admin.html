@@ -162,6 +162,19 @@
       </section>
 
       <section class="admin-panel">
+        <h2>Push notifications to app users</h2>
+        <p>Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.</p>
+        <form id="pushForm" class="admin-form admin-grid">
+          <label>Notification category<select id="pushTopic" required><option value="news">Village news</option><option value="events">Events</option><option value="bus">Bus updates</option><option value="alerts">Important alerts</option></select></label>
+          <label>Title<input id="pushTitle" maxlength="100" required></label>
+          <label>Message<textarea id="pushBody" maxlength="240" required></textarea></label>
+          <label>Open this page after tapping (site path)<input id="pushUrl" maxlength="200" value="/"></label>
+          <button type="submit">Send notification</button>
+        </form>
+        <p id="pushMessage" class="admin-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="admin-panel">
         <h2>Community issue reports</h2>
         <p>Contact information is private and visible only in this administrator dashboard.</p>
         <div id="complaintList" class="admin-list"></div>
