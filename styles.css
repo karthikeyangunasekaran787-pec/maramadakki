@@ -3040,3 +3040,33 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media(prefers-reduced-motion:reduce) {
   .site-header>.main-nav,.main-nav a,.home-shortcut,.hero-secondary-btn { transition:none!important; }
 }
+
+
+/* Critical fix: keep the hamburger above the dimming backdrop.
+   The header is its own stacking context, so the backdrop must sit below it. */
+@media (max-width:768px) {
+  .site-header { z-index:2000!important; }
+  .site-header .menu-toggle {
+    position:relative!important;
+    z-index:2003!important;
+    pointer-events:auto!important;
+    touch-action:manipulation;
+    cursor:pointer;
+  }
+  .site-header .main-nav { z-index:2002!important; }
+  .nav-backdrop {
+    position:fixed!important;
+    inset:0!important;
+    z-index:1990!important;
+    pointer-events:none!important;
+    opacity:0!important;
+    visibility:hidden!important;
+    transition:opacity .22s ease,visibility .22s ease!important;
+  }
+  .nav-backdrop.visible {
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  .site-header .main-nav.open { pointer-events:auto!important; }
+}
