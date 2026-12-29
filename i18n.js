@@ -18,6 +18,7 @@
   "Data sharing and retention": "தரவு பகிர்வு மற்றும் சேமிப்பு காலம்",
   "The platform does not publish private report contact details. Information is retained only as needed to operate, review and maintain the community service; deletion requests can be sent to the administrator.": "தனிப்பட்ட புகார் தொடர்பு விவரங்கள் பொதுவில் வெளியிடப்படாது. சமூகச் சேவையை இயக்கவும் பரிசீலிக்கவும் பராமரிக்கவும் தேவையான அளவுக்கு மட்டுமே தகவல்கள் வைக்கப்படும்; நீக்கக் கோரிக்கைகளை நிர்வாகியிடம் அனுப்பலாம்.",
   "Contact the platform administrator": "தள நிர்வாகியைத் தொடர்புகொள்ள",
+  "For privacy questions or a request concerning information you submitted, contact the platform administrator through the village website contact section.": "தனியுரிமை தொடர்பான கேள்விகள் அல்லது நீங்கள் வழங்கிய தகவல் குறித்த கோரிக்கைகளுக்கு, கிராம இணையதளத்தின் தொடர்புப் பகுதி வழியாக தள நிர்வாகியை அணுகவும்.",
   "Back to Maramadakki": "மரமடக்கிக்குத் திரும்பு",
   "No internet connection": "இணைய இணைப்பு இல்லை",
   "The internet connection is unavailable. Previously visited pages may still be available. Please reconnect and try again.": "இணைய இணைப்பு இல்லை. முன்பு திறந்த பக்கங்கள் கிடைக்கலாம். இணையத்தை மீண்டும் இணைத்து முயற்சிக்கவும்.",
