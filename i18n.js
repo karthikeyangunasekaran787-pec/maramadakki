@@ -296,7 +296,7 @@
   "Database: connection unavailable": "தரவுத்தள இணைப்பு கிடைக்கவில்லை",
   "Businesses": "வணிகங்கள்",
   "Complaints": "புகார்கள்",
-  "No verified announcements have been published yet.": "சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.",
+  "No announcements have been published yet.": "அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.",
   "MARAMADAKKI PLATFORM": "மரமடக்கி இணையதள தளம்",
   "Manage bus routes, operators and published timings.": "பேருந்து வழித்தடங்கள், இயக்குநர்கள் மற்றும் வெளியிடப்பட்ட நேரங்களை நிர்வகிக்கவும்.",
   "Published": "வெளியிடப்பட்டது",
@@ -403,7 +403,7 @@
 
 
   Object.assign(dictionary, {
-    "No verified announcements have been published yet.":"சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.",
+    "No announcements have been published yet.":"அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.",
     "Loading events…":"நிகழ்வுகள் ஏற்றப்படுகின்றன…",
     "Loading business listings…":"வணிகப் பட்டியல் ஏற்றப்படுகிறது…",
     "Maramadakki is a vibrant village known for its fertile fields, timeless temples, and close-knit community.":"வளமான வயல்வெளிகள், பழமையான கோயில்கள் மற்றும் ஒற்றுமையான சமூகத்திற்குப் பெயர் பெற்ற அழகிய கிராமம் மரமடக்கி.",
