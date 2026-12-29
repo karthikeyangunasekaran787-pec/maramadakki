@@ -69,6 +69,7 @@
           </div>
         </div>
         <div class="app-tools" aria-label="Mobile app and notification settings">
+          <div class="app-tools-intro"><span class="app-tools-icon" aria-hidden="true">🔔</span><div><strong>Stay connected to your village</strong><span>Get important news, event and bus updates on your device.</span></div></div>
           <div class="app-tools-actions">
             <button id="installAppButton" type="button">Install Maramadakki App</button>
             <button id="notificationButton" type="button">Enable notifications</button>
@@ -91,6 +92,7 @@
         <div class="section-heading">
           <h2>Village News & Updates</h2>
           <p>Stay informed with latest community announcements</p>
+          <span class="section-kicker">LATEST FROM THE COMMUNITY</span>
         </div>
 
         <div class="announcements-carousel" aria-live="polite">
@@ -99,11 +101,11 @@
       </section>
 
       <section id="events" class="site-section">
-        <div class="section-heading"><h2>Village Events</h2><p>Community programmes and upcoming events</p></div>
+        <div class="section-heading"><span class="section-kicker">MEET · PARTICIPATE · CELEBRATE</span><h2>Village Events</h2><p>Community programmes and upcoming events</p></div>
         <div id="publicEvents" class="community-card-grid" aria-live="polite"><p>Loading events…</p></div>
       </section>
       <section id="businesses" class="site-section">
-        <div class="section-heading"><h2>Local Business Directory</h2><p>Find shops and services in the village</p></div>
+        <div class="section-heading"><span class="section-kicker">SUPPORT LOCAL</span><h2>Local Business Directory</h2><p>Discover shops and services around Maramadakki.</p></div>
         <label class="directory-search"><span>Search businesses</span><input id="businessSearch" type="search" placeholder="Search by name or category"></label>
         <div id="publicBusinesses" class="community-card-grid" aria-live="polite"><p>Loading business listings…</p></div>
       </section>
@@ -762,6 +764,7 @@
         <div class="section-heading">
           <h2>Public Services</h2>
           <p>Schools, healthcare, civic offices & more</p>
+          <span class="section-kicker">ESSENTIALS AROUND THE VILLAGE</span>
         </div>
         <div class="services-grid">
           <article class="service-card">
@@ -851,44 +854,36 @@
       </section>
 
       <section id="ads" class="site-section">
-        <!-- section heading removed to prioritize poster visuals -->
-
-        <!-- Poster-first layout: main poster carousel plus a small grid of quick ads -->
-        <div class="poster-area">
-          <div class="poster-carousel" aria-roledescription="carousel">
-            <button class="poster-prev" aria-label="Previous poster">‹</button>
-            <div class="poster-track">
-              <!-- Edit these <img> src values to update posters. Prefer portrait posters (4:5 or 3:4). -->
-              <figure class="poster-slide">
-                <img src="hero.jpeg" alt="Community festival poster" loading="lazy" decoding="async" />
-                <figcaption>Festival: Community Gathering</figcaption>
-              </figure>
-              <figure class="poster-slide">
-                <img src="villback.png" alt="Local market poster" loading="lazy" decoding="async" />
-                <figcaption>Weekly Market — Fresh Produce</figcaption>
-              </figure>
-              <figure class="poster-slide">
-                <img src="instag.jpeg" alt="Health camp poster" loading="lazy" decoding="async" />
-                <figcaption>Free Health Screening</figcaption>
-              </figure>
-            </div>
-            <button class="poster-next" aria-label="Next poster">›</button>
-            <div class="poster-dots" role="tablist" aria-label="Poster navigation"></div>
-          </div>
-
-          <aside class="poster-quick-grid">
-            <article class="ad-card small-card ad-contact-card">
-              <div class="ad-badge">Advertise</div>
-              <h4>Advertise With Us</h4>
-              <p>Send poster images or booking requests via email or Instagram.</p>
-              <div class="ad-contact-actions">
-                <a class="ad-contact-btn" href="mailto:hopefullhero07@gmail.com">Email Us</a>
-                <a class="ad-contact-btn instagram" href="https://www.instagram.com/maramadakki_village" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <div class="section-heading">
+          <span class="section-kicker">LOCAL BUSINESS · COMMUNITY PROMOTION</span>
+          <h2>Advertise in Maramadakki</h2>
+          <p>Help residents discover local shops, services and community initiatives.</p>
+        </div>
+        <div class="advertising-layout">
+          <div class="advertising-feature">
+            <div class="advertising-feature-mark" aria-hidden="true">📣</div>
+            <div>
+              <span class="advertising-label">FOR LOCAL BUSINESSES</span>
+              <h3>Put your business in the village spotlight.</h3>
+              <p>Share your business name, offer, event or poster with the Maramadakki community. Send your details to the administrator for review.</p>
+              <div class="advertising-actions">
+                <a class="advertising-primary" href="mailto:hopefullhero07@gmail.com?subject=Maramadakki%20advertising%20enquiry">Request an advertisement</a>
+                <a class="advertising-secondary" href="https://www.instagram.com/maramadakki_village" target="_blank" rel="noopener noreferrer">Instagram</a>
               </div>
-            </article>
+            </div>
+          </div>
+          <aside class="advertising-info">
+            <span class="advertising-label">HOW IT WORKS</span>
+            <ol>
+              <li><span>01</span><div><strong>Send your details</strong><small>Business name, poster and contact information.</small></div></li>
+              <li><span>02</span><div><strong>Administrator review</strong><small>Content is checked before it is published.</small></div></li>
+              <li><span>03</span><div><strong>Reach local people</strong><small>Approved promotions appear on this page.</small></div></li>
+            </ol>
+            <p class="advertising-note">Publication is subject to administrator approval. No paid placement is implied.</p>
           </aside>
         </div>
       </section>
+
 
       <section id="video" class="site-section">
         <div class="section-heading">
