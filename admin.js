@@ -152,6 +152,7 @@ async function loadAll() {
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
   renderComplaints();
   renderPlatformContent();
+  applyAdminRecordSearch();
   el('adminStatNews').textContent=newsItems.length;
   el('adminStatEvents').textContent=events.length;
   el('adminStatBusinesses').textContent=businesses.length;
@@ -177,6 +178,21 @@ async function loadAll() {
     }
   , 'bus_schedules');
 }
+
+function applyAdminRecordSearch(){
+  const input=el('adminRecordSearch'),output=el('adminRecordSearchStatus');
+  if(!input)return;
+  const term=input.value.trim().toLocaleLowerCase();
+  const records=Array.from(dashboard.querySelectorAll('.admin-list-row,.admin-complaint'));
+  let visible=0;
+  records.forEach(record=>{
+    const matches=!term||record.textContent.toLocaleLowerCase().includes(term);
+    record.hidden=!matches;
+    if(matches)visible++;
+  });
+  if(output)output.textContent=term?visible+' matching records in the loaded lists.':'Search covers the records currently loaded in this dashboard.';
+}
+el('adminRecordSearch')?.addEventListener('input',applyAdminRecordSearch);
 
 function renderAdminAttention(){
   const host=el('adminAttentionList');
