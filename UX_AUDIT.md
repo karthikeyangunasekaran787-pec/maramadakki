@@ -90,7 +90,7 @@ Status key:
 64. **EXISTS · P1** Verify direct image uploads work from Android gallery, camera roll and desktop file picker.
 65. **FIXED — current pass · P1** Provide a visual preview for uploaded news and managed-section images.
 66. **FIXED — current pass · P1** Resize/compress large images before upload and generate appropriate display sizes.
-67. **TODO · P1** Require useful alternative text for informative images.
+67. **FIXED IN CODE — verification pending · P1** Require useful alternative text for informative images.
 68. **FIXED — current pass · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
 69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
 70. **FIXED — current pass · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
@@ -147,6 +147,7 @@ Status key:
 - Added atomic, database-serialized rate limiting for public complaint submissions and status lookups; concurrency/load testing is still required.
 - Replaced fixed admin query limits with ordered 500-row range fetching (up to a guarded 20,000 rows per list) so global search includes older records.
 - Clarified that administrator review is a publication decision, not independent factual verification, for public news and business listings.
+- Added editable alternative-text fields for news and managed public images, enforced for newly saved image content and used in public image markup.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
