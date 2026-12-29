@@ -1,0 +1,33 @@
+name: Website validation
+
+on:
+  push:
+    branches: [main, platform-foundation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check classic JavaScript syntax
+        run: node --check script.js
+      - name: Check ES module syntax
+        run: |
+          node --check --input-type=module < admin.js
+          node --check --input-type=module < supabase-client.js
+      - name: Validate PWA manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
+      - name: Check required platform files
+        run: |
+          test -f admin.html
+          test -f admin.css
+          test -f supabase/migrations/202612290001_platform_foundation.sql
+          test -f supabase/functions/gps-ingest/index.ts
+          test -f PROJECT_CHECKLIST.md
