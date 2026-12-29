@@ -2,6 +2,20 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
 const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:cors});
+async function readJsonLimited(req:Request,maximumBytes:number){
+ const reader=req.body?.getReader();
+ if(!reader)throw new Error("Request body is required");
+ const chunks:Uint8Array[]=[];let total=0;
+ while(true){
+  const {done,value}=await reader.read();if(done)break;
+  total+=value.byteLength;
+  if(total>maximumBytes){await reader.cancel();throw new Error("Request body too large");}
+  chunks.push(value);
+ }
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
 const getAdmin=()=>{
  const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
  if(!keys.default||!Deno.env.get("SUPABASE_URL"))throw new Error("Push service is not configured");
@@ -16,7 +30,12 @@ Deno.serve(async(req:Request)=>{
   const admin=getAdmin();
   const {data:{user},error:userError}=await admin.auth.getUser(auth);
   if(userError||!user||user.app_metadata?.role!=="admin")return reply(403,{error:"Administrator access required"});
-  const body=await req.json().catch(()=>null);
+  let body;
+  try{body=await readJsonLimited(req,8000);}
+  catch(error){
+   if(error instanceof Error&&error.message==="Request body too large")return reply(413,{error:"Request too large"});
+   return reply(400,{error:"Invalid JSON body"});
+  }
   const title=typeof body?.title==="string"?body.title.trim():"";
   const message=typeof body?.body==="string"?body.body.trim():"";
   const titleTa=typeof body?.title_ta==="string"?body.title_ta.trim():"";
