@@ -1,5 +1,5 @@
 const sections = Array.from(document.querySelectorAll('.site-section'));
-const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a'));
+const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a, .feature-slide a'));
 const exploreBtn = document.querySelector('.explore-btn');
 
 const logoEl = document.querySelector('.logo');
