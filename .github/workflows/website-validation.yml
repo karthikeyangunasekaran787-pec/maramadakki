@@ -52,7 +52,7 @@ jobs:
           import fs from 'node:fs';
           for (const file of ['index.html','admin.html']) {
             const html = fs.readFileSync(file, 'utf8');
-            const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+            const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
             const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
             if (duplicates.length) throw new Error(file + ' duplicate IDs: ' + [...new Set(duplicates)].join(', '));
             for (const [,src] of html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)) {
