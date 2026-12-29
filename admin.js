@@ -654,6 +654,30 @@ function wireImagePreview(urlId, previewId) {
 wireImagePreview('newsImage', 'newsImagePreview');
 wireImagePreview('platformContentImage', 'platformContentImagePreview');
 
+
+/* Optional demo pack: create draft-only examples, never publish fabricated village facts. */
+el('loadDemoContent')?.addEventListener('click',async()=>{
+ const button=el('loadDemoContent'),output=el('demoContentStatus');
+ if(!window.confirm('Add sample draft content for news, events, businesses, services, advertisements, gallery, videos and projects? Nothing will be published and existing records will not be changed.'))return;
+ button.disabled=true;output.textContent='Adding sample drafts…';
+ const news=[{title:'[DEMO] Village community update',title_ta:'[மாதிரி] கிராம சமூக அறிவிப்பு',body:'Sample content only. Replace this draft with a verified Maramadakki announcement before publishing.',body_ta:'இது மாதிரி உள்ளடக்கம் மட்டுமே. வெளியிடுவதற்கு முன் சரிபார்க்கப்பட்ட அறிவிப்பால் மாற்றவும்.',is_published:false}];
+ const events=[{title:'[DEMO] Community gathering',title_ta:'[மாதிரி] சமூகக் கூட்டம்',description:'Sample event draft. Confirm the actual date, time and venue before publishing.',description_ta:'மாதிரி நிகழ்வு. வெளியிடுவதற்கு முன் உண்மையான தேதி, நேரம் மற்றும் இடத்தை உறுதிப்படுத்தவும்.',venue:'Venue to be confirmed',starts_at:null,ends_at:null,is_published:false}];
+ const businesses=[{name:'[DEMO] Local business listing',name_ta:'[மாதிரி] உள்ளூர் வணிகப் பதிவு',category:'Sample category',description:'Replace this sample with a real business name, verified contact details and owner-approved description.',description_ta:'உண்மையான வணிகப் பெயர், சரிபார்க்கப்பட்ட தொடர்பு விவரங்கள் மற்றும் உரிமையாளர் ஒப்புதல் பெற்ற விளக்கத்தால் மாற்றவும்.',address:'Address to be confirmed',phone:null,is_published:false}];
+ const content=[
+ {content_type:'service',title:'[DEMO] Public service information',title_ta:'[மாதிரி] பொது சேவைத் தகவல்',description:'Add verified office details, opening hours and contact information.',description_ta:'சரிபார்க்கப்பட்ட அலுவலக விவரங்கள், வேலை நேரம் மற்றும் தொடர்புத் தகவலைச் சேர்க்கவும்.',category:'Sample · verify before publishing',is_published:false},
+ {content_type:'advertisement',title:'[DEMO] Local advertisement',title_ta:'[மாதிரி] உள்ளூர் விளம்பரம்',description:'Replace with an owner-approved promotion and valid contact details.',description_ta:'உரிமையாளர் ஒப்புதல் பெற்ற விளம்பரம் மற்றும் சரியான தொடர்பு விவரங்களால் மாற்றவும்.',category:'Sample · verify before publishing',is_published:false},
+ {content_type:'gallery',title:'[DEMO] Village photo placeholder',title_ta:'[மாதிரி] கிராமப் புகைப்பட இடமாற்று',description:'Upload an approved village photo and add accurate alternative text.',description_ta:'ஒப்புதல் பெற்ற கிராமப் புகைப்படத்தைப் பதிவேற்றி சரியான மாற்று உரையைச் சேர்க்கவும்.',category:'Sample · add real photo',is_published:false},
+ {content_type:'video',title:'[DEMO] Village video placeholder',title_ta:'[மாதிரி] கிராமக் காணொளி இடமாற்று',description:'Add a verified HTTPS video link and a short description.',description_ta:'சரிபார்க்கப்பட்ட HTTPS காணொளி இணைப்பையும் சுருக்கமான விளக்கத்தையும் சேர்க்கவும்.',category:'Sample · add real video',is_published:false},
+ {content_type:'project',title:'[DEMO] Village development project',title_ta:'[மாதிரி] கிராம வளர்ச்சித் திட்டம்',description:'Sample project draft. Replace with an approved project description and verified progress before publishing.',description_ta:'மாதிரி திட்ட வரைவு. வெளியிடுவதற்கு முன் அங்கீகரிக்கப்பட்ட திட்ட விளக்கம் மற்றும் சரிபார்க்கப்பட்ட முன்னேற்றத்தால் மாற்றவும்.',category:'Sample · verify before publishing',is_published:false}
+ ];
+ try{
+  for(const [table,rows] of [['news',news],['events',events],['businesses',businesses],['platform_content',content]]){const {error}=await supabase.from(table).insert(rows);if(error)throw error;}
+  output.textContent='Demo drafts added. Review and replace every [DEMO] item before publishing. Bus schedules were not changed.';
+  await loadAll();
+ }catch(error){output.textContent='Demo pack could not be completed: '+(error.message||'Please check permissions and try again.');}
+ finally{button.disabled=false;}
+});
+
 el('platformContentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
  try{

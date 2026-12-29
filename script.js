@@ -428,3 +428,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     installHiddenAdminEntry();
   }
 })();
+
+/* Dismiss the branded launch screen after the page has completed loading. */
+(() => {
+ const dismiss=()=>{const screen=document.getElementById('appLoading');if(!screen||screen.classList.contains('is-hidden'))return;screen.classList.add('is-hidden');window.setTimeout(()=>screen.remove(),600);};
+ if(document.readyState==='complete')window.setTimeout(dismiss,250);
+ else window.addEventListener('load',()=>window.setTimeout(dismiss,250),{once:true});
+ window.setTimeout(dismiss,8000);
+})();

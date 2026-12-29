@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maramadakki-shell-v7';
+const CACHE_NAME = 'maramadakki-shell-v8';
 const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './offline.html', './hero.jpeg', './villback.png', './instag.jpeg'];
 
 self.addEventListener('install', event => {
