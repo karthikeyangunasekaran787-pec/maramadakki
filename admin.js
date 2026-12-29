@@ -9,7 +9,7 @@ const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
 const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
-let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [];
+let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [], platformContent = [];
 
 function message(node, text, state = '') {
   node.textContent = text;
@@ -55,7 +55,7 @@ function renderList(id, items, label, deactivate, edit = null, deleteTable = nul
   });
 }
 async function loadAll() {
-  const [o,b,r,s,g,t,n,e,bs,cs,cu] = await Promise.all([
+  const [o,b,r,s,g,t,n,e,bs,cs,cu,pc] = await Promise.all([
     supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
     supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
     supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
@@ -66,10 +66,10 @@ async function loadAll() {
     supabase.from('events').select('*').order('starts_at',{ascending:false}).limit(100),
     supabase.from('businesses').select('*').order('name').limit(200),
     supabase.from('complaints').select('*').order('created_at',{ascending:false}).limit(200),
-    supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false}).limit(500)
+    supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false}).limit(500),\n    supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}).limit(500)
   ]);
-  for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu]) if (result.error) throw result.error;
-  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[];
+  for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu,pc]) if (result.error) throw result.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[]; platformContent=pc.data||[];
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
@@ -84,7 +84,7 @@ async function loadAll() {
   renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
   renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
-  renderComplaints();
+  renderComplaints();\n  renderPlatformContent();
   el('adminStatNews').textContent=newsItems.length;
   el('adminStatEvents').textContent=events.length;
   el('adminStatBusinesses').textContent=businesses.length;
@@ -275,7 +275,35 @@ function renderContentList(hostId, items, label, table) {
     actions.append(edit,button,remove);row.append(detail,actions);host.appendChild(row);
   });
 }
-function renderComplaints(){
+
+function renderPlatformContent(){
+ const host=el('platformContentList');if(!host)return;host.replaceChildren();
+ if(!platformContent.length){host.textContent='No extra website content yet.';return;}
+ platformContent.forEach(item=>{
+  const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
+  const actions=document.createElement('span');actions.className='admin-row-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
+   const patch={};for(const [key,label] of [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']]){
+    const value=prompt(label,item[key]??'');if(value===null)return;patch[key]=key==='sort_order'?Number(value)||0:(value.trim()||null);
+   }
+   if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
+   const {error}=await supabase.from('platform_content').update(patch).eq('id',item.id);if(error){message(status,error.message,'error');return;}message(status,'Website content updated.','success');await loadAll();
+  });
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{const {error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id);if(error){message(status,error.message,'error');return;}await loadAll();});
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';remove.addEventListener('click',()=>deleteRecord('platform_content',item.id,item.title));
+  actions.append(edit,toggle,remove);row.append(detail,actions);host.appendChild(row);
+ });
+}
+el('platformContentForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null;
+  if((image&&!/^https:\/\//i.test(image))||(target&&!/^https:\/\//i.test(target)))throw new Error('Image and link URLs must use HTTPS.');
+  const payload={content_type:el('platformContentType').value,title:el('platformContentTitle').value.trim(),title_ta:el('platformContentTitleTa').value.trim()||null,description:el('platformContentDescription').value.trim()||null,description_ta:el('platformContentDescriptionTa').value.trim()||null,category:el('platformContentCategory').value.trim()||null,image_url:image,target_url:target,location_text:el('platformContentLocation').value.trim()||null,sort_order:Number(el('platformContentOrder').value)||0,is_published:el('platformContentPublish').checked};
+  const {error}=await supabase.from('platform_content').insert(payload);if(error)throw error;form.reset();el('platformContentOrder').value='0';message(status,'Website content added.','success');await loadAll();
+ }catch(error){message(status,error.message||'Could not save content.','error');}finally{button.disabled=false;}
+});
+\nfunction renderComplaints(){
   const host=el('complaintList');if(!host)return;host.replaceChildren();
   if(!complaints.length){host.textContent='No community reports have been submitted.';return;}
   complaints.forEach(item=>{
