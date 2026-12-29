@@ -127,6 +127,7 @@ function renderDatabaseSchedules(rows) {
   if (!scheduleContainer.children.length) return;
   scheduleContainer.hidden = false;
   staticScheduleGroups.forEach((group) => { group.hidden = true; });
+  window.dispatchEvent(new CustomEvent('maramadakki:bus-schedules-updated'));
 
   const search = document.getElementById('busSearch');
   if (search) {
