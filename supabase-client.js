@@ -165,3 +165,63 @@ async function loadDatabaseSchedules() {
 }
 
 loadDatabaseSchedules();
+
+
+/* Public live-bus panel. Only recent positions are exposed by the database RLS policy. */
+const liveBusHost = document.getElementById('liveBusTracking');
+async function loadLiveBusPositions() {
+  if (!liveBusHost) return;
+  try {
+    const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from('vehicle_positions')
+      .select('id,latitude,longitude,speed_kmh,recorded_at,received_at,trips!inner(status,buses!inner(display_name),routes!inner(origin,destination))')
+      .gt('received_at', cutoff)
+      .order('received_at', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    const positions = (data || []).filter(item => item.trips?.status === 'running');
+    liveBusHost.replaceChildren();
+    if (!positions.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No buses are sharing a live GPS position right now. Check the published timetable below.';
+      liveBusHost.appendChild(empty);
+      return;
+    }
+    positions.forEach(item => {
+      const trip = item.trips || {};
+      const bus = trip.buses || {};
+      const route = trip.routes || {};
+      const ageMs = Date.now() - new Date(item.recorded_at).getTime();
+      const isLive = ageMs >= -60000 && ageMs <= 120000;
+      const card = document.createElement('article');
+      card.className = 'live-bus-card';
+      const heading = document.createElement('div');
+      heading.className = 'live-bus-card-heading';
+      const name = document.createElement('strong');
+      name.textContent = bus.display_name || 'Bus';
+      const state = document.createElement('span');
+      state.className = isLive ? 'live-state live' : 'live-state stale';
+      state.textContent = isLive ? 'LIVE' : 'STALE';
+      heading.append(name, state);
+      const routeText = document.createElement('p');
+      routeText.textContent = (route.origin || 'Maramadakki') + ' → ' + (route.destination || 'Route');
+      const detail = document.createElement('p');
+      const ageSeconds = Math.max(0, Math.floor(ageMs / 1000));
+      detail.textContent = (item.speed_kmh == null ? 'Speed unavailable' : Number(item.speed_kmh).toFixed(0) + ' km/h') +
+        ' · Updated ' + (ageSeconds < 60 ? ageSeconds + ' sec ago' : Math.floor(ageSeconds / 60) + ' min ago');
+      const map = document.createElement('a');
+      map.href = 'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(item.latitude) + '&mlon=' + encodeURIComponent(item.longitude) + '#map=16/' + encodeURIComponent(item.latitude) + '/' + encodeURIComponent(item.longitude);
+      map.target = '_blank';
+      map.rel = 'noopener noreferrer';
+      map.textContent = 'View location map';
+      card.append(heading, routeText, detail, map);
+      liveBusHost.appendChild(card);
+    });
+  } catch (error) {
+    console.error('Could not load live bus positions:', error);
+    liveBusHost.textContent = 'Live bus locations are temporarily unavailable.';
+  }
+}
+loadLiveBusPositions();
+window.setInterval(loadLiveBusPositions, 30000);
