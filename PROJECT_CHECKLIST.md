@@ -35,14 +35,14 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Import 70 timetable entries from the previous website into Supabase across six destinations.
 - [x] Connect the public website timetable to Supabase with the original timetable as a fallback.
 - [x] Add admin create/deactivate/edit capabilities for operators, buses, routes, and schedules.
-- [ ] Verify each imported time with the relevant bus operator or reliable local source before marking it verified.
+- [x] Preserve the original imported bus timings; the user confirmed that the old Maramadakki timings are correct.
 - [ ] Confirm service days, arrival times, via stops, bus numbers, operator names, and government/private classification.
 - [ ] Add route and stop search, destination filters, time sorting, favourites/recent searches, and clear no-result states.
 - [ ] Add accessible route detail pages with ordered stops and map links.
 - [ ] Add schedule change history, effective dates, cancellation notices, and admin audit trail.
 - [ ] Add operator contact/public information only after consent and verification.
 
-**Current data snapshot (live database query, 2026-12-29):** 6 routes, 13 buses, 70 schedules, 0 operator records. The imported timetable is historical website data, not independently verified with operators. All 70 imported schedules currently have daily service days because the old source did not specify days; confirm this before presenting it as authoritative.
+**Current data snapshot (live database query, 2026-12-29):** 6 routes, 13 buses, 70 schedules, 0 operator records. The original timetable timings were confirmed as correct by the user and are preserved unchanged. The old source did not specify service days; confirm day-of-service metadata separately before presenting it as authoritative.
 
 ## 3. GPS live bus tracking
 - [x] Create trip and vehicle-position database structures.
@@ -143,7 +143,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 
 ## Current delivery blockers / honest limitations
 1. The existing work is on branch `platform-foundation` and PR #1; it is not yet merged into `main`.
-2. The database has 70 timetable rows, but operators have not independently verified those timings. The imported daily-service setting is an assumption inherited from missing source information.
+2. The user confirmed that the original bus timings are correct. The database has 70 timetable rows; service-day metadata remains a separate item to confirm because the original source did not specify it.
 3. Live GPS cannot be completed without an operator and an authorised tracking device/app.
 4. The admin role is configured, but browser login and dashboard operations have not yet been tested.
 5. News, events and businesses have admin/public workflows but no verified records yet. Complaint intake is deployed; no real reports have been submitted.
