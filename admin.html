@@ -125,7 +125,7 @@
           <label>Title (Tamil)<input id="newsTitleTa" maxlength="180" required></label>
           <label>News content (English)<textarea id="newsBody" maxlength="5000" required></textarea></label>
           <label>News content (Tamil)<textarea id="newsBodyTa" maxlength="5000" required></textarea></label>
-          <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="https://…"></label>
+          <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="Uploaded image link appears here"></label><label>Upload news image<input id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small id="newsImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small></label>
           <label><input id="newsPublish" type="checkbox"> Publish immediately</label>
           <label><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
           <button type="submit">Save news</button>
@@ -173,7 +173,7 @@
           <label>Section<select id="platformContentType" required><option value="advertisement">Advertisement</option><option value="service">Public service</option><option value="gallery">Gallery photo</option><option value="video">Village video</option><option value="project">Village development project</option></select></label>
           <label>Title (English)<input id="platformContentTitle" maxlength="180" required></label><label>Title (Tamil)<input id="platformContentTitleTa" maxlength="180"></label>
           <label>Description (English)<textarea id="platformContentDescription" maxlength="3000"></textarea></label><label>Description (Tamil)<textarea id="platformContentDescriptionTa" maxlength="3000"></textarea></label>
-          <label>Category / label<input id="platformContentCategory" maxlength="100"></label><label>Image URL (HTTPS)<input id="platformContentImage" type="url" placeholder="https://…"></label><label>Link URL (HTTPS)<input id="platformContentTarget" type="url" placeholder="https://…"></label><label>Location / venue<input id="platformContentLocation" maxlength="240"></label><label>Display order<input id="platformContentOrder" type="number" min="0" max="9999" value="0"></label><label><input id="platformContentPublish" type="checkbox"> Publish on website</label><button type="submit">Add website content</button>
+          <label>Category / label<input id="platformContentCategory" maxlength="100"></label><label>Image URL (HTTPS)<input id="platformContentImage" type="url" placeholder="Uploaded image link appears here"></label><label>Upload image directly<input id="platformContentImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small id="platformContentImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small></label><label>Link URL (HTTPS)<input id="platformContentTarget" type="url" placeholder="https://…"></label><label>Location / venue<input id="platformContentLocation" maxlength="240"></label><label>Display order<input id="platformContentOrder" type="number" min="0" max="9999" value="0"></label><label><input id="platformContentPublish" type="checkbox"> Publish on website</label><button type="submit">Add website content</button>
         </form><div class="admin-list" id="platformContentList"></div>
       </section>\n      <section class="admin-panel" id="admin-notifications">
         <h2>Push notifications to app users</h2>
