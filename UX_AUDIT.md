@@ -85,7 +85,7 @@ Status key:
 
 ### G. Content management and media
 61. **TODO · P2** Add a structured editor for paragraphs, links and lists without allowing unsafe HTML.
-62. **TODO · P2** Add scheduled publication and automatic expiry for time-sensitive announcements.
+62. **FIXED IN CODE — verification pending · P2** Add scheduled publication and automatic expiry for news and events. Public queries enforce the time window; admin validation prevents past schedules and invalid expiry dates. Scheduled publication does not send a delayed push notification.
 63. **FIXED IN CODE — verification pending · P2** Add archive/restore controls for news, events, business listings and managed public content; archived items are excluded from public queries and can be restored in admin.
 64. **EXISTS · P1** Verify direct image uploads work from Android gallery, camera roll and desktop file picker.
 65. **FIXED — current pass · P1** Provide a visual preview for uploaded news and managed-section images.
@@ -132,6 +132,8 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Added scheduled publication and automatic expiry for news and events. Administrators can choose a future publication time and an optional hide-after time; public queries enforce both automatically. Immediate publishing retains the existing push-send behavior; scheduled items are not falsely reported as having a scheduled push.
 
 - Added archive/restore support for public content records. Admin can archive or restore news, events, business listings and managed content; archived rows remain available to administrators but are hidden from public views.
 
