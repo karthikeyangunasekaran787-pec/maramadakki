@@ -56,7 +56,7 @@ Status key:
 36. **FIXED — current pass · P1** Translate all bus destinations, operator types, service days and empty states.
 37. **FIXED IN CODE — verification pending · P1** Added Tamil handling for common login, network, session-expiry, permission, rate-limit and timeout failures, including backend errors surfaced through the admin status area.
 38. **EXISTS · P2** Verify language preference persists after refresh, PWA relaunch and navigation to admin/privacy pages.
-39. **TODO · P1** Add automated checks that detect untranslated visible strings in both languages.
+39. **FIXED IN CODE — verification pending · P1** CI now checks a curated set of critical administrator, transport and content labels for Tamil dictionary entries and Tamil-script values. Full-site untranslated-string discovery still needs a broader browser-based scan.
 40. **TODO · P1** Ask at least two fluent Tamil readers to review the whole user journey, not isolated phrases.
 
 ### E. Bus discovery and timetable
@@ -132,6 +132,10 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Expanded Tamil translations for transport, trip creation, GPS device registration, timetable and administrator content controls.
+- Added a CI translation-coverage check for 24 high-priority administrator and transport strings, including a Tamil-script assertion for each translated value.
+
 
 - Added Tamil-friendly fallback messages for common administrator authentication, network, session, permission, rate-limit and timeout errors so raw English backend messages are not the only feedback shown in Tamil mode.
 
