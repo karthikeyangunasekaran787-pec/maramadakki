@@ -65,6 +65,20 @@
       </section>
 
       <section class="admin-panel">
+        <h2>Daily bus trips</h2>
+        <p>Create a trip and start it when the bus departs. GPS updates are accepted only for a running trip assigned to that bus.</p>
+        <form id="tripForm" class="admin-form admin-grid">
+          <label>Bus<select id="tripBus" required></select></label>
+          <label>Route<select id="tripRoute" required></select></label>
+          <label>Service date<input id="tripDate" type="date" required></label>
+          <label>Scheduled departure<input id="tripDeparture" type="time"></label>
+          <label>Scheduled arrival<input id="tripArrival" type="time"></label>
+          <button type="submit">Create trip</button>
+        </form>
+        <div id="tripList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
         <h2>GPS device registration</h2>
         <p>Register an authorised phone or GPS unit for a bus. The device token is shown once; copy it securely into the approved driver app. Never share it publicly.</p>
         <form id="gpsDeviceForm" class="admin-form admin-grid">
