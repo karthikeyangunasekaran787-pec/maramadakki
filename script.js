@@ -61,7 +61,7 @@ heroActionBtns.forEach((btn) => {
     event.preventDefault();
     const targetId = btn.dataset.target || btn.getAttribute('href')?.substring(1);
     if (targetId) {
-      setActiveSection(targetId);
+      navigateToSection(targetId);
     }
   });
 });
