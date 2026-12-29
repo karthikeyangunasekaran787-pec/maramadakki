@@ -7,6 +7,46 @@ const tamil=()=>document.documentElement.lang==="ta";
 const say=(en,ta)=>tamil()?ta:en;
 const appStatus=()=>byId("appStatus");
 function appMessage(en,ta){if(appStatus())appStatus().textContent=say(en,ta);}
+const COMPLAINT_STATUS_ENDPOINT=APP_SUPABASE_URL+"/functions/v1/complaint-status";
+const complaintStatusLabels={
+ received:["Received","பெறப்பட்டது"],
+ reviewing:["Reviewing","பரிசீலனையில் உள்ளது"],
+ in_progress:["In progress","நடவடிக்கையில் உள்ளது"],
+ resolved:["Resolved","தீர்க்கப்பட்டது"],
+ rejected:["Rejected","நிராகரிக்கப்பட்டது"]
+};
+function formatLookupDate(value){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"—":date.toLocaleString(tamil()?"ta-IN":"en-IN",{dateStyle:"medium",timeStyle:"short"});
+}
+function initComplaintLookup(){
+ const form=byId("complaintLookupForm"),result=byId("complaintLookupResult"),input=byId("complaintLookupReference");
+ if(!form||!result||!input)return;
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!form.reportValidity()){form.querySelector(":invalid")?.focus();return;}
+  const reference=input.value.trim().toUpperCase();
+  if(!/^MM-[A-F0-9]{10,16}$/.test(reference)){
+   input.setCustomValidity(say("Enter the reference in the format MM- followed by 10–16 hexadecimal characters.","MM- என்பதற்குப் பின் 10–16 எழுத்துகள்/எண்கள் கொண்ட குறிப்பு எண்ணை உள்ளிடவும்."));
+   input.reportValidity();input.setCustomValidity("");return;
+  }
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;result.textContent=say("Checking report status…","புகார் நிலை சரிபார்க்கப்படுகிறது…");
+  try{
+   const response=await fetch(COMPLAINT_STATUS_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":APP_PUBLISHABLE_KEY,"Authorization":"Bearer "+APP_PUBLISHABLE_KEY},body:JSON.stringify({reference_code:reference})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.found)throw new Error(data.error||say("No report was found for that reference.","இந்தக் குறிப்பு எண்ணில் புகார் எதுவும் கிடைக்கவில்லை."));
+   const label=complaintStatusLabels[data.status]||[data.status,""];
+   result.replaceChildren();
+   const heading=document.createElement("h4");heading.textContent=say("Report status","புகார் நிலை")+": "+(tamil()?label[1]:label[0]);
+   const ref=document.createElement("p");ref.textContent=say("Reference","குறிப்பு எண்")+": "+data.reference_code;
+   const received=document.createElement("p");received.textContent=say("Received","பெறப்பட்ட தேதி")+": "+formatLookupDate(data.received_at);
+   const updated=document.createElement("p");updated.textContent=say("Status last updated","நிலை கடைசியாகப் புதுப்பிக்கப்பட்டது")+": "+formatLookupDate(data.status_updated_at);
+   result.append(heading,ref,received,updated);
+  }catch(error){result.textContent=error.message||say("Status lookup is temporarily unavailable.","புகார் நிலை தற்போது கிடைக்கவில்லை.");}
+  finally{button.disabled=false;}
+ });
+}
 function selectedTopics(){return [...document.querySelectorAll("[data-push-topic]:checked")].map(input=>input.value);}
 function saveTopics(){try{localStorage.setItem("maramadakki-push-topics",JSON.stringify(selectedTopics()));}catch{}}
 function loadTopics(){try{const saved=JSON.parse(localStorage.getItem("maramadakki-push-topics")||"null");if(Array.isArray(saved))document.querySelectorAll("[data-push-topic]").forEach(input=>input.checked=saved.includes(input.value));}catch{}}
@@ -84,6 +124,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    else appMessage("On Android, open your browser menu and choose Install app or Add to Home screen. On iPhone, use Share → Add to Home Screen.","Android-இல் உலாவி மெனுவில் செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும். iPhone-இல் பகிர் → முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.");
   });
  }
+ initComplaintLookup();
  loadTopics();
  document.querySelectorAll("[data-push-topic]").forEach(input=>input.addEventListener("change",saveTopics));
  byId("notificationButton")?.addEventListener("click",enableOrUpdateNotifications);
