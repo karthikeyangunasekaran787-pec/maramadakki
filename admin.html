@@ -127,7 +127,9 @@
           <label>News content (English)<textarea id="newsBody" maxlength="5000" required></textarea></label>
           <label>News content (Tamil)<textarea id="newsBodyTa" maxlength="5000" required></textarea></label>
           <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="Uploaded image link appears here"></label><label>Image alternative text (describe meaningful image)<input id="newsImageAlt" maxlength="240" placeholder="Example: Village bus at Maramadakki bus stop"></label><label>Upload news image<input id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="newsImageUploadStatus"><small id="newsImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small><img id="newsImagePreview" class="admin-upload-preview" alt="News image preview" hidden></label>
-          <label><input id="newsPublish" type="checkbox"> Publish immediately</label>
+          <label>Schedule publication (optional)<input id="newsPublishAt" type="datetime-local"></label>
+          <label>Automatically hide after (optional)<input id="newsExpiresAt" type="datetime-local"></label>
+          <label><input id="newsPublish" type="checkbox"> Publish now (leave unchecked to save as draft or schedule)</label>
           <label><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
           <button type="submit">Save news</button>
         </form>
@@ -144,7 +146,9 @@
           <label>Venue<input id="eventVenue" maxlength="240"></label>
           <label>Starts at<input id="eventStarts" type="datetime-local"></label>
           <label>Ends at<input id="eventEnds" type="datetime-local"></label>
-          <label><input id="eventPublish" type="checkbox"> Publish immediately</label>
+          <label>Schedule publication (optional)<input id="eventPublishAt" type="datetime-local"></label>
+          <label>Automatically hide after (optional)<input id="eventExpiresAt" type="datetime-local"></label>
+          <label><input id="eventPublish" type="checkbox"> Publish now (leave unchecked to save as draft or schedule)</label>
           <label><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
           <button type="submit">Save event</button>
         </form>
