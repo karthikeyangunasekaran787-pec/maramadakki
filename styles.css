@@ -2270,3 +2270,9 @@ html{scroll-padding-top:6.5rem}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+.report-status-guide{max-width:900px;margin:1rem auto;padding:1rem 1.1rem;border:1px solid #dce8df;border-radius:14px;background:#fff;color:#294b38}
+.report-status-guide summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#145b42}
+.report-status-guide ul{padding-left:1.3rem;margin:.5rem 0 0;display:grid;gap:.45rem}
+.report-status-guide li{line-height:1.55}
