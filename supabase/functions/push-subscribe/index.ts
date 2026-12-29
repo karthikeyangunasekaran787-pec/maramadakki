@@ -17,7 +17,7 @@ async function readJsonLimited(req:Request,maximumBytes:number){
 }
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const fromB64url=(value:string)=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4)),c=>c.charCodeAt(0));
-async function sha(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return b64url(new Uint8Array(d));}
+async function sha(value:string){const d=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));return Array.from(d,b=>b.toString(16).padStart(2,"0")).join("");}
 function getAdmin(){
  const keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
  const key=keys.default,url=Deno.env.get("SUPABASE_URL");
@@ -50,11 +50,11 @@ Deno.serve(async(req:Request)=>{
   const ip=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
   if(!ip)return reply(503,{error:"Could not determine safe rate-limit identity"});
   const ipHash=await sha(ip+":"+vapid.private_key);
-  const {count,error:countError}=await admin.from("push_subscription_attempts").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).gte("created_at",new Date(Date.now()-60*60*1000).toISOString());
-  if(countError)return reply(503,{error:"Subscription service temporarily unavailable"});
-  if((count||0)>=10)return reply(429,{error:"Too many notification setting changes. Try again later."});
-  const {error:attemptError}=await admin.from("push_subscription_attempts").insert({ip_hash:ipHash});
-  if(attemptError)return reply(503,{error:"Could not record subscription request"});
+  const {data:allowed,error:limitError}=await admin.rpc("consume_api_rate_limit",{
+   p_scope:"push-subscribe",p_ip_hash:ipHash,p_window_seconds:3600,p_maximum:10
+  });
+  if(limitError)return reply(503,{error:"Subscription service temporarily unavailable"});
+  if(!allowed)return reply(429,{error:"Too many notification setting changes. Try again later."});
   let body;
   try{body=await readJsonLimited(req,6000);}
   catch(error){
