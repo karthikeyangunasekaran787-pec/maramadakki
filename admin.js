@@ -414,6 +414,12 @@ async function showDashboard(user){
   catch(error){message(status,'Could not load admin data: '+error.message,'error');}
 }
 el('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';});
+supabase.auth.onAuthStateChange((event, session)=>{
+  if(event==='SIGNED_OUT'||(event==='TOKEN_REFRESHED'&&!session)){
+    dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';
+    message(loginMessage,'Your administrator session ended. Please sign in again.','error');
+  }
+});
 const {data:{session}}=await supabase.auth.getSession();
 if(session) await showDashboard(session.user);
 
