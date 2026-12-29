@@ -135,6 +135,8 @@ Status key:
 
 ## Additional fixes made during this audit pass
 
+- Extended streamed request-body limits to complaint submission (12 KB), administrator push sending (8 KB) and push subscription changes (6 KB); CI now checks all five Edge Functions (including the earlier 2 KB complaint lookup and 4 KB GPS limits). These caps are enforced while reading bytes, not only from the optional `Content-Length` header.
+
 - Expanded Tamil translations for transport, trip creation, GPS device registration, timetable and administrator content controls.
 - Added a CI translation-coverage check for 24 high-priority administrator and transport strings, including a Tamil-script assertion for each translated value.
 
