@@ -556,6 +556,8 @@ function wireAdminForm(id, table, build){
       if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
       if(table==='news'&&payload.image_url&&!payload.image_alt)throw new Error('Add meaningful alternative text for this image.');
       if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
+      if((table==='news'||table==='events')&&payload.publish_at&&Date.parse(payload.publish_at)<=Date.now()) throw new Error('Choose a future publication date, or select Publish now.');
+      if((table==='news'||table==='events')&&payload.expires_at&&Date.parse(payload.expires_at)<=(payload.publish_at?Date.parse(payload.publish_at):Date.now())) throw new Error('The hide-after date must be later than publication.');
       const {error}=await supabase.from(table).insert(payload);if(error)throw error;
       let notice='';
       const shouldNotify=table==='news'?el('newsNotify')?.checked:table==='events'?el('eventNotify')?.checked:false;
@@ -575,16 +577,16 @@ function wireAdminForm(id, table, build){
 wireAdminForm('newsForm','news',()=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
-  image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,is_published:el('newsPublish').checked,
+  image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,
   published_at:el('newsPublish').checked?new Date().toISOString():null,
-  publish_at:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
+  publish_at:el('newsPublish').checked?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
   is_published:el('newsPublish').checked||!!el('newsPublishAt').value
 }));
 wireAdminForm('eventForm','events',()=>({
   title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
   description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
   venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
-  publish_at:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),
+  publish_at:el('eventPublish').checked?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),
   is_published:el('eventPublish').checked||!!el('eventPublishAt').value
 }));
 wireAdminForm('businessForm','businesses',()=>({
