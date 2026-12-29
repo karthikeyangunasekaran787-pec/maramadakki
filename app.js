@@ -28,7 +28,8 @@ async function updateNotificationButton(){
  try{
   const registration=await navigator.serviceWorker.ready;
   const subscription=await registration.pushManager.getSubscription();
-  button.textContent=subscription?say("Save notification preferences","அறிவிப்பு விருப்பங்களைச் சேமிக்கவும்"):say("Enable notifications","அறிவிப்புகளை இயக்கு");\n  const off=byId("notificationOffButton");if(off)off.hidden=!subscription;
+  button.textContent=subscription?say("Save notification preferences","அறிவிப்பு விருப்பங்களைச் சேமிக்கவும்"):say("Enable notifications","அறிவிப்புகளை இயக்கு");
+  const off=byId("notificationOffButton");if(off)off.hidden=!subscription;
   if(Notification.permission==="denied")button.textContent=say("Allow notifications in browser settings","உலாவி அமைப்புகளில் அறிவிப்புகளை அனுமதிக்கவும்");
  }catch{button.disabled=true;}
 }
