@@ -20,6 +20,7 @@ A community information and village-development platform for Maramadakki. The ex
 - Database-backed recurring bus schedules with fallback to the original static timetable.
 - Admin sign-in page and dashboard for bus operators, buses, routes, schedules, trip dispatch and GPS device registration/revocation.
 - Deployed GPS ingestion Edge Function with one-time device tokens stored only as SHA-256 digests.
+- Public live-position panel showing LIVE/STALE status, route, speed, update age and map links; it stays empty rather than inventing locations when no device is connected.
 - GitHub Actions static syntax and PWA manifest validation workflow.
 - 70 historical timetable entries imported across six routes/destinations.
 
