@@ -69,7 +69,32 @@ async function loadAll() {
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
   renderTrips();
   renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+new Date(x.last_seen_at).toLocaleString():'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
-  renderList('scheduleList',schedules.filter(x=>x.is_active),x=>x.routes?.destination+' · '+x.buses?.display_name+' · '+String(x.departure_time).slice(0,5)+(x.service_label?' · '+x.service_label:''),async x=>setActive('bus_schedules',x.id,false),async x=>{\n    const departure=prompt('Departure time (HH:MM)',String(x.departure_time).slice(0,5)); if(departure===null)return;\n    if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(departure)){message(status,'Enter time in 24-hour HH:MM format.','error');return;}\n    const arrival=prompt('Arrival time (HH:MM), leave blank if unknown',x.arrival_time?String(x.arrival_time).slice(0,5):''); if(arrival===null)return;\n    if(arrival && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrival)){message(status,'Enter arrival time in 24-hour HH:MM format.','error');return;}\n    const note=prompt('Via / service note',x.service_label||''); if(note===null)return;\n    const {error}=await supabase.from('bus_schedules').update({departure_time:departure,arrival_time:arrival||null,service_label:note.trim()||null}).eq('id',x.id);\n    if(error){message(status,error.message,'error');return;} message(status,'Timetable updated.','success'); await loadAll();\n  });
+  renderList(
+    'scheduleList',
+    schedules.filter(x => x.is_active),
+    x => x.routes?.destination + ' · ' + x.buses?.display_name + ' · ' + String(x.departure_time).slice(0,5) + (x.service_label ? ' · ' + x.service_label : ''),
+    async x => setActive('bus_schedules', x.id, false),
+    async x => {
+      const departure = prompt('Departure time (HH:MM)', String(x.departure_time).slice(0,5));
+      if (departure === null) return;
+      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(departure)) {
+        message(status, 'Enter time in 24-hour HH:MM format.', 'error'); return;
+      }
+      const arrival = prompt('Arrival time (HH:MM), leave blank if unknown', x.arrival_time ? String(x.arrival_time).slice(0,5) : '');
+      if (arrival === null) return;
+      if (arrival && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrival)) {
+        message(status, 'Enter arrival time in 24-hour HH:MM format.', 'error'); return;
+      }
+      const note = prompt('Via / service note', x.service_label || '');
+      if (note === null) return;
+      const { error } = await supabase.from('bus_schedules')
+        .update({ departure_time: departure, arrival_time: arrival || null, service_label: note.trim() || null })
+        .eq('id', x.id);
+      if (error) { message(status, error.message, 'error'); return; }
+      message(status, 'Timetable updated.', 'success');
+      await loadAll();
+    }
+  );
 }
 
 function renderTrips(){
