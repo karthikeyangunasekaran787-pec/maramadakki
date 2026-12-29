@@ -29,7 +29,7 @@
 
     <section id="adminDashboard" hidden>
       <div class="admin-overview"><div><span class="admin-eyebrow">CONTROL CENTRE</span><h2>Village management</h2><p>Manage transport, public content, community reports and notifications.</p></div><div class="admin-stats" aria-live="polite"><div><strong id="adminStatNews">0</strong><span>News</span></div><div><strong id="adminStatEvents">0</strong><span>Events</span></div><div><strong id="adminStatBusinesses">0</strong><span>Businesses</span></div><div><strong id="adminStatReports">0</strong><span>Reports</span></div></div></div>
-      <nav class="admin-nav" aria-label="Admin sections"><a href="#admin-content">Content</a><a href="#admin-transport">Transport</a><a href="#admin-community">Community</a><a href="#admin-notifications">Notifications</a></nav>
+      <nav class="admin-nav" aria-label="Admin sections"><a href="#admin-content">Content</a><a href="#admin-transport">Transport</a><a href="#admin-community">Community</a><a href="#admin-notifications">Notifications</a><a href="#admin-extra-content">More sections</a></nav>
       <div class="admin-toolbar"><p id="adminIdentity"></p><button id="adminSignOut" class="secondary-button" type="button">Sign out</button></div>
       <p id="adminStatus" class="admin-message admin-live-status" role="status" aria-live="polite"></p><p class="admin-delete-note">Permanent deletion cannot be undone. Related records may prevent deletion.</p>
 
@@ -166,7 +166,16 @@
         <div id="businessList" class="admin-list"></div>
       </section>
 
-      <section class="admin-panel" id="admin-notifications">
+
+      <section class="admin-panel" id="admin-extra-content">
+        <h2>Manage the remaining website sections</h2><p>Add and manage advertisements, public services, gallery photos, village videos and development projects. Only published items appear publicly.</p>
+        <form id="platformContentForm" class="admin-form admin-grid">
+          <label>Section<select id="platformContentType" required><option value="advertisement">Advertisement</option><option value="service">Public service</option><option value="gallery">Gallery photo</option><option value="video">Village video</option><option value="project">Village development project</option></select></label>
+          <label>Title (English)<input id="platformContentTitle" maxlength="180" required></label><label>Title (Tamil)<input id="platformContentTitleTa" maxlength="180"></label>
+          <label>Description (English)<textarea id="platformContentDescription" maxlength="3000"></textarea></label><label>Description (Tamil)<textarea id="platformContentDescriptionTa" maxlength="3000"></textarea></label>
+          <label>Category / label<input id="platformContentCategory" maxlength="100"></label><label>Image URL (HTTPS)<input id="platformContentImage" type="url" placeholder="https://…"></label><label>Link URL (HTTPS)<input id="platformContentTarget" type="url" placeholder="https://…"></label><label>Location / venue<input id="platformContentLocation" maxlength="240"></label><label>Display order<input id="platformContentOrder" type="number" min="0" max="9999" value="0"></label><label><input id="platformContentPublish" type="checkbox"> Publish on website</label><button type="submit">Add website content</button>
+        </form><div class="admin-list" id="platformContentList"></div>
+      </section>\n      <section class="admin-panel" id="admin-notifications">
         <h2>Push notifications to app users</h2>
         <p>Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.</p>
         <form id="pushForm" class="admin-form admin-grid">
