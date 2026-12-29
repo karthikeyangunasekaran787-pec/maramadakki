@@ -9,7 +9,7 @@ const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
 const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
-let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [];
+let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [];
 
 function message(node, text, state = '') {
   node.textContent = text;
@@ -48,25 +48,50 @@ function renderList(id, items, label, deactivate, edit = null) {
   });
 }
 async function loadAll() {
-  const [o,b,r,s,g] = await Promise.all([
+  const [o,b,r,s,g,t] = await Promise.all([
     supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
     supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
     supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
     supabase.from('bus_schedules').select('id,departure_time,arrival_time,days_of_week,service_label,is_active,route_id,bus_id,routes(destination),buses(display_name)').order('departure_time'),
-    supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false})
+    supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false}),
+    supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false}).limit(100)
   ]);
-  for (const result of [o,b,r,s,g]) if (result.error) throw result.error;
-  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[];
+  for (const result of [o,b,r,s,g,t]) if (result.error) throw result.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[];
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
   if (el('gpsDeviceBus')) el('gpsDeviceBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('tripBus')) el('tripBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('tripRoute')) el('tripRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
+  renderTrips();
   renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+new Date(x.last_seen_at).toLocaleString():'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
   renderList('scheduleList',schedules.filter(x=>x.is_active),x=>x.routes?.destination+' · '+x.buses?.display_name+' · '+String(x.departure_time).slice(0,5)+(x.service_label?' · '+x.service_label:''),async x=>setActive('bus_schedules',x.id,false),async x=>{\n    const departure=prompt('Departure time (HH:MM)',String(x.departure_time).slice(0,5)); if(departure===null)return;\n    if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(departure)){message(status,'Enter time in 24-hour HH:MM format.','error');return;}\n    const arrival=prompt('Arrival time (HH:MM), leave blank if unknown',x.arrival_time?String(x.arrival_time).slice(0,5):''); if(arrival===null)return;\n    if(arrival && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrival)){message(status,'Enter arrival time in 24-hour HH:MM format.','error');return;}\n    const note=prompt('Via / service note',x.service_label||''); if(note===null)return;\n    const {error}=await supabase.from('bus_schedules').update({departure_time:departure,arrival_time:arrival||null,service_label:note.trim()||null}).eq('id',x.id);\n    if(error){message(status,error.message,'error');return;} message(status,'Timetable updated.','success'); await loadAll();\n  });
 }
+
+function renderTrips(){
+  const host=el('tripList'); if(!host)return; host.replaceChildren();
+  if(!trips.length){host.textContent='No trips created yet.';return;}
+  trips.forEach(trip=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');
+    detail.textContent=(trip.buses?.display_name||'Bus')+' · '+(trip.routes?.destination||'Route')+' · '+trip.service_date+' · '+(trip.status||'scheduled');
+    const actions=document.createElement('span');actions.className='admin-row-actions';
+    const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',async()=>{
+      if(!confirm(label+' this trip?'))return;
+      const {error}=await supabase.from('trips').update({status:nextStatus}).eq('id',trip.id);
+      if(error){message(status,error.message,'error');return;}
+      message(status,'Trip status updated.','success');await loadAll();
+    });actions.appendChild(button);};
+    if(trip.status==='scheduled')addAction('Start trip','running');
+    if(trip.status==='running'){addAction('Complete','completed');addAction('Cancel','cancelled');}
+    row.append(detail,actions);host.appendChild(row);
+  });
+}
+
 async function setActive(table,id,isActive) {
   if (!confirm('Deactivate this record? It will no longer appear on the public timetable.')) return;
   const {error}=await supabase.from(table).update({is_active:isActive}).eq('id',id);
@@ -95,6 +120,19 @@ runForm('routeForm',async()=>{
   const origin=el('routeOrigin').value.trim(), destination=el('routeDestination').value.trim();
   const via=el('routeVia').value.split(',').map(x=>x.trim()).filter(Boolean);
   const {error}=await supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via});
+  if(error)throw error;
+});
+
+
+runForm('tripForm',async()=>{
+  const {error}=await supabase.from('trips').insert({
+    bus_id:el('tripBus').value,
+    route_id:el('tripRoute').value,
+    service_date:el('tripDate').value,
+    scheduled_departure:el('tripDeparture').value||null,
+    scheduled_arrival:el('tripArrival').value||null,
+    status:'scheduled'
+  });
   if(error)throw error;
 });
 
