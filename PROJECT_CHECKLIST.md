@@ -45,16 +45,17 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 ## 3. GPS live bus tracking
 - [x] Create trip and vehicle-position database structures.
 - [x] Define the principle that only fresh, authenticated device data can be labelled LIVE.
-- [ ] Design and deploy a secure ingestion endpoint (Edge Function or equivalent) with per-device credentials; never accept arbitrary public GPS writes.
+- [x] Deploy a secure GPS ingestion Edge Function with per-device bearer credentials; never accept arbitrary public GPS writes.
 - [ ] Build a driver/device companion workflow with explicit consent, trip selection, background-location capability, battery/network handling, and secure token storage.
-- [ ] Associate each device with an approved bus and active trip.
-- [ ] Validate coordinates, timestamps, speed, trip association, replay/out-of-order updates, and rate limits.
+- [x] Add admin-only GPS device registration, token hashing, bus association, and device revocation.
+- [x] Add admin trip dispatch controls; ingestion accepts updates only for a running trip assigned to that device's bus.
+- [x] Validate coordinates, timestamps, speed, trip association, out-of-order updates, and a minimum update interval.
 - [ ] Add retention and cleanup policy for raw location history.
 - [ ] Build a map with LIVE / STALE / SCHEDULED / REPORTED / CANCELLED / UNAVAILABLE states and last-updated timestamps.
 - [ ] Add route progress, estimated arrival only when supported by adequate data, and service alerts.
 - [ ] Pilot with at least one consenting operator and real vehicle before public launch.
 
-**External dependency:** Real GPS requires a participating operator and an authorised phone/device on the bus. Browser-only passenger GPS is not a reliable bus-tracking source. No live GPS feed is currently connected.
+**External dependency:** The secure ingestion endpoint and admin provisioning workflow are deployed, but real GPS requires a participating operator and an authorised phone/device on the bus. No device has been issued/connected and no live GPS feed is currently available. Browser-only passenger GPS is not a reliable bus-tracking source.
 
 ## 4. News, events, notices, and village information
 - [ ] Add admin-managed news and announcements with draft, publish, schedule, expire, archive, and correction states.
@@ -99,7 +100,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [x] Public browser uses a publishable key; no service-role key is embedded.
 - [x] Public read and admin write grants/policies configured for the current schema.
 - [x] Initial security advisor check returned no warnings at the time of the check.
-- [ ] Enable Supabase leaked-password protection (current security check reports it disabled).
+- [ ] Enable Supabase leaked-password protection if the project plan supports it. Supabase documents this control as Pro plan and above; the current project is on Free, so this is plan-gated.
 - [ ] Review and consolidate overlapping permissive RLS SELECT policies where safe (current performance check reports multiple permissive policies on 15 tables).
 - [ ] Re-run current security advisors after every schema/policy change.
 - [ ] Add automated migration checks and schema backup/restore test.
