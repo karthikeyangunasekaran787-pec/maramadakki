@@ -19,13 +19,15 @@ Deno.serve(async(req:Request)=>{
   const body=await req.json().catch(()=>null);
   const title=typeof body?.title==="string"?body.title.trim():"";
   const message=typeof body?.body==="string"?body.body.trim():"";
+  const titleTa=typeof body?.title_ta==="string"?body.title_ta.trim():"";
+  const messageTa=typeof body?.body_ta==="string"?body.body_ta.trim():"";
   const topic=typeof body?.topic==="string"?body.topic:"alerts";
   const path=typeof body?.url==="string"?body.url:"/";
-  if(!title||title.length>100||!message||message.length>240||!["news","events","bus","alerts"].includes(topic)||!path.startsWith("/")||path.startsWith("//")||path.includes("\\"))return reply(400,{error:"Invalid notification title, message, category or link"});
+  if(!title||title.length>100||titleTa.length>100||!message||message.length>240||messageTa.length>240||!["news","events","bus","alerts"].includes(topic)||!path.startsWith("/")||path.startsWith("//")||path.includes("\\"))return reply(400,{error:"Invalid notification title, message, category or link"});
   const {data:vapid,error:vapidError}=await admin.from("push_vapid_keys").select("public_key,private_key,subject").eq("id",1).single();
   if(vapidError||!vapid)return reply(503,{error:"Push keys are not initialised. Enable notifications from the public website first."});
   webpush.setVapidDetails(vapid.subject,vapid.public_key,vapid.private_key);
-  const {data:subscriptions,error:subError}=await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("is_active",true).contains("topics",[topic]).limit(5000);
+  const {data:subscriptions,error:subError}=await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth,language").eq("is_active",true).contains("topics",[topic]).limit(5000);
   if(subError)return reply(500,{error:"Could not load notification recipients"});
   const payload=JSON.stringify({title,body:message,url:path,tag:"maramadakki-"+topic,icon:"/icons/maramadakki-icon.svg",badge:"/icons/maramadakki-icon.svg"});
   let sent=0,failed=0,expired=0;
