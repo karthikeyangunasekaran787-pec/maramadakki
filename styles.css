@@ -2276,3 +2276,9 @@ html{scroll-padding-top:6.5rem}
 .report-status-guide summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#145b42}
 .report-status-guide ul{padding-left:1.3rem;margin:.5rem 0 0;display:grid;gap:.45rem}
 .report-status-guide li{line-height:1.55}
+
+
+.route-detail{display:grid;gap:.4rem;margin:.3rem 0 1rem;padding:.75rem .9rem;border:1px solid #e2ebe4;border-radius:12px;background:#f8fbf8;color:#3e5747}
+.route-detail summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:#205b3d}
+.route-detail p{font-size:.88rem;line-height:1.5}
+.route-detail a{display:inline-flex;align-items:center;min-height:40px;width:max-content;max-width:100%;padding:.4rem .65rem;border-radius:8px;background:#e5f1e8;color:#145b42;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
