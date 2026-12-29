@@ -1,5 +1,5 @@
-const CACHE_NAME = 'maramadakki-shell-v1';
-const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './manifest.webmanifest', './hero.jpeg', './villback.png', './instag.jpeg'];
+const CACHE_NAME = 'maramadakki-shell-v2';
+const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './manifest.webmanifest', './icons/maramadakki-icon.svg', './hero.jpeg', './villback.png', './instag.jpeg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -19,4 +19,34 @@ self.addEventListener('fetch', event => {
     }
     return response;
   })));
+});
+
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch { payload = { title: 'Maramadakki', body: event.data?.text() || 'New village update' }; }
+  const title = String(payload.title || 'Maramadakki').slice(0, 100);
+  const options = {
+    body: String(payload.body || 'There is a new village update.').slice(0, 240),
+    icon: payload.icon || './icons/maramadakki-icon.svg',
+    badge: payload.badge || './icons/maramadakki-icon.svg',
+    tag: payload.tag || 'maramadakki-update',
+    data: { url: payload.url || './' },
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || './', self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
+    for (const client of windowClients) {
+      if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+        client.navigate(target);
+        return client.focus();
+      }
+    }
+    return clients.openWindow(target);
+  }));
 });
