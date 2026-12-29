@@ -66,7 +66,8 @@ async function loadAll() {
     supabase.from('events').select('*').order('starts_at',{ascending:false}).limit(100),
     supabase.from('businesses').select('*').order('name').limit(200),
     supabase.from('complaints').select('*').order('created_at',{ascending:false}).limit(200),
-    supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false}).limit(500),\n    supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}).limit(500)
+    supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false}).limit(500),
+    supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}).limit(500)
   ]);
   for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu,pc]) if (result.error) throw result.error;
   operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[]; platformContent=pc.data||[];
@@ -84,7 +85,8 @@ async function loadAll() {
   renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
   renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
-  renderComplaints();\n  renderPlatformContent();
+  renderComplaints();
+  renderPlatformContent();
   el('adminStatNews').textContent=newsItems.length;
   el('adminStatEvents').textContent=events.length;
   el('adminStatBusinesses').textContent=businesses.length;
