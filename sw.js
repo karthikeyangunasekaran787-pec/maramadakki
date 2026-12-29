@@ -1,5 +1,5 @@
 const CACHE_NAME = 'maramadakki-shell-v2';
-const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './manifest.webmanifest', './icons/maramadakki-icon.svg', './hero.jpeg', './villback.png', './instag.jpeg'];
+const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './icons/maramadakki-icon.svg', './hero.jpeg', './villback.png', './instag.jpeg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
