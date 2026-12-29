@@ -4,6 +4,8 @@
     <meta name="google-site-verification" content="q9lXRkS62iebrW94haNFhWAL665NC8xYHuPKDhgSkwE" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#145b42" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="description" content="community website of MARAMADAKKI Village. Find village news, bus timings, public services, events, and local updates.">
     <meta name="keywords" content="Maramadakki, Maramadakki Village, Maramadakki Tamil Nadu, Maramadakki Community">
     <title>Maramadakki – Village Community</title>
@@ -23,7 +25,7 @@
         <img src="hero.jpeg" alt="Maramadakki village logo" class="logo-img" loading="lazy" decoding="async" />
         <span class="logo-text">MARAMADAKKI</span>
       </div>
-      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <div class="header-tools"><button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">தமிழ்</button><button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button></div>
       <nav class="main-nav">
         <a href="#home" data-target="home">🏠 Home</a>
         <a href="#news" data-target="news">📰 News</a>
@@ -143,7 +145,8 @@
         <div class="section-heading">
           <h2>Bus Timings</h2>
           <p>Departures from Maramadakki</p>
-          <p>Bus timings may vary depending on availability</p>
+          <p>Published timetable information — confirm with the operator before travel.</p>
+          <div class="tracking-notice" role="status"><strong>GPS tracking: not live yet.</strong> Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.</div>
         </div>
 
         <div class="bus-search-container">
