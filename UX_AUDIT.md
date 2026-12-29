@@ -28,17 +28,17 @@ Status key:
 12. **FIXED — current pass · P1** Connect the menu button to the navigation with `aria-controls` and an explicit button type.
 13. **FIXED — current pass · P1** Trap Tab and Shift+Tab focus inside the open mobile menu; closing the menu returns focus to its toggle.
 14. **FIXED — current pass · P1** Ensure the horizontal navigation can be scrolled with touch without trapping page scroll.
-15. **TODO · P1** Test the page at 320, 360, 390 and 430 CSS-pixel widths.
-16. **TODO · P2** Test landscape orientation and tablet breakpoints, not just portrait mobile.
+15. **FIXED IN CODE — verification pending · P1** Added explicit public-layout breakpoints for 320, 360, 430 and 768 CSS-pixel widths, with fluid grids, navigation overflow handling and compact controls. Real-device confirmation remains pending.
+16. **FIXED IN CODE — verification pending · P2** Added tablet-width and short-landscape layout rules for public and administrator screens. Browser/device confirmation remains pending.
 17. **FIXED — current pass · P1** Ensure no card, table, form or button causes accidental horizontal page overflow.
 18. **FIXED — current pass · P2** Keep sticky navigation from covering section headings or focused form fields.
 19. **FIXED — current pass · P2** Use consistent 44px-or-larger touch targets for important actions.
-20. **TODO · P2** Test mobile browser zoom at 200% and confirm text remains readable.
+20. **EXISTS · P2** Layouts use fluid sizing, 16px admin form controls and wrapping safeguards; 200% browser-zoom acceptance testing remains required.
 
 ### C. Accessibility and interaction feedback
 21. **EXISTS · P1** Preserve the skip-to-content link and verify it is visible on keyboard focus.
 22. **FIXED — current pass · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
-23. **TODO · P1** Audit text/background contrast for normal text, muted labels and button states.
+23. **EXISTS · P1** Added stronger muted-text defaults and a `prefers-contrast: more` mode; measured WCAG contrast verification for every component/state remains required.
 24. **TODO · P2** Check heading order so each page has one clear H1 and logical H2/H3 nesting.
 25. **FIXED — current pass · P1** Give the bus timetable search a visible programmatic label; business search already has a visible label.
 26. **EXISTS · P1** Use live status regions for upload, complaint, notification and admin save feedback; verify announcements with a screen reader.
@@ -132,6 +132,10 @@ Status key:
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
 ## Additional fixes made during this audit pass
+
+- Added a public-site responsive quality layer covering 320–430px phones, tablet widths, short landscape screens, fluid content grids, safe image sizing, touch target sizing, keyboard focus visibility, stronger muted-text defaults, high-contrast preferences and reduced-motion behavior.
+- Added matching administrator responsive rules for narrow screens, landscape, long record text, admin navigation, list actions, dialogs, 16px form controls, high-contrast preferences and reduced motion. These are source-level changes; visual browser/device verification is still pending.
+
 
 - Added bilingual inline validation hints to administrator forms, linked each hint with `aria-describedby`, marked invalid fields for assistive technology and cleared hints as users correct fields. Native browser validation retains first-invalid-field focus.
 
