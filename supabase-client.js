@@ -205,11 +205,11 @@ async function loadLiveBusPositions() {
       state.textContent = isLive ? tr('LIVE','நேரலை') : tr('STALE','பழைய தகவல்');
       heading.append(name, state);
       const routeText = document.createElement('p');
-      routeText.textContent = (route.origin || 'Maramadakki') + ' → ' + (route.destination || 'Route');
+      routeText.textContent = (route.origin || 'மரமடக்கி') + ' → ' + (route.destination || tr('Route','வழித்தடம்'));
       const detail = document.createElement('p');
       const ageSeconds = Math.max(0, Math.floor(ageMs / 1000));
-      detail.textContent = (item.speed_kmh == null ? 'Speed unavailable' : Number(item.speed_kmh).toFixed(0) + ' km/h') +
-        ' · Updated ' + (ageSeconds < 60 ? ageSeconds + ' sec ago' : Math.floor(ageSeconds / 60) + ' min ago');
+      detail.textContent = (item.speed_kmh == null ? tr('Speed unavailable','வேகம் கிடைக்கவில்லை') : Number(item.speed_kmh).toFixed(0) + ' km/h') +
+        ' · ' + tr('Updated','புதுப்பிக்கப்பட்டது') + ' ' + (ageSeconds < 60 ? ageSeconds + tr(' sec ago',' விநாடிகளுக்கு முன்') : Math.floor(ageSeconds / 60) + tr(' min ago',' நிமிடங்களுக்கு முன்'));
       const map = document.createElement('a');
       map.href = 'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(item.latitude) + '&mlon=' + encodeURIComponent(item.longitude) + '#map=16/' + encodeURIComponent(item.latitude) + '/' + encodeURIComponent(item.longitude);
       map.target = '_blank';
@@ -225,4 +225,5 @@ async function loadLiveBusPositions() {
 }
 loadLiveBusPositions();
 window.setInterval(loadLiveBusPositions, 30000);
-\nwindow.addEventListener('maramadakki:language-change', () => { loadDatabaseSchedules(); loadLiveBusPositions(); });\n
+
+window.addEventListener('maramadakki:language-change', () => { loadDatabaseSchedules(); loadLiveBusPositions(); });
