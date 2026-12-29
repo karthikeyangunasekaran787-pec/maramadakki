@@ -150,9 +150,9 @@ jobs:
             const key = JSON.stringify(phrase) + ':';
             const start = source.indexOf(key);
             if (start < 0) throw new Error('Missing Tamil translation key: ' + phrase);
-            const line = source.slice(start, source.indexOf('\\n', start) < 0 ? source.length : source.indexOf('\\n', start));
+            const line = source.slice(start).split(/\r?\n/, 1)[0];
             const value = line.slice(line.indexOf(':') + 1);
-            if (!/[\\u0B80-\\u0BFF]/.test(value)) throw new Error('Translation is missing Tamil characters: ' + phrase);
+            if (!/[\u0B80-\u0BFF]/.test(value)) throw new Error('Translation is missing Tamil characters: ' + phrase);
           }
           NODE
 
