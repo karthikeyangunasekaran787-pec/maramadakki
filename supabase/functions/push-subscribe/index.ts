@@ -52,7 +52,7 @@ Deno.serve(async(req:Request)=>{
   }
   const p256dh=body.keys?.p256dh,auth=body.keys?.auth;
   if(typeof p256dh!=="string"||typeof auth!=="string"||p256dh.length>200||auth.length>100)return reply(400,{error:"Invalid browser subscription keys"});
-  const topics=["news","events","bus","alerts"];
+  const allowedTopics=["news","events","bus","alerts"];\n  const requested=Array.isArray(body.topics)?body.topics.filter((topic:unknown)=>typeof topic==="string"&&allowedTopics.includes(topic as string)):allowedTopics;\n  const topics=requested.length?requested:allowedTopics;
   const {error}=await admin.from("push_subscriptions").upsert({endpoint,p256dh,auth,user_agent:String(req.headers.get("user-agent")||"").slice(0,300),topics,is_active:true,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
   if(error)return reply(500,{error:"Could not save notification subscription"});
   return reply(200,{ok:true});
