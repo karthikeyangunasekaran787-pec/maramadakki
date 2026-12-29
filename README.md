@@ -8,6 +8,7 @@ A community information website for Maramadakki. This repository currently conta
 - English/Tamil language switch for primary navigation and key headings.
 - Installable web-app metadata and a small offline shell cache.
 - Clear notice that GPS vehicle tracking is not live until operators connect authorised devices.
+- Supabase-backed recurring bus schedules and a protected administrator page for managing operators, buses, routes and timings.
 
 ## Run locally
 Open `index.html` in a browser, or serve this folder with any static web server. No Node, Express, Firebase, database or API backend is currently included in this repository.
@@ -24,6 +25,12 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 3. Add a single-owner admin account with server-side authorisation, MFA/recovery, audit logs and backups. Never put admin secrets in browser JavaScript.
 4. Pilot GPS with a participating operator and an authorised driver/device app. Publish positions only with device authentication, timestamps and stale-location handling.
 5. Add structured community notices, services, complaints and local-business listings with moderation and privacy controls.
+
+## Administrator setup
+- Open `admin.html` to sign in. There is no public sign-up form.
+- The signed-in Supabase Auth user must have the server-controlled `app_metadata.role = 'admin'` claim. The database RLS policies independently enforce this claim for every write.
+- Do not assign this claim from browser code or user-editable metadata. Provision the one administrator account through Supabase's trusted Auth administration tools.
+- The administrator dashboard is implemented, but administrator account provisioning and a real sign-in test are still pending.
 
 ## GPS status model (planned)
 A future tracking interface must distinguish `LIVE`, `STALE`, `SCHEDULED`, `REPORTED`, `CANCELLED` and `UNAVAILABLE`. A timetable must never be labelled LIVE.
