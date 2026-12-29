@@ -2757,3 +2757,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media (min-width: 769px) {
   .nav-quick-links, .main-nav > .nav-menu-label { display: none !important; }
 }
+
+
+/* Final navigation layout: one complete section list, no quick-link group. */
+.nav-quick-links,.nav-menu-label,.nav-all-label{display:none!important}
+@media(max-width:768px){
+  .site-header>.main-nav:not(.open){display:none!important}
+  .site-header>.main-nav.open{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:.35rem!important;
+    overflow-y:auto!important;
+    padding:5.5rem 1rem 1.5rem!important;
+  }
+  .site-header>.main-nav.open>a{
+    display:flex!important;
+    width:100%!important;
+    min-height:50px!important;
+    align-items:center!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
