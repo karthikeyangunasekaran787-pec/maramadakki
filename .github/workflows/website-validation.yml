@@ -69,6 +69,8 @@ jobs:
           test -f supabase/functions/complaint-submit/index.ts
           test -f supabase/functions/complaint-status/index.ts
           test -f supabase/migrations/202612290002_atomic_api_rate_limits.sql
+          test -f supabase/migrations/202612290003_api_rate_limit_cleanup.sql
+          test -f supabase/migrations/202612290004_image_alt_text.sql
           test -f supabase/functions/push-subscribe/index.ts
           test -f supabase/functions/push-send/index.ts
           test -f app.js
