@@ -114,7 +114,7 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Configure backup schedule and test restore; document retention and deletion.
 - [ ] Add monitoring for database/API failures and admin activity.
 
-## 9. Deployment, QA, and launch
+## 9. App experience and push notifications\n- [x] Add installable PWA manifest with app icon and app shortcuts.\n- [x] Add browser install prompt and Android/iOS home-screen installation guidance.\n- [x] Add service-worker push and notification-click handlers.\n- [x] Add private push-subscription and VAPID-key tables with RLS and no browser-role access.\n- [x] Add Edge Function to create a VAPID keypair on the server and register/unregister device subscriptions with IP-hash rate limiting.\n- [x] Add admin-only push broadcast Edge Function and notification composer for news, events, bus updates, and important alerts.\n- [x] Add user-selected notification categories and unsubscribe controls.\n- [ ] Test install, permission prompts, push delivery, notification taps, unsubscribe, and expired subscriptions on Android/iOS devices.\n- [ ] Decide whether a Play Store/App Store native wrapper is required; current delivery is an installable PWA, not a signed APK or store listing.\n\n## 10. Deployment, QA, and launch
 - [ ] Confirm the production hosting provider, domain, HTTPS, and deployment configuration.
 - [ ] Configure environment-specific public settings without committing secrets.
 - [x] Expand automated CI syntax checks for site scripts and Deno type-checking for Edge Functions.
@@ -122,7 +122,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 - [ ] Run browser tests for public pages, database reads, admin CRUD, RLS denial cases, and mobile layouts.
 - [ ] Test Tamil fonts and rendering on low-cost Android phones.
 - [ ] Test slow/unstable network and offline shell behaviour.
-- [ ] Verify PWA install/update behaviour and stale-cache recovery.
+- [x] Add PWA install/update foundation, app icon, install prompt, and offline app shell.
+- [ ] Verify install/update behaviour and stale-cache recovery on real devices.
 - [ ] Complete content verification and operator consent for GPS pilot.
 - [ ] Publish a launch status page and feedback/contact route.
 - [ ] Merge the reviewed pull request and verify the deployed production build.
@@ -133,8 +134,8 @@ Status key: **Done** = implemented and verified; **Partial** = implemented but i
 3. Live GPS cannot be completed without an operator and an authorised tracking device/app.
 4. The admin role is configured, but browser login and dashboard operations have not yet been tested.
 5. News, events and businesses have admin/public workflows but no verified records yet. Complaint intake is deployed; no real reports have been submitted.
-6. The website is only partly bilingual; full Tamil/English translation and review remain.
-7. Public complaint submission needs abuse controls and a privacy review before launch.
+6. Site-wide Tamil/English switching is implemented; human proofreading and device rendering checks remain.
+7. Push notification backend and app install experience are implemented, but real-device push delivery testing remains.\n8. Public complaint submission needs public status lookup and final privacy review before launch.
 
 ## Release gates
 - **Foundation preview:** Existing site and Supabase-backed timetable work; admin access tested.
