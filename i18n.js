@@ -248,7 +248,28 @@
   "📞 Contact:": "📞 தொடர்பு:",
   "📍 Location:": "📍 இடம்:",
   "🕐 Hours:": "🕐 நேரம்:",
-  "Admin access verified.": "நிர்வாகி அணுகல் சரிபார்க்கப்பட்டது."
+  "Admin access verified.": "நிர்வாகி அணுகல் சரிபார்க்கப்பட்டது.",
+  "Install Maramadakki App": "மரமடக்கி செயலியை நிறுவு",
+  "Enable notifications": "அறிவிப்புகளை இயக்கு",
+  "Turn off notifications": "அறிவிப்புகளை நிறுத்து",
+  "Choose the notifications you want": "உங்களுக்கு வேண்டிய அறிவிப்புகளைத் தேர்ந்தெடுக்கவும்",
+  "Village news": "கிராமச் செய்திகள்",
+  "Bus updates": "பேருந்து தகவல்கள்",
+  "Important alerts": "முக்கிய அறிவிப்புகள்",
+  "Save notification preferences": "அறிவிப்பு விருப்பங்களைச் சேமிக்கவும்",
+  "Allow notifications in browser settings": "உலாவி அமைப்புகளில் அறிவிப்புகளை அனுமதிக்கவும்",
+  "Notifications are enabled on this device.": "இந்தச் சாதனத்தில் அறிவிப்புகள் இயக்கப்பட்டுள்ளன.",
+  "Notifications are turned off on this device.": "இந்தச் சாதனத்தில் அறிவிப்புகள் நிறுத்தப்பட்டுள்ளன.",
+  "Notification permission was not granted.": "அறிவிப்பு அனுமதி வழங்கப்படவில்லை.",
+  "This browser does not support push notifications.": "இந்த உலாவியில் புஷ் அறிவிப்புகள் ஆதரிக்கப்படவில்லை.",
+  "On Android, open your browser menu and choose Install app or Add to Home screen. On iPhone, use Share → Add to Home Screen.": "Android-இல் உலாவி மெனுவில் செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும். iPhone-இல் பகிர் → முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "Push notifications to app users": "செயலி பயனர்களுக்கு புஷ் அறிவிப்புகள்",
+  "Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.": "அறிவிப்புகளை இயக்கி இந்த வகையைத் தேர்ந்தெடுத்துள்ள பயனர்களுக்கு கிராமத் தகவலை அனுப்பவும். தனிப்பட்ட அல்லது ரகசிய தகவல்களை அனுப்ப வேண்டாம்.",
+  "Notification category": "அறிவிப்பு வகை",
+  "Title": "தலைப்பு",
+  "Open this page after tapping (site path)": "அறிவிப்பைத் தொட்டதும் திறக்க வேண்டிய பக்கம்",
+  "Send notification": "அறிவிப்பை அனுப்பு",
+  "Maramadakki has been installed.": "மரமடக்கி செயலி நிறுவப்பட்டது."
 };
   const reverse = Object.fromEntries(Object.entries(dictionary).map(([en,ta])=>[ta,en]));
   const key = 'maramadakki-language';
