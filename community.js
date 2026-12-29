@@ -36,7 +36,7 @@ async function loadCommunityContent() {
   try {
     const [newsResult, eventResult, businessResult, managedResult] = await Promise.all([
       supabase.from('news').select('id,title,title_ta,body,body_ta,image_url,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
-      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).gte('starts_at', new Date().toISOString()).order('starts_at', { ascending: true }).limit(30),
+      supabase.from('events').select('id,title,title_ta,description,description_ta,venue,starts_at,ends_at').eq('is_published', true).or('ends_at.gte.' + new Date().toISOString() + ',and(ends_at.is.null,starts_at.gte.' + new Date().toISOString() + ')').order('starts_at', { ascending: true }).limit(30),
       supabase.from('businesses').select('id,name,name_ta,category,description,description_ta,address,phone').eq('is_published', true).order('name').limit(100),
       supabase.from('platform_content').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(200)
     ]);
