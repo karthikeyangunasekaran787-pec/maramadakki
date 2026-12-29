@@ -23,7 +23,7 @@
   "GPS tracking: not live yet.": "GPS கண்காணிப்பு: இன்னும் நேரலை இல்லை.",
   "Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.": "பங்கேற்கும் பேருந்து இயக்குநர்கள் அங்கீகரிக்கப்பட்ட GPS சாதனத்தை இணைத்த பிறகே நேரலை இருப்பிடம் காட்டப்படும். அட்டவணை நேரங்கள் நேரலை இருப்பிடங்கள் அல்ல.",
   "Database: checking connection…": "தரவுத்தளம்: இணைப்பு சரிபார்க்கப்படுகிறது…",
-  "Search by destination or bus name...": "இடம் அல்லது பேருந்துப் பெயரைத் தேடுங்கள்...",
+  "Search by destination or bus name...": "செல்லுமிடம் அல்லது பேருந்துப் பெயரைத் தேடுங்கள்...",
   "Bus Name": "பேருந்துப் பெயர்",
   "Time": "நேரம்",
   "Via": "வழியாக",
@@ -243,7 +243,12 @@
   "Trip status updated.": "பயண நிலை புதுப்பிக்கப்பட்டது.",
   "Create a trip and start it when the bus departs. GPS updates are accepted only for a running trip assigned to that bus.": "பேருந்து புறப்படும் போது பயணத்தை உருவாக்கித் தொடங்கவும். அந்தப் பேருந்திற்கு ஒதுக்கப்பட்டு இயங்கும் பயணத்திற்கே GPS தகவல்கள் ஏற்கப்படும்.",
   "Register an authorised phone or GPS unit for a bus. The device token is shown once; copy it securely into the approved driver app. Never share it publicly.": "ஒரு பேருந்திற்காக அங்கீகரிக்கப்பட்ட தொலைபேசி அல்லது GPS சாதனத்தைப் பதிவு செய்யவும். சாதனக் குறியீடு ஒருமுறை மட்டுமே காட்டப்படும்; அங்கீகரிக்கப்பட்ட ஓட்டுநர் செயலியில் பாதுகாப்பாக நகலெடுக்கவும். பொதுவில் பகிர வேண்டாம்.",
-  "Add a departure to an existing route. The days selection defaults to every day.": "ஏற்கனவே உள்ள வழித்தடத்திற்கு புறப்படும் நேரத்தைச் சேர்க்கவும். இயல்பாக அனைத்து நாட்களும் தேர்ந்தெடுக்கப்பட்டிருக்கும்."
+  "Add a departure to an existing route. The days selection defaults to every day.": "ஏற்கனவே உள்ள வழித்தடத்திற்கு புறப்படும் நேரத்தைச் சேர்க்கவும். இயல்பாக அனைத்து நாட்களும் தேர்ந்தெடுக்கப்பட்டிருக்கும்.",
+  "🔍 Search by destination or bus name...": "🔍 செல்லுமிடம் அல்லது பேருந்துப் பெயரைத் தேடுங்கள்...",
+  "📞 Contact:": "📞 தொடர்பு:",
+  "📍 Location:": "📍 இடம்:",
+  "🕐 Hours:": "🕐 நேரம்:",
+  "Admin access verified.": "நிர்வாகி அணுகல் சரிபார்க்கப்பட்டது."
 };
   const reverse = Object.fromEntries(Object.entries(dictionary).map(([en,ta])=>[ta,en]));
   const key = 'maramadakki-language';
