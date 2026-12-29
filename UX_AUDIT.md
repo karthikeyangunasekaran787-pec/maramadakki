@@ -12,32 +12,32 @@ Status key:
 ## 100 improvement orders
 
 ### A. First impression and public homepage
-1. **TODO · P1** Make the first screen explain in one sentence what Maramadakki offers and who it serves.
-2. **TODO · P1** Keep one dominant primary action (bus timings) and one secondary action (village updates); avoid competing buttons.
+1. **FIXED — current pass · P1** Make the first screen explain in one sentence what Maramadakki offers and who it serves.
+2. **FIXED — current pass · P1** Keep one dominant primary action (bus timings) and one secondary action (village updates); avoid competing buttons.
 3. **TODO · P2** Add a compact “Explore the village” section index so first-time visitors understand the available services.
 4. **TODO · P1** Ensure every section has a useful empty state instead of a blank container.
 5. **TODO · P1** Remove all leftover testing/demo notice text from the translation dictionary and source.
 6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
 7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
 8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
-9. **TODO · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
+9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
 10. **TODO · P2** Make the footer useful with working privacy, contact, about and navigation links.
 
 ### B. Mobile navigation and responsive layout
 11. **EXISTS · P1** Verify the mobile menu opens and closes reliably on small Android screens.
 12. **FIXED — current pass · P1** Connect the menu button to the navigation with `aria-controls` and an explicit button type.
 13. **TODO · P1** Trap keyboard focus inside the open mobile menu and return focus to the menu button on close.
-14. **TODO · P1** Ensure the horizontal navigation can be scrolled with touch without trapping page scroll.
+14. **FIXED — current pass · P1** Ensure the horizontal navigation can be scrolled with touch without trapping page scroll.
 15. **TODO · P1** Test the page at 320, 360, 390 and 430 CSS-pixel widths.
 16. **TODO · P2** Test landscape orientation and tablet breakpoints, not just portrait mobile.
-17. **TODO · P1** Ensure no card, table, form or button causes accidental horizontal page overflow.
+17. **FIXED — current pass · P1** Ensure no card, table, form or button causes accidental horizontal page overflow.
 18. **TODO · P2** Keep sticky navigation from covering section headings or focused form fields.
-19. **TODO · P2** Use consistent 44px-or-larger touch targets for important actions.
+19. **FIXED — current pass · P2** Use consistent 44px-or-larger touch targets for important actions.
 20. **TODO · P2** Test mobile browser zoom at 200% and confirm text remains readable.
 
 ### C. Accessibility and interaction feedback
 21. **EXISTS · P1** Preserve the skip-to-content link and verify it is visible on keyboard focus.
-22. **TODO · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
+22. **FIXED — current pass · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
 23. **TODO · P1** Audit text/background contrast for normal text, muted labels and button states.
 24. **TODO · P2** Check heading order so each page has one clear H1 and logical H2/H3 nesting.
 25. **FIXED — current pass · P1** Give the bus timetable search a visible programmatic label; business search already has a visible label.
@@ -62,7 +62,7 @@ Status key:
 ### E. Bus discovery and timetable
 41. **EXISTS · P1** Test destination and bus-number search with real local queries and misspellings.
 42. **EXISTS · P1** Test destination filter chips on touch devices and ensure selected state is obvious.
-43. **TODO · P1** Include via-stops, route names and operator names in search matching.
+43. **FIXED — current pass · P1** Include via-stops, route names and operator names in search matching.
 44. **TODO · P1** Sort matching departures by time and make the next departure easy to identify.
 45. **FIXED — current pass · P0** Display a prominent bilingual warning that historical timetable times and service days are not independently verified with operators.
 46. **TODO · P0** Confirm whether each bus runs daily, weekdays only, weekends or selected days; remove unsupported “daily” assumptions.
@@ -142,6 +142,9 @@ Status key:
 - Improved mobile menu semantics with `type`, `aria-controls` and a navigation ID.
 - Made language preference storage resilient when browser storage is unavailable.
 - Added a visible, bilingual bus timetable search label and a prominent warning that historical timings and service days are unverified.
+- Reworked the bus timetable into a Chalo-inspired journey-first interface: destination selection chips, prominent search, time-led service cards, route details, mobile stacking and clear destination hierarchy (without copying Chalo branding).
+- Added a site-wide visible keyboard focus treatment and reinforced 44px mobile touch targets for primary navigation and actions.
+- Bus search matches destination, bus number, route title and via-stop text.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
