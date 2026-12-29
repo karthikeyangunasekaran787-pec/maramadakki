@@ -36,7 +36,7 @@ async function uploadVillageImage(file) {
   if (!data?.publicUrl) throw new Error('Upload completed but the public image URL could not be created.');
   return data.publicUrl;
 }
-function wireVillageImageUpload(fileInputId, urlInputId, statusId) {
+function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
   const picker = el(fileInputId);
   if (!picker) return;
   picker.addEventListener('change', async () => {
@@ -44,11 +44,13 @@ function wireVillageImageUpload(fileInputId, urlInputId, statusId) {
     if (!file) return;
     const output = el(statusId);
     const urlField = el(urlInputId);
+    const preview = el(previewId);
     picker.disabled = true;
     if (output) output.textContent = 'Uploading image…';
     try {
       const url = await uploadVillageImage(file);
       urlField.value = url;
+      if (preview) { preview.src = url; preview.hidden = false; }
       if (output) output.textContent = 'Upload complete. Image URL added automatically.';
       message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
     } catch (error) {
@@ -339,8 +341,19 @@ function renderPlatformContent(){
   actions.append(edit,toggle,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
-wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus');
-wireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus');
+wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus', 'newsImagePreview');
+wireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus', 'platformContentImagePreview');
+function wireImagePreview(urlId, previewId) {
+  const field = el(urlId), preview = el(previewId);
+  if (!field || !preview) return;
+  field.addEventListener('input', () => {
+    const value = field.value.trim();
+    if (value.startsWith('https://')) { preview.src = value; preview.hidden = false; }
+    else { preview.removeAttribute('src'); preview.hidden = true; }
+  });
+}
+wireImagePreview('newsImage', 'newsImagePreview');
+wireImagePreview('platformContentImage', 'platformContentImagePreview');
 
 el('platformContentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
