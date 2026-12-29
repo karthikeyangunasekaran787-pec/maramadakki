@@ -168,7 +168,7 @@ function sortBusRowsByDeparture(group) {
   const rows = Array.from(body.querySelectorAll('tr'));
   const parseTime = row => {
     const raw = (row.cells?.[1]?.textContent || '').trim();
-    const match = raw.match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+    const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
     if (!match) return Number.POSITIVE_INFINITY;
     let hour = Number(match[1]) % 12;
     if (match[3].toUpperCase() === 'PM') hour += 12;
