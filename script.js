@@ -133,59 +133,27 @@ window.addEventListener('load', () => {
 
 // Bus Search Functionality
 const busSearch = document.getElementById('busSearch');
-const busDestinationGroups = document.querySelectorAll('.bus-destination-group');
-const busRows = document.querySelectorAll('.bus-destination-group tbody tr');
-
 if (busSearch) {
-  busSearch.addEventListener('input', (e) => {
-    const searchTerm = e.target.value.toLowerCase().trim();
-    
-    if (searchTerm === '') {
-      // Show all groups and rows when search is empty
-      busDestinationGroups.forEach((group) => {
-        group.classList.remove('hidden');
+  const filterBusGroups = () => {
+    const searchTerm = busSearch.value.toLocaleLowerCase().trim();
+    // Query at interaction time so schedules loaded later from Supabase are included.
+    document.querySelectorAll('.bus-destination-group').forEach(group => {
+      const title = group.querySelector('.destination-title')?.textContent.toLocaleLowerCase() || '';
+      const destination = (group.dataset.destination || '').toLocaleLowerCase();
+      const matchesDestination = !searchTerm || destination.includes(searchTerm) || title.includes(searchTerm);
+      let visibleRows = 0;
+      group.querySelectorAll('tbody tr').forEach(row => {
+        const matches = !searchTerm || matchesDestination ||
+          (row.dataset.busName || '').toLocaleLowerCase().includes(searchTerm) ||
+          row.textContent.toLocaleLowerCase().includes(searchTerm);
+        row.classList.toggle('hidden', !matches);
+        if (matches) visibleRows++;
       });
-      busRows.forEach((row) => {
-        row.classList.remove('hidden');
-      });
-      return;
-    }
-
-    // Search by destination or bus name
-    busDestinationGroups.forEach((group) => {
-      const destination = group.dataset.destination;
-      const destinationTitle = group.querySelector('.destination-title').textContent.toLowerCase();
-      let hasVisibleRows = false;
-
-      // Check if search matches destination
-      const matchesDestination = destination.includes(searchTerm) || 
-                                 destinationTitle.includes(searchTerm);
-
-      // Filter rows within this group
-      const rowsInGroup = group.querySelectorAll('tbody tr');
-      rowsInGroup.forEach((row) => {
-        const busName = row.dataset.busName.toLowerCase();
-        const rowText = row.textContent.toLowerCase();
-        
-        const matchesBusName = busName.includes(searchTerm);
-        const matchesRow = rowText.includes(searchTerm);
-
-        if (matchesDestination || matchesBusName || matchesRow) {
-          row.classList.remove('hidden');
-          hasVisibleRows = true;
-        } else {
-          row.classList.add('hidden');
-        }
-      });
-
-      // Show/hide the entire destination group
-      if (hasVisibleRows || matchesDestination) {
-        group.classList.remove('hidden');
-      } else {
-        group.classList.add('hidden');
-      }
+      group.classList.toggle('hidden', Boolean(searchTerm) && !matchesDestination && visibleRows === 0);
     });
-  });
+  };
+  busSearch.addEventListener('input', filterBusGroups);
+  window.addEventListener('maramadakki:language-change', filterBusGroups);
 }
 
 // Contact form -> open email client with prefilled details
