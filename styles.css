@@ -1477,3 +1477,14 @@ th {
   }
 }
 
+
+
+/* Platform foundation improvements */
+.header-tools{display:flex;align-items:center;gap:.6rem}
+.language-toggle{border:1px solid rgba(20,91,66,.25);background:#fff;color:var(--primary);border-radius:999px;padding:.45rem .85rem;font:inherit;font-weight:800;cursor:pointer}
+.language-toggle:focus-visible,.menu-toggle:focus-visible,.main-nav a:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+.tracking-notice{max-width:900px;margin:1.25rem auto 0;padding:1rem 1.2rem;border:1px solid #d7a52b;border-left:5px solid #d7a52b;border-radius:14px;background:#fff9e8;color:#46370e;text-align:left}
+.tracking-notice strong{display:block;margin-bottom:.2rem}
+.site-footer a{color:inherit}
+@media(max-width:768px){.site-header{padding:.55rem 1rem}.header-tools{margin-left:auto}.main-nav{z-index:1002}.tracking-notice{font-size:.94rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
