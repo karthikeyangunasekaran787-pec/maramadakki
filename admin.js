@@ -9,7 +9,7 @@ const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
 const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
-let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [];
+let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [];
 
 function message(node, text, state = '') {
   node.textContent = text;
@@ -48,7 +48,7 @@ function renderList(id, items, label, deactivate, edit = null) {
   });
 }
 async function loadAll() {
-  const [o,b,r,s,g,t,n,e,bs,cs] = await Promise.all([
+  const [o,b,r,s,g,t,n,e,bs,cs,cu] = await Promise.all([
     supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
     supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
     supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
@@ -56,8 +56,8 @@ async function loadAll() {
     supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false}),
     supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false}).limit(100)
   ]);
-  for (const result of [o,b,r,s,g,t,n,e,bs,cs]) if (result.error) throw result.error;
-  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[];
+  for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu]) if (result.error) throw result.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[];
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
@@ -224,13 +224,15 @@ function renderContentList(hostId, items, label, table) {
     const row=document.createElement('div');row.className='admin-list-row';
     const detail=document.createElement('span');detail.textContent=label(item);
     const actions=document.createElement('span');actions.className='admin-row-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+    edit.addEventListener('click',()=>editContent(table,item));
     const button=document.createElement('button');button.type='button';button.textContent=item.is_published?'Unpublish':'Publish';
     button.addEventListener('click',async()=>{
       const {error}=await supabase.from(table).update({is_published:!item.is_published}).eq('id',item.id);
       if(error){message(status,error.message,'error');return;}
       message(status,'Publication status updated.','success');await loadAll();
     });
-    actions.appendChild(button);row.append(detail,actions);host.appendChild(row);
+    actions.append(edit,button);row.append(detail,actions);host.appendChild(row);
   });
 }
 function renderComplaints(){
@@ -239,9 +241,9 @@ function renderComplaints(){
   complaints.forEach(item=>{
     const row=document.createElement('article');row.className='admin-complaint';
     const heading=document.createElement('h3');heading.textContent=item.reference_code+' · '+item.subject;
-    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied');
+    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied')+' · Submitted '+new Date(item.created_at).toLocaleString();
     const contact=document.createElement('p');contact.textContent='Contact (private): '+[item.contact_name,item.contact_phone].filter(Boolean).join(' · ');
-    const controls=document.createElement('div');controls.className='admin-row-actions';
+    const history=document.createElement('div');history.className='complaint-history';\n    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=new Date(update.created_at).toLocaleString()+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});\n    const controls=document.createElement('div');controls.className='admin-row-actions';
     const select=document.createElement('select');
     [['received','Received'],['reviewing','Reviewing'],['in_progress','In progress'],['resolved','Resolved'],['rejected','Rejected']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.appendChild(op);});
     select.value=item.status;
@@ -258,7 +260,7 @@ function renderComplaints(){
       }catch(error){message(status,error.message,'error');}
       finally{save.disabled=false;}
     });
-    controls.append(select,note,save);row.append(heading,detail,contact,controls);host.appendChild(row);
+    controls.append(select,note,save);row.append(heading,detail,contact,history,controls);host.appendChild(row);
   });
 }
 function localDateValue(value){return value?new Date(value).toISOString():null;}
@@ -292,3 +294,22 @@ wireAdminForm('businessForm','businesses',()=>({
   description_ta:el('businessDescriptionTa').value.trim()||null,address:el('businessAddress').value.trim()||null,
   phone:el('businessPhone').value.trim()||null,is_published:el('businessPublish').checked
 }));
+
+
+async function editContent(table,item){
+  const fields=table==='news'
+    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL']]
+    : table==='events'
+      ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)']]
+      : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
+  const patch={};
+  for(const [key,label] of fields){
+    const value=prompt(label,item[key]||'');
+    if(value===null)return;
+    patch[key]=value.trim()||null;
+  }
+  if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
+  const {error}=await supabase.from(table).update(patch).eq('id',item.id);
+  if(error){message(status,error.message,'error');return;}
+  message(status,'Content updated.','success');await loadAll();
+}
