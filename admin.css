@@ -161,3 +161,22 @@
   .admin-page #admin-notifications,
   .admin-page #admin-community { scroll-margin-top: .75rem; }
 }
+
+/* Active admin section navigation state and keyboard feedback */
+.admin-nav a[aria-current="location"] {
+  background: #145b42;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(20, 91, 66, .16);
+}
+.admin-page .admin-panel[id]:focus,
+.admin-page #admin-transport:focus,
+.admin-page #admin-content:focus,
+.admin-page #admin-extra-content:focus,
+.admin-page #admin-notifications:focus,
+.admin-page #admin-community:focus {
+  outline: 3px solid #0b63ce;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-nav a { transition: background-color .16s ease, color .16s ease; }
+}

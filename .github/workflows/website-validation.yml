@@ -277,3 +277,17 @@ jobs:
             if (!source.includes('Request body too large')) throw new Error(file + ' is missing oversize-body rejection');
           }
           NODE
+
+      - name: Validate administrator section navigation accessibility
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const js = fs.readFileSync('admin.js', 'utf8');
+          const html = fs.readFileSync('admin.html', 'utf8');
+          const css = fs.readFileSync('admin.css', 'utf8');
+          for (const marker of ['function syncAdminSectionNavigation()', 'function installAdminSectionNavigation()', "link.setAttribute('aria-current','location')", "window.addEventListener('hashchange',syncAdminSectionNavigation)", "target.focus({preventScroll:true})"]) {
+            if (!js.includes(marker)) throw new Error('Missing accessible admin navigation behavior: ' + marker);
+          }
+          if (!html.includes('class="admin-nav"')) throw new Error('Admin section navigation landmark is missing');
+          if (!css.includes('.admin-nav a[aria-current="location"]')) throw new Error('Current admin section needs a visible active state');
+          NODE

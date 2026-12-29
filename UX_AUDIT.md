@@ -220,3 +220,8 @@ The repository CI validates JavaScript syntax, Edge Function types, manifest JSO
 - Added `UI_QUALITY_MATRIX_1000.md`: 1,000 unique, testable checks across 10 product surfaces, 10 component groups and 10 quality dimensions. All begin as **NOT TESTED**; this is a review plan, not 1,000 claimed defects or completed fixes.
 - Generic admin forms and admin sign-in now expose `aria-busy` while saving or signing in, show a temporary progress label, and restore the original label and busy state after completion or failure.
 - Admin in-page section links now receive scroll offset and target highlighting so navigation destinations are easier to locate.
+
+
+## Additional improvement batch — administrator navigation
+- **FIXED IN CODE — CI verified · P1** Admin section links now expose the current destination with `aria-current="location"`, update when the URL hash changes, and move keyboard focus to the selected section. Active navigation styling is visible and has a clear focus outline.
+- **Verification boundary:** static CI validation covers the wiring and CSS selectors. Keyboard-only testing and screen-reader confirmation on mobile/desktop remain pending.

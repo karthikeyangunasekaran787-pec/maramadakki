@@ -498,9 +498,36 @@ el('adminLoginForm').addEventListener('submit',async event=>{
   }catch(error){message(loginMessage,error.message,'error');}
   finally{button.disabled=false;button.textContent=originalLabel;form.removeAttribute('aria-busy');}
 });
+function syncAdminSectionNavigation(){
+  const nav=document.querySelector('.admin-nav');
+  if(!nav)return;
+  const links=[...nav.querySelectorAll('a[href^="#"]')];
+  const current=location.hash;
+  links.forEach(link=>{
+    const active=Boolean(current)&&link.getAttribute('href')===current;
+    if(active)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function installAdminSectionNavigation(){
+  const nav=document.querySelector('.admin-nav');
+  if(!nav||nav.dataset.navigationReady==='true')return;
+  nav.dataset.navigationReady='true';
+  nav.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link||!nav.contains(link))return;
+    const target=document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if(!target)return;
+    target.setAttribute('tabindex','-1');
+    window.setTimeout(()=>target.focus({preventScroll:true}),0);
+  });
+  window.addEventListener('hashchange',syncAdminSectionNavigation);
+  syncAdminSectionNavigation();
+}
 async function showDashboard(user){
   if(!requireAdmin(user)){loginPanel.hidden=false;dashboard.hidden=true;return;}
   loginPanel.hidden=true;dashboard.hidden=false;
+  installAdminSectionNavigation();
   el('adminIdentity').textContent='Signed in: '+(user.email||'Administrator');
   try{await loadAll();message(status,'Admin access verified.','success');}
   catch(error){message(status,'Could not load admin data: '+error.message,'error');}
