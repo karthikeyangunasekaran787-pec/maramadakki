@@ -177,6 +177,11 @@
           <label>Category / label<input id="platformContentCategory" maxlength="100"></label><label>Image URL (HTTPS)<input id="platformContentImage" type="url" placeholder="Uploaded image link appears here"></label><label>Image alternative text (describe meaningful image)<input id="platformContentImageAlt" maxlength="240" placeholder="Describe what the image shows"></label><label>Upload image directly<input id="platformContentImageFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="platformContentImageUploadStatus"><small id="platformContentImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small><img id="platformContentImagePreview" class="admin-upload-preview" alt="Content image preview" hidden></label><label>Link URL (HTTPS)<input id="platformContentTarget" type="url" placeholder="https://…"></label><label>Location / venue<input id="platformContentLocation" maxlength="240"></label><label>Display order<input id="platformContentOrder" type="number" min="0" max="9999" value="0"></label><label><input id="platformContentPublish" type="checkbox"> Publish on website</label><button type="submit">Add website content</button>
         </form><div class="admin-list" id="platformContentList"></div>
       </section>
+      <section class="admin-panel" id="admin-audit-log">
+        <h2>Administrator activity history</h2>
+        <p>Recent record changes are logged with the table, record reference, action and signed-in administrator ID. Personal report details are not copied into this log.</p>
+        <div id="adminAuditLog" class="admin-list" aria-live="polite"><p>Loading activity history…</p></div>
+      </section>
       <section class="admin-panel" id="admin-notifications">
         <h2>Push notifications to app users</h2>
         <p>Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.</p>
