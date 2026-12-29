@@ -1,0 +1,91 @@
+const APP_SUPABASE_URL="https://vrcitjefafdpigcsebiv.supabase.co";
+const APP_PUBLISHABLE_KEY="sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv";
+const PUSH_ENDPOINT=APP_SUPABASE_URL+"/functions/v1/push-subscribe";
+let installPrompt=null;
+const byId=id=>document.getElementById(id);
+const tamil=()=>document.documentElement.lang==="ta";
+const say=(en,ta)=>tamil()?ta:en;
+const appStatus=()=>byId("appStatus");
+function appMessage(en,ta){if(appStatus())appStatus().textContent=say(en,ta);}
+function selectedTopics(){return [...document.querySelectorAll("[data-push-topic]:checked")].map(input=>input.value);}
+function saveTopics(){try{localStorage.setItem("maramadakki-push-topics",JSON.stringify(selectedTopics()));}catch{}}
+function loadTopics(){try{const saved=JSON.parse(localStorage.getItem("maramadakki-push-topics")||"null");if(Array.isArray(saved))document.querySelectorAll("[data-push-topic]").forEach(input=>input.checked=saved.includes(input.value));}catch{}}
+function urlBase64ToUint8Array(value){
+ const padding="=".repeat((4-value.length%4)%4);
+ const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function postSubscription(subscription,action="subscribe"){
+ const json=subscription.toJSON();
+ const response=await fetch(PUSH_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":APP_PUBLISHABLE_KEY,"Authorization":"Bearer "+APP_PUBLISHABLE_KEY},body:JSON.stringify({action,endpoint:json.endpoint,keys:json.keys,topics:selectedTopics()})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"Notification settings could not be saved");
+ return result;
+}
+async function updateNotificationButton(){
+ const button=byId("notificationButton");if(!button)return;
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){button.disabled=true;button.textContent=say("Notifications unavailable","அறிவிப்புகள் ஆதரிக்கப்படவில்லை");return;}
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  button.textContent=subscription?say("Save notification preferences","அறிவிப்பு விருப்பங்களைச் சேமிக்கவும்"):say("Enable notifications","அறிவிப்புகளை இயக்கு");
+  if(Notification.permission==="denied")button.textContent=say("Allow notifications in browser settings","உலாவி அமைப்புகளில் அறிவிப்புகளை அனுமதிக்கவும்");
+ }catch{button.disabled=true;}
+}
+async function enableOrUpdateNotifications(){
+ const button=byId("notificationButton");if(button)button.disabled=true;
+ try{
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error(say("This browser does not support push notifications.","இந்த உலாவியில் புஷ் அறிவிப்புகள் ஆதரிக்கப்படவில்லை."));
+  if(Notification.permission==="denied")throw new Error(say("Notifications are blocked. Allow them in your browser settings.","அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி அமைப்புகளில் அனுமதிக்கவும்."));
+  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+  if(permission!=="granted")throw new Error(say("Notification permission was not granted.","அறிவிப்பு அனுமதி வழங்கப்படவில்லை."));
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   const configResponse=await fetch(PUSH_ENDPOINT,{headers:{"apikey":APP_PUBLISHABLE_KEY,"Authorization":"Bearer "+APP_PUBLISHABLE_KEY}});
+   const config=await configResponse.json();
+   if(!configResponse.ok||!config.publicKey)throw new Error(config.error||"Push notification service is not ready.");
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(config.publicKey)});
+  }
+  saveTopics();
+  await postSubscription(subscription);
+  appMessage("Notifications are enabled on this device.","இந்தச் சாதனத்தில் அறிவிப்புகள் இயக்கப்பட்டுள்ளன.");
+  await updateNotificationButton();
+ }catch(error){appMessage(error.message||"Could not enable notifications.","அறிவிப்புகளை இயக்க முடியவில்லை.");}
+ finally{if(button)button.disabled=false;}
+}
+async function disableNotifications(){
+ const button=byId("notificationOffButton");if(button)button.disabled=true;
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription){await postSubscription(subscription,"unsubscribe");await subscription.unsubscribe();}
+  appMessage("Notifications are turned off on this device.","இந்தச் சாதனத்தில் அறிவிப்புகள் நிறுத்தப்பட்டுள்ளன.");
+  await updateNotificationButton();
+ }catch(error){appMessage(error.message||"Could not turn notifications off.","அறிவிப்புகளை நிறுத்த முடியவில்லை.");}
+ finally{if(button)button.disabled=false;}
+}
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();installPrompt=event;
+ const button=byId("installAppButton");if(button){button.hidden=false;button.textContent=say("Install Maramadakki App","மரமடக்கி செயலியை நிறுவு");}
+});
+window.addEventListener("appinstalled",()=>{
+ installPrompt=null;const button=byId("installAppButton");if(button)button.hidden=true;
+ appMessage("Maramadakki has been installed.","மரமடக்கி செயலி நிறுவப்பட்டது.");
+});
+document.addEventListener("DOMContentLoaded",()=>{
+ const install=byId("installAppButton");
+ if(install){
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  install.hidden=standalone;
+  install.addEventListener("click",async()=>{
+   if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;}
+   else appMessage("On Android, open your browser menu and choose Install app or Add to Home screen. On iPhone, use Share → Add to Home Screen.","Android-இல் உலாவி மெனுவில் செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும். iPhone-இல் பகிர் → முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.");
+  });
+ }
+ loadTopics();
+ document.querySelectorAll("[data-push-topic]").forEach(input=>input.addEventListener("change",saveTopics));
+ byId("notificationButton")?.addEventListener("click",enableOrUpdateNotifications);
+ byId("notificationOffButton")?.addEventListener("click",disableNotifications);
+ updateNotificationButton();
+});
