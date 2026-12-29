@@ -2315,3 +2315,6 @@ html{scroll-padding-top:6.5rem}
 #complaintLookupResult h4{margin:.1rem 0 .5rem;color:#145b42}
 #complaintLookupResult p{margin:.3rem 0}
 @media(max-width:560px){#complaintLookupForm{grid-template-columns:1fr}#complaintLookupForm label{grid-column:auto}}
+
+
+.verification-note{max-width:76ch;margin:.45rem 0;padding:.65rem .85rem;border-left:3px solid #8b9b8e;border-radius:0 8px 8px 0;background:#f4f7f4;color:#42594a;font-size:.9rem;line-height:1.55}
