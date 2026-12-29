@@ -24,7 +24,7 @@ function requireAdmin(user) {
 function option(value, label) {
   return '<option value="' + escapeText(value) + '">' + escapeText(label) + '</option>';
 }
-function renderList(id, items, label, deactivate, edit = null) {
+function renderList(id, items, label, deactivate, edit = null, deleteTable = null) {
   const host = el(id);
   host.replaceChildren();
   if (!items.length) { host.textContent = 'No records yet.'; return; }
@@ -43,7 +43,14 @@ function renderList(id, items, label, deactivate, edit = null) {
     const button = document.createElement('button');
     button.type = 'button'; button.textContent = 'Deactivate';
     button.addEventListener('click', () => deactivate(item));
-    actions.appendChild(button); row.append(detail, actions);
+    actions.appendChild(button);
+    if (deleteTable) {
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = 'Delete permanently'; remove.className = 'danger-button';
+      remove.addEventListener('click', () => deleteRecord(deleteTable, item.id, label(item)));
+      actions.appendChild(remove);
+    }
+    row.append(detail, actions);
     host.appendChild(row);
   });
 }
@@ -69,15 +76,19 @@ async function loadAll() {
   if (el('gpsDeviceBus')) el('gpsDeviceBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
   if (el('tripBus')) el('tripBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
   if (el('tripRoute')) el('tripRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
-  renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
-  renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
-  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
+  renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false),null,'bus_operators');
+  renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false),null,'buses');
+  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false),null,'routes');
 
   renderTrips();
   renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
   renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
   renderComplaints();
+  el('adminStatNews').textContent=newsItems.length;
+  el('adminStatEvents').textContent=events.length;
+  el('adminStatBusinesses').textContent=businesses.length;
+  el('adminStatReports').textContent=complaints.length;
 
   renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+new Date(x.last_seen_at).toLocaleString():'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
   renderList(
@@ -105,7 +116,7 @@ async function loadAll() {
       message(status, 'Timetable updated.', 'success');
       await loadAll();
     }
-  );
+  , 'bus_schedules');
 }
 
 function renderTrips(){
@@ -124,6 +135,8 @@ function renderTrips(){
     });actions.appendChild(button);};
     if(trip.status==='scheduled')addAction('Start trip','running');
     if(trip.status==='running'){addAction('Complete','completed');addAction('Cancel','cancelled');}
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
+    remove.addEventListener('click',()=>deleteRecord('trips',trip.id,detail.textContent));actions.appendChild(remove);
     row.append(detail,actions);host.appendChild(row);
   });
 }
@@ -196,6 +209,12 @@ runForm('scheduleForm',async()=>{
   if(error)throw error;
 });
 
+el('toggleAdminPassword')?.addEventListener('click',()=>{
+  const input=el('adminPassword'),visible=input.type==='password';
+  input.type=visible?'text':'password';
+  el('toggleAdminPassword').textContent=visible?'Hide':'Show';
+  el('toggleAdminPassword').setAttribute('aria-pressed',String(visible));
+});
 el('adminLoginForm').addEventListener('submit',async event=>{
   event.preventDefault(); const button=event.currentTarget.querySelector('button'); button.disabled=true;
   message(loginMessage,'Signing in…');
@@ -222,6 +241,13 @@ const {data:{session}}=await supabase.auth.getSession();
 if(session) await showDashboard(session.user);
 
 
+async function deleteRecord(table,id,description){
+  if(!confirm('Permanently delete this '+table.replaceAll('_',' ')+ '?\\n'+description+'\\nThis cannot be undone.'))return;
+  message(status,'Deleting…');
+  const {error}=await supabase.from(table).delete().eq('id',id);
+  if(error){message(status,'Delete failed: '+error.message,'error');return;}
+  message(status,'Record permanently deleted.','success'); await loadAll();
+}
 function renderContentList(hostId, items, label, table) {
   const host=el(hostId); if(!host)return; host.replaceChildren();
   if(!items.length){host.textContent='No records yet.';return;}
@@ -237,7 +263,9 @@ function renderContentList(hostId, items, label, table) {
       if(error){message(status,error.message,'error');return;}
       message(status,'Publication status updated.','success');await loadAll();
     });
-    actions.append(edit,button);row.append(detail,actions);host.appendChild(row);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
+    remove.addEventListener('click',()=>deleteRecord(table,item.id,label(item)));
+    actions.append(edit,button,remove);row.append(detail,actions);host.appendChild(row);
   });
 }
 function renderComplaints(){
