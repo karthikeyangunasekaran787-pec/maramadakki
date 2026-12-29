@@ -17,6 +17,49 @@ function message(node, text, state = '') {
   node.textContent = text;
   node.dataset.state = state;
 }
+function installAccessibleValidation(){
+  const copy=()=>{
+    const ta=document.documentElement.lang==='ta';
+    return {
+      required:ta?'இந்தப் புலத்தை நிரப்பவும்.':'Please complete this field.',
+      email:ta?'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.':'Enter a valid email address.',
+      url:ta?'சரியான இணைய முகவரியை உள்ளிடவும்.':'Enter a valid URL.',
+      pattern:ta?'குறிப்பிட்ட வடிவத்தில் உள்ளிடவும்.':'Use the requested format.',
+      short:ta?'தேவையான அளவு எழுத்துகளை உள்ளிடவும்.':'Enter more characters.',
+      long:ta?'அனுமதிக்கப்பட்ட அளவை விட அதிக எழுத்துகள் உள்ளன.':'This value is too long.',
+      invalid:ta?'சரியான மதிப்பை உள்ளிடவும்.':'Enter a valid value.'
+    };
+  };
+  document.querySelectorAll('form').forEach(form=>{
+    form.addEventListener('invalid',event=>{
+      const field=event.target;
+      if(!(field instanceof HTMLElement))return;
+      field.setAttribute('aria-invalid','true');
+      const id=field.id?field.id+'-validation-error':'';
+      if(!id)return;
+      let hint=document.getElementById(id);
+      if(!hint){hint=document.createElement('small');hint.id=id;hint.className='admin-field-error';field.insertAdjacentElement('afterend',hint);}
+      const words=copy(),validity=field.validity;
+      hint.textContent=validity.valueMissing?words.required:validity.typeMismatch?(field.type==='email'?words.email:field.type==='url'?words.url:words.invalid):validity.patternMismatch?words.pattern:validity.tooShort?words.short:validity.tooLong?words.long:words.invalid;
+      const described=(field.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean);
+      if(!described.includes(id))field.setAttribute('aria-describedby',[...described,id].join(' '));
+    },true);
+    const clear=event=>{
+      const field=event.target;
+      if(!(field instanceof HTMLElement)||!field.id)return;
+      const id=field.id+'-validation-error';
+      document.getElementById(id)?.remove();
+      field.removeAttribute('aria-invalid');
+      const described=(field.getAttribute('aria-describedby')||'').split(/\\s+/).filter(x=>x&&x!==id);
+      if(described.length)field.setAttribute('aria-describedby',described.join(' '));else field.removeAttribute('aria-describedby');
+    };
+    form.addEventListener('input',clear,true);
+    form.addEventListener('change',clear,true);
+    form.addEventListener('reset',()=>form.querySelectorAll('[aria-invalid="true"]').forEach(field=>clear({target:field})));
+  });
+}
+installAccessibleValidation();
+
 function escapeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
