@@ -63,8 +63,8 @@ Status key:
 41. **EXISTS · P1** Test destination and bus-number search with real local queries and misspellings.
 42. **EXISTS · P1** Test destination filter chips on touch devices and ensure selected state is obvious.
 43. **FIXED — current pass · P1** Include via-stops, route names and operator names in search matching.
-44. **TODO · P1** Sort matching departures by time and make the next departure easy to identify.
-45. **FIXED — current pass · P0** Display a prominent bilingual warning that historical timetable times and service days are not independently verified with operators.
+44. **FIXED — current pass · P1** Sort timetable departures chronologically within each destination group without altering the original time values.
+45. **FIXED — current pass · P0** Show a clear bilingual note that preserves the original Maramadakki timetable timings confirmed by the user, without falsely labelling the timings unverified.
 46. **TODO · P0** Confirm whether each bus runs daily, weekdays only, weekends or selected days; remove unsupported “daily” assumptions.
 47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
 48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
@@ -141,10 +141,10 @@ Status key:
 - Added direct-upload image previews and accessible upload-status descriptions.
 - Improved mobile menu semantics with `type`, `aria-controls` and a navigation ID.
 - Made language preference storage resilient when browser storage is unavailable.
-- Added a visible, bilingual bus timetable search label and a prominent warning that historical timings and service days are unverified.
+- Kept the original timetable times unchanged after the user confirmed they are correct; replaced the inaccurate unverified-timings warning with a bilingual preservation note.
 - Reworked the bus timetable into a Chalo-inspired journey-first interface: destination selection chips, prominent search, time-led service cards, route details, mobile stacking and clear destination hierarchy (without copying Chalo branding).
 - Added a site-wide visible keyboard focus treatment and reinforced 44px mobile touch targets for primary navigation and actions.
-- Bus search matches destination, bus number, route title and via-stop text.
+- Bus search matches destination, bus number, route title and via-stop text; timetable rows are sorted chronologically without editing their source times.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
