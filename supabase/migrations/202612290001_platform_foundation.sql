@@ -274,3 +274,24 @@ create policy "Admin manage project updates" on public.project_updates
   for all to authenticated using (public.is_platform_admin()) with check (public.is_platform_admin());
 
 -- No public read policy is created for complaint contact details or complaint history.
+
+
+-- SQL privileges complement RLS. Policies alone do not grant table access.
+grant usage on schema public to anon, authenticated;
+
+grant select on public.bus_operators, public.routes, public.stops, public.route_stops,
+  public.buses, public.trips, public.vehicle_positions, public.service_alerts,
+  public.news, public.events, public.businesses, public.projects, public.project_updates
+to anon, authenticated;
+
+grant select, insert, update, delete on public.bus_operators, public.routes, public.stops,
+  public.route_stops, public.buses, public.trips, public.vehicle_positions,
+  public.service_alerts, public.news, public.events, public.businesses,
+  public.projects, public.project_updates
+to authenticated;
+
+grant insert on public.complaints to anon, authenticated;
+grant select, update on public.complaints to authenticated;
+grant select, insert, update, delete on public.complaint_updates to authenticated;
+
+grant usage, select on all sequences in schema public to authenticated;
