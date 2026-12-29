@@ -2019,3 +2019,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .site-header>.main-nav{scroll-behavior:auto!important}
 }
+
+.skip-link{
+  position:fixed;left:1rem;top:.5rem;z-index:2000;
+  transform:translateY(-160%);padding:.7rem 1rem;
+  border-radius:.6rem;background:#fff;color:#145b42;
+  border:2px solid #145b42;font-weight:800;
+}
+.skip-link:focus{transform:translateY(0)}
