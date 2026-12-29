@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
   install.hidden=standalone;
   install.addEventListener("click",async()=>{
-   if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.hidden=true;}
+   if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')install.hidden=true;else appMessage('You can install the app whenever you are ready.','நீங்கள் விரும்பும் போது செயலியை நிறுவலாம்.');}
    else appMessage("On Android, open your browser menu and choose Install app or Add to Home screen. On iPhone, use Share → Add to Home Screen.","Android-இல் உலாவி மெனுவில் செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும். iPhone-இல் பகிர் → முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.");
   });
  }
