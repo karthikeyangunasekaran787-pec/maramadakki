@@ -124,7 +124,7 @@ async function loadAll() {
   if (el('tripRoute')) el('tripRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false),async x=>editRecord('bus_operators',x,[['name','Operator name'],['phone','Phone']]),'bus_operators');
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false),async x=>editRecord('buses',x,[['display_name','Bus name / number'],['registration_number','Registration number'],['bus_type','Bus type']]),'buses');
-  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false),async x=>{const origin=prompt('Origin',x.origin);if(origin===null)return;const destination=prompt('Destination',x.destination);if(destination===null)return;const via=prompt('Via stops (comma separated)',(x.via_stops||[]).join(', '));if(via===null)return;const {error}=await supabase.from('routes').update({origin:origin.trim(),destination:destination.trim(),name:origin.trim()+' to '+destination.trim(),via_stops:via.split(',').map(v=>v.trim()).filter(Boolean)}).eq('id',x.id);if(error){message(status,error.message,'error');return;}message(status,'Route updated.','success');await loadAll();},'routes');
+  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false),async x=>{const patch=await openEditDialog('Edit route',[['origin','Origin'],['destination','Destination'],['via_stops','Via stops (comma separated)']],x);if(!patch)return;const payload={...patch,name:patch.origin+' to '+patch.destination};const {error}=await supabase.from('routes').update(payload).eq('id',x.id);if(error){message(status,error.message,'error');return;}message(status,'Route updated.','success');await loadAll();},'routes');
 
   renderAdminAttention();
   renderTrips();
@@ -145,20 +145,12 @@ async function loadAll() {
     x => x.routes?.destination + ' · ' + x.buses?.display_name + ' · ' + String(x.departure_time).slice(0,5) + (x.service_label ? ' · ' + x.service_label : ''),
     async x => setActive('bus_schedules', x.id, false),
     async x => {
-      const departure = prompt('Departure time (HH:MM)', String(x.departure_time).slice(0,5));
-      if (departure === null) return;
-      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(departure)) {
-        message(status, 'Enter time in 24-hour HH:MM format.', 'error'); return;
-      }
-      const arrival = prompt('Arrival time (HH:MM), leave blank if unknown', x.arrival_time ? String(x.arrival_time).slice(0,5) : '');
-      if (arrival === null) return;
-      if (arrival && !/^([01]\d|2[0-3]):[0-5]\d$/.test(arrival)) {
-        message(status, 'Enter arrival time in 24-hour HH:MM format.', 'error'); return;
-      }
-      const note = prompt('Via / service note', x.service_label || '');
-      if (note === null) return;
+      const patch=await openEditDialog('Edit timetable entry',[['departure_time','Departure time (HH:MM)'],['arrival_time','Arrival time (HH:MM; blank if unknown)'],['service_label','Via / service note']],{departure_time:String(x.departure_time).slice(0,5),arrival_time:x.arrival_time?String(x.arrival_time).slice(0,5):'',service_label:x.service_label||''});
+      if(!patch)return;
+      const validTime=value=>!value||/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+      if(!validTime(patch.departure_time)||!validTime(patch.arrival_time)){message(status,'Enter time in 24-hour HH:MM format.','error');return;}
       const { error } = await supabase.from('bus_schedules')
-        .update({ departure_time: departure, arrival_time: arrival || null, service_label: note.trim() || null })
+        .update({ departure_time: patch.departure_time, arrival_time: patch.arrival_time, service_label: patch.service_label })
         .eq('id', x.id);
       if (error) { message(status, error.message, 'error'); return; }
       message(status, 'Timetable updated.', 'success');
@@ -218,9 +210,47 @@ function renderTrips(){
   });
 }
 
+async function openEditDialog(title,fields,values){
+  const dialog=el('adminEditDialog'),form=el('adminEditForm'),host=el('adminEditFields');
+  if(!dialog||!form||!host)return null;
+  el('adminEditTitle').textContent=title;
+  host.replaceChildren();
+  fields.forEach(([key,label])=>{
+    const wrapper=document.createElement('label');
+    const caption=document.createElement('span');caption.textContent=label;
+    const multiline=/body|description/i.test(key);
+    const control=document.createElement(multiline?'textarea':'input');
+    control.name=key;
+    if(!multiline)control.type=key==='image_url'?'url':key==='phone'?'tel':'text';
+    const raw=values[key];
+    control.value=Array.isArray(raw)?raw.join(', '):(raw==null?'':String(raw));
+    if(/title|^name$|^origin$|^destination$/i.test(key))control.required=true;
+    wrapper.append(caption,control);
+    if(multiline)wrapper.classList.add('wide');
+    host.appendChild(wrapper);
+  });
+  return await new Promise(resolve=>{
+    form.onsubmit=event=>{
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      const patch={};
+      fields.forEach(([key])=>{
+        const value=String(form.elements.namedItem(key).value||'').trim();
+        patch[key]=value||null;
+        if(key==='via_stops')patch[key]=value.split(',').map(part=>part.trim()).filter(Boolean);
+      });
+      dialog.close('save');
+      resolve(patch);
+    };
+    el('adminEditCancel').onclick=()=>dialog.close('cancel');
+    dialog.onclose=()=>{if(dialog.returnValue!=='save')resolve(null);};
+    dialog.showModal();
+    host.querySelector('input,textarea')?.focus();
+  });
+}
 async function editRecord(table,item,fields) {
-  const patch={};
-  for(const [key,label] of fields){const value=prompt(label,item[key]||'');if(value===null)return;patch[key]=value.trim()||null;}
+  const patch=await openEditDialog('Edit record',fields,item);
+  if(!patch)return;
   const {error}=await supabase.from(table).update(patch).eq('id',item.id);
   if(error){message(status,'Update failed: '+error.message,'error');return;}
   message(status,'Record updated.','success');await loadAll();
@@ -493,13 +523,10 @@ async function editContent(table,item){
     : table==='events'
       ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)']]
       : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
-  const patch={};
-  for(const [key,label] of fields){
-    const value=prompt(label,item[key]||'');
-    if(value===null)return;
-    patch[key]=value.trim()||null;
-  }
+  const patch=await openEditDialog('Edit '+table,fields,item);
+  if(!patch)return;
   if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
+  if(table==='events'&&patch.starts_at&&patch.ends_at&&new Date(patch.ends_at)<new Date(patch.starts_at)){message(status,'Event end time must be after start time.','error');return;}
   const {error}=await supabase.from(table).update(patch).eq('id',item.id);
   if(error){message(status,error.message,'error');return;}
   message(status,'Content updated.','success');await loadAll();
