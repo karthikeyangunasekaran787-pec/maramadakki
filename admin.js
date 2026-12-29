@@ -322,3 +322,20 @@ async function editContent(table,item){
   if(error){message(status,error.message,'error');return;}
   message(status,'Content updated.','success');await loadAll();
 }
+
+const pushForm=el('pushForm');
+if(pushForm)pushForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const output=el('pushMessage');
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session?.access_token){message(output,'Administrator session expired. Please sign in again.','error');return;}
+ const payload={topic:el('pushTopic').value,title:el('pushTitle').value.trim(),body:el('pushBody').value.trim(),url:el('pushUrl').value.trim()||'/'};
+ const button=pushForm.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
+  message(output,'Sent: '+result.sent+' · Failed: '+result.failed+' · Expired devices removed: '+result.expired,'success');
+ }catch(error){message(output,error.message||'Notification could not be sent.','error');}
+ finally{button.disabled=false;}
+});
