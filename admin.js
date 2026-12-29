@@ -59,6 +59,7 @@ async function loadAll() {
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('gpsDeviceBus')) el('gpsDeviceBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
   renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
@@ -94,6 +95,27 @@ runForm('routeForm',async()=>{
   const {error}=await supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via});
   if(error)throw error;
 });
+
+runForm('gpsDeviceForm',async()=>{
+  const {data,error}=await supabase.rpc('register_gps_device',{
+    p_bus_id:el('gpsDeviceBus').value,
+    p_label:el('gpsDeviceLabel').value.trim()||null
+  });
+  if(error)throw error;
+  const record=Array.isArray(data)?data[0]:data;
+  if(!record?.device_token)throw new Error('Device registered, but the one-time token was not returned. Check the device table before retrying.');
+  el('gpsTokenValue').textContent=record.device_token;
+  el('gpsTokenPanel').hidden=false;
+  el('copyGpsToken').dataset.token=record.device_token;
+  message(status,'GPS device registered. Copy its token now; it will not be shown again.','success');
+});
+el('copyGpsToken')?.addEventListener('click',async()=>{
+  const token=el('copyGpsToken').dataset.token;
+  if(!token)return;
+  try{await navigator.clipboard.writeText(token);message(status,'GPS device token copied. Store it securely in the driver app.','success');}
+  catch{message(status,'Copy was blocked by the browser. Select and copy the token manually.','error');}
+});
+
 runForm('scheduleForm',async()=>{
   const days=Array.from(document.querySelectorAll('.admin-days input:checked')).map(x=>Number(x.value));
   if(!days.length)throw new Error('Select at least one service day.');
