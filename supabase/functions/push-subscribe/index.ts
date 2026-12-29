@@ -1,6 +1,20 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Content-Type":"application/json"};
 const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:cors});
+async function readJsonLimited(req:Request,maximumBytes:number){
+ const reader=req.body?.getReader();
+ if(!reader)throw new Error("Request body is required");
+ const chunks:Uint8Array[]=[];let total=0;
+ while(true){
+  const {done,value}=await reader.read();if(done)break;
+  total+=value.byteLength;
+  if(total>maximumBytes){await reader.cancel();throw new Error("Request body too large");}
+  chunks.push(value);
+ }
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
 const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const fromB64url=(value:string)=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4)),c=>c.charCodeAt(0));
 async function sha(value:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return b64url(new Uint8Array(d));}
@@ -41,7 +55,12 @@ Deno.serve(async(req:Request)=>{
   if((count||0)>=10)return reply(429,{error:"Too many notification setting changes. Try again later."});
   const {error:attemptError}=await admin.from("push_subscription_attempts").insert({ip_hash:ipHash});
   if(attemptError)return reply(503,{error:"Could not record subscription request"});
-  const body=await req.json().catch(()=>null);
+  let body;
+  try{body=await readJsonLimited(req,6000);}
+  catch(error){
+   if(error instanceof Error&&error.message==="Request body too large")return reply(413,{error:"Request too large"});
+   return reply(400,{error:"Invalid JSON body"});
+  }
   if(!body||typeof body!=="object")return reply(400,{error:"Invalid request"});
   const endpoint=typeof body.endpoint==="string"?body.endpoint:"";
   if(!endpoint||endpoint.length>2048||!endpoint.startsWith("https://"))return reply(400,{error:"Invalid push endpoint"});
