@@ -1,5 +1,5 @@
-const CACHE_NAME = 'maramadakki-shell-v6';
-const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './hero.jpeg', './villback.png', './instag.jpeg'];
+const CACHE_NAME = 'maramadakki-shell-v7';
+const APP_SHELL = ['./', './index.html', './styles.css', './script.js', './app.js', './i18n.js', './supabase-client.js', './community.js', './manifest.webmanifest', './offline.html', './hero.jpeg', './villback.png', './instag.jpeg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -12,13 +12,27 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  // Network-first for page navigation so users receive fresh content when online,
+  // with a dedicated offline page when the network is unavailable.
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok && response.type === 'basic') {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(async () => (await caches.match(request)) || (await caches.match('./offline.html')) || (await caches.match('./index.html'))));
+    return;
+  }
+
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response.ok && response.type === 'basic') {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
     }
     return response;
-  })));
+  }).catch(() => caches.match('./offline.html'))));
 });
 
 self.addEventListener('push', event => {
