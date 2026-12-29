@@ -168,8 +168,10 @@
         <p>Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.</p>
         <form id="pushForm" class="admin-form admin-grid">
           <label>Notification category<select id="pushTopic" required><option value="news">Village news</option><option value="events">Events</option><option value="bus">Bus updates</option><option value="alerts">Important alerts</option></select></label>
-          <label>Title<input id="pushTitle" maxlength="100" required></label>
-          <label>Message<textarea id="pushBody" maxlength="240" required></textarea></label>
+          <label>Title (English)<input id="pushTitle" maxlength="100" required></label>
+          <label>Title (Tamil)<input id="pushTitleTa" maxlength="100"></label>
+          <label>Message (English)<textarea id="pushBody" maxlength="240" required></textarea></label>
+          <label>Message (Tamil)<textarea id="pushBodyTa" maxlength="240"></textarea></label>
           <label>Open this page after tapping (site path)<input id="pushUrl" maxlength="200" value="/"></label>
           <button type="submit">Send notification</button>
         </form>
