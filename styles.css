@@ -2708,3 +2708,52 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .nav-quick-link:hover,.nav-quick-link:focus-visible{background:#eaf6ed!important;border-color:#b9d9c3!important;transform:translateY(-1px)!important}
  .nav-all-label{margin-top:.2rem!important}
 }
+
+
+/* Final mobile drawer contract: shortcuts are never rendered beneath the brand row. */
+@media (max-width: 768px) {
+  .site-header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 64px !important;
+    height: 64px !important;
+    gap: .5rem !important;
+  }
+  .site-header > .logo { flex: 0 1 auto !important; }
+  .site-header > .header-tools { flex: 0 0 auto !important; margin-left: auto !important; }
+  .site-header > .main-nav,
+  .site-header > .main-nav:not(.open) {
+    display: none !important;
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: min(88vw, 380px) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 5.5rem 1rem 1.5rem !important;
+    background: #fff !important;
+    z-index: 1402 !important;
+    transform: translateX(105%) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .site-header > .main-nav.open {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateX(0) !important;
+  }
+  .nav-quick-links { display: grid !important; }
+  .nav-menu-label, .nav-quick-links, .nav-all-label { flex: 0 0 auto !important; }
+}
+@media (min-width: 769px) {
+  .nav-quick-links, .main-nav > .nav-menu-label { display: none !important; }
+}
