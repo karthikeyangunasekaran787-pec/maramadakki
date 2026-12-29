@@ -351,6 +351,10 @@ function wireImagePreview(urlId, previewId) {
     if (value.startsWith('https://')) { preview.src = value; preview.hidden = false; }
     else { preview.removeAttribute('src'); preview.hidden = true; }
   });
+  field.form?.addEventListener('reset', () => {
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  });
 }
 wireImagePreview('newsImage', 'newsImagePreview');
 wireImagePreview('platformContentImage', 'platformContentImagePreview');
