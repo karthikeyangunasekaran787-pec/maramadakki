@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="q9lXRkS62iebrW94haNFhWAL665NC8xYHuPKDhgSkwE" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#145b42" />
+    <meta name="theme-color" content="#145b42" />\n    <meta name="apple-mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-title" content="Maramadakki" />\n    <link rel="icon" href="icons/maramadakki-icon.svg" type="image/svg+xml" />\n    <link rel="apple-touch-icon" href="icons/maramadakki-icon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="description" content="community website of MARAMADAKKI Village. Find village news, bus timings, public services, events, and local updates.">
     <meta name="keywords" content="Maramadakki, Maramadakki Village, Maramadakki Tamil Nadu, Maramadakki Community">
@@ -62,6 +62,23 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="app-tools" aria-label="Mobile app and notification settings">
+          <div class="app-tools-actions">
+            <button id="installAppButton" type="button">Install Maramadakki App</button>
+            <button id="notificationButton" type="button">Enable notifications</button>
+            <button id="notificationOffButton" type="button" hidden>Turn off notifications</button>
+          </div>
+          <details class="notification-preferences">
+            <summary>Choose the notifications you want</summary>
+            <div class="notification-topics">
+              <label><input type="checkbox" data-push-topic value="news" checked> Village news</label>
+              <label><input type="checkbox" data-push-topic value="events" checked> Events</label>
+              <label><input type="checkbox" data-push-topic value="bus" checked> Bus updates</label>
+              <label><input type="checkbox" data-push-topic value="alerts" checked> Important alerts</label>
+            </div>
+          </details>
+          <p id="appStatus" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -993,7 +1010,7 @@
     <script src="script.js"></script>
     <script src="i18n.js"></script>
     <script type="module" src="supabase-client.js"></script>
-    <script type="module" src="community.js"></script>
+    <script type="module" src="community.js"></script>\n    <script type="module" src="app.js"></script>
   </body>
 </html>
 
