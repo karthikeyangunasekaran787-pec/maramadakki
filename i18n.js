@@ -16,6 +16,9 @@
   "The platform does not publish private report contact details. Information is retained only as needed to operate, review and maintain the community service; deletion requests can be sent to the administrator.": "தனிப்பட்ட புகார் தொடர்பு விவரங்கள் பொதுவில் வெளியிடப்படாது. சமூகச் சேவையை இயக்கவும் பரிசீலிக்கவும் பராமரிக்கவும் தேவையான அளவுக்கு மட்டுமே தகவல்கள் வைக்கப்படும்; நீக்கக் கோரிக்கைகளை நிர்வாகியிடம் அனுப்பலாம்.",
   "Contact the platform administrator": "தள நிர்வாகியைத் தொடர்புகொள்ள",
   "Back to Maramadakki": "மரமடக்கிக்குத் திரும்பு",
+  "No internet connection": "இணைய இணைப்பு இல்லை",
+  "The internet connection is unavailable. Previously visited pages may still be available. Please reconnect and try again.": "இணைய இணைப்பு இல்லை. முன்பு திறந்த பக்கங்கள் கிடைக்கலாம். இணையத்தை மீண்டும் இணைத்து முயற்சிக்கவும்.",
+  "Try again": "மீண்டும் முயற்சிக்கவும்",
 
   "LOCAL BUSINESS · COMMUNITY PROMOTION": "உள்ளூர் வணிகம் · சமூக விளம்பரம்",
   "Advertise in Maramadakki": "மரமடக்கியில் விளம்பரம் செய்யுங்கள்",
