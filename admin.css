@@ -233,3 +233,57 @@
   #adminLoginForm .password-toggle { min-width:60px; padding-inline:.55rem; }
 }
 @media(prefers-reduced-motion:reduce) { .admin-nav a { transition:none; } }
+
+
+/* Login field: keep the password field editable and correctly sized on mobile keyboards. */
+#adminLoginForm .admin-password-wrap { display:flex; width:100%; align-items:stretch; gap:.55rem; }
+#adminLoginForm input#adminPassword {
+  box-sizing:border-box; display:block; flex:1 1 0; width:100%; min-width:0;
+  min-height:56px; padding:.9rem 1rem!important; font:500 18px/1.4 system-ui,sans-serif!important;
+  letter-spacing:.035em; -webkit-text-security:none!important; text-security:none!important;
+  touch-action:manipulation; user-select:text; -webkit-user-select:text;
+}
+#adminLoginForm input#adminPassword:focus-visible { outline:3px solid rgba(20,91,66,.22)!important; outline-offset:2px; }
+#adminLoginForm .password-toggle { min-width:76px; min-height:56px; align-self:stretch; }
+#adminLoginForm input#adminEmail { min-height:56px; font-size:16px!important; }
+#adminLoginForm button[type="submit"] { min-height:52px; font-size:1rem; letter-spacing:.01em; }
+.admin-nav {
+  display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:.75rem!important; padding:.9rem!important; border-radius:20px!important;
+  background:linear-gradient(135deg,#fff 0%,#f2f8f3 100%)!important;
+  border:1px solid #d7e6da!important; box-shadow:0 12px 28px rgba(17,63,42,.09)!important;
+}
+.admin-nav a {
+  position:relative; display:grid!important; grid-template-columns:42px minmax(0,1fr);
+  align-content:center; align-items:center; column-gap:.65rem; row-gap:.18rem;
+  min-height:82px; min-width:0; padding:.85rem!important;
+  border:1px solid #d9e8dc!important; border-radius:15px!important;
+  background:#fff!important; color:#174d35!important;
+  box-shadow:0 4px 12px rgba(20,70,43,.045);
+}
+.admin-nav a>span:first-child {
+  grid-row:1/span 2; width:40px;height:40px;border-radius:13px;
+  background:#e3f1e7;color:#145b42;font-size:1.25rem;
+}
+.admin-nav a>span:nth-child(2) { font-size:.9rem; font-weight:850; line-height:1.2; }
+.admin-nav a small { grid-column:2; color:#64776a; font-size:.7rem; line-height:1.35; }
+.admin-nav a:hover,.admin-nav a:focus-visible {
+  transform:translateY(-2px); border-color:#83b99a!important;
+  background:#f3faf5!important; box-shadow:0 9px 20px rgba(20,70,43,.11);
+}
+.admin-nav a[aria-current="location"] {
+  background:linear-gradient(135deg,#104c35,#218257)!important;
+  border-color:#104c35!important; color:#fff!important;
+  box-shadow:0 8px 20px rgba(16,76,53,.2);
+}
+.admin-nav a[aria-current="location"]>span:first-child { background:rgba(255,255,255,.18);color:#fff; }
+.admin-nav a[aria-current="location"] small { color:#e0f3e6; }
+@media(max-width:900px){.admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}
+@media(max-width:560px){
+ .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.55rem!important;padding:.65rem!important;}
+ .admin-nav a{min-height:72px;padding:.65rem!important;grid-template-columns:36px minmax(0,1fr);}
+ .admin-nav a>span:first-child{width:34px;height:34px;font-size:1.05rem;}
+ .admin-nav a>span:nth-child(2){font-size:.84rem;}
+ .admin-nav a small{font-size:.65rem;}
+}
+@media(max-width:360px){#adminLoginForm .admin-password-wrap{gap:.35rem}#adminLoginForm .password-toggle{min-width:62px;padding-inline:.5rem}}
