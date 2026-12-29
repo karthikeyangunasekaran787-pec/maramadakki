@@ -114,6 +114,58 @@
         </form>
         <div id="scheduleList" class="admin-list"></div>
       </section>
+
+      <section class="admin-panel">
+        <h2>News and announcements</h2>
+        <form id="newsForm" class="admin-form admin-grid">
+          <label>Title (English)<input id="newsTitle" maxlength="180" required></label>
+          <label>Title (Tamil)<input id="newsTitleTa" maxlength="180" required></label>
+          <label>News content (English)<textarea id="newsBody" maxlength="5000" required></textarea></label>
+          <label>News content (Tamil)<textarea id="newsBodyTa" maxlength="5000" required></textarea></label>
+          <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="https://…"></label>
+          <label><input id="newsPublish" type="checkbox"> Publish immediately</label>
+          <button type="submit">Save news</button>
+        </form>
+        <div id="newsList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Events</h2>
+        <form id="eventForm" class="admin-form admin-grid">
+          <label>Event title (English)<input id="eventTitle" maxlength="180" required></label>
+          <label>Event title (Tamil)<input id="eventTitleTa" maxlength="180" required></label>
+          <label>Description (English)<textarea id="eventDescription" maxlength="4000"></textarea></label>
+          <label>Description (Tamil)<textarea id="eventDescriptionTa" maxlength="4000"></textarea></label>
+          <label>Venue<input id="eventVenue" maxlength="240"></label>
+          <label>Starts at<input id="eventStarts" type="datetime-local"></label>
+          <label>Ends at<input id="eventEnds" type="datetime-local"></label>
+          <label><input id="eventPublish" type="checkbox"> Publish immediately</label>
+          <button type="submit">Save event</button>
+        </form>
+        <div id="eventList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Local business directory</h2>
+        <form id="businessForm" class="admin-form admin-grid">
+          <label>Business name (English)<input id="businessName" maxlength="180" required></label>
+          <label>Business name (Tamil)<input id="businessNameTa" maxlength="180" required></label>
+          <label>Category<input id="businessCategory" maxlength="100" placeholder="Shop, service, food…"></label>
+          <label>Description (English)<textarea id="businessDescription" maxlength="3000"></textarea></label>
+          <label>Description (Tamil)<textarea id="businessDescriptionTa" maxlength="3000"></textarea></label>
+          <label>Address / landmark<input id="businessAddress" maxlength="300"></label>
+          <label>Phone (only with owner permission)<input id="businessPhone" type="tel" maxlength="30"></label>
+          <label><input id="businessPublish" type="checkbox"> Publish listing (confirm owner consent)</label>
+          <button type="submit">Save business</button>
+        </form>
+        <div id="businessList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Community issue reports</h2>
+        <p>Contact information is private and visible only in this administrator dashboard.</p>
+        <div id="complaintList" class="admin-list"></div>
+      </section>
     </section>
   </main>
   <script type="module" src="admin.js"></script>
