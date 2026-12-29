@@ -86,6 +86,7 @@ if (menuToggle && mainNav) {
 
   const openMenu = () => {
     menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'Close navigation menu');
     mainNav.classList.add('open');
     backdrop.classList.add('visible');
     document.body.style.overflow = 'hidden'; // prevent background scroll
@@ -96,6 +97,7 @@ if (menuToggle && mainNav) {
 
   const closeMenu = () => {
     menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open navigation menu');
     mainNav.classList.remove('open');
     backdrop.classList.remove('visible');
     document.body.style.overflow = ''; // restore scroll
