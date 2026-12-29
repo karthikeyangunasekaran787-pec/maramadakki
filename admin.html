@@ -198,6 +198,16 @@
         <div id="complaintList" class="admin-list"></div>
       </section>
     </section>
+    <dialog id="adminEditDialog" class="admin-edit-dialog" aria-labelledby="adminEditTitle">
+      <form id="adminEditForm">
+        <h2 id="adminEditTitle">Edit record</h2>
+        <div id="adminEditFields" class="admin-edit-fields"></div>
+        <div class="admin-edit-actions">
+          <button type="button" class="secondary-button" id="adminEditCancel">Cancel</button>
+          <button type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <script src="i18n.js"></script>
   <script type="module" src="admin.js"></script>
