@@ -202,7 +202,10 @@ jobs:
           import fs from 'node:fs';
           const checks = [
             ['supabase/functions/complaint-status/index.ts', 'readJsonLimited(req,2000)'],
-            ['supabase/functions/gps-ingest/index.ts', 'readJsonLimited(req,4096)']
+            ['supabase/functions/gps-ingest/index.ts', 'readJsonLimited(req,4096)'],
+            ['supabase/functions/complaint-submit/index.ts', 'readJsonLimited(req,12000)'],
+            ['supabase/functions/push-send/index.ts', 'readJsonLimited(req,8000)'],
+            ['supabase/functions/push-subscribe/index.ts', 'readJsonLimited(req,6000)']
           ];
           for (const [file, call] of checks) {
             const source = fs.readFileSync(file, 'utf8');
