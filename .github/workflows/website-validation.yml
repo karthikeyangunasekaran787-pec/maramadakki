@@ -22,6 +22,17 @@ jobs:
         run: |
           node --check --input-type=module < admin.js
           node --check --input-type=module < supabase-client.js
+          node --check --input-type=module < community.js
+      - name: Check translation engine syntax
+        run: node --check i18n.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/gps-ingest/index.ts
+          deno check supabase/functions/complaint-submit/index.ts
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
@@ -30,4 +41,23 @@ jobs:
           test -f admin.css
           test -f supabase/migrations/202612290001_platform_foundation.sql
           test -f supabase/functions/gps-ingest/index.ts
+          test -f supabase/functions/complaint-submit/index.ts
+          test -f community.js
+          test -f i18n.js
           test -f PROJECT_CHECKLIST.md
+
+      - name: Check HTML IDs and script references
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const file of ['index.html','admin.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+            const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+            if (duplicates.length) throw new Error(file + ' duplicate IDs: ' + [...new Set(duplicates)].join(', '));
+            for (const [,src] of html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)) {
+              if (/^https?:/.test(src)) continue;
+              if (!fs.existsSync(src)) throw new Error(file + ' missing script: ' + src);
+            }
+          }
+          NODE
