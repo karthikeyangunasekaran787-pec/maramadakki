@@ -41,7 +41,7 @@ function installAccessibleValidation(){
       if(!hint){hint=document.createElement('small');hint.id=id;hint.className='admin-field-error';field.insertAdjacentElement('afterend',hint);}
       const words=copy(),validity=field.validity;
       hint.textContent=validity.valueMissing?words.required:validity.typeMismatch?(field.type==='email'?words.email:field.type==='url'?words.url:words.invalid):validity.patternMismatch?words.pattern:validity.tooShort?words.short:validity.tooLong?words.long:words.invalid;
-      const described=(field.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean);
+      const described=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
       if(!described.includes(id))field.setAttribute('aria-describedby',[...described,id].join(' '));
     },true);
     const clear=event=>{
@@ -50,7 +50,7 @@ function installAccessibleValidation(){
       const id=field.id+'-validation-error';
       document.getElementById(id)?.remove();
       field.removeAttribute('aria-invalid');
-      const described=(field.getAttribute('aria-describedby')||'').split(/\\s+/).filter(x=>x&&x!==id);
+      const described=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==id);
       if(described.length)field.setAttribute('aria-describedby',described.join(' '));else field.removeAttribute('aria-describedby');
     };
     form.addEventListener('input',clear,true);
