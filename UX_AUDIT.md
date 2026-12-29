@@ -111,7 +111,7 @@ Status key:
 81. **EXISTS · P1** Test the consent checkbox, optional contact fields and honeypot behavior.
 82. **EXISTS · P0** Verify private complaint contact details never appear in public queries or HTML.
 83. **FIXED IN CODE — verification pending · P1** Add a safe public reference lookup that reveals status only, never contact details or private notes.
-84. **FIXED IN CODE — verification pending · P0** Test rate limiting under repeated and concurrent complaint submissions.
+84. **FIXED IN CODE — database rate-limit smoke-tested · P0** Test rate limiting under repeated and concurrent complaint submissions.
 85. **EXISTS · P1** Verify administrator-only notes remain private and every status update has a timestamp.
 86. **TODO · P2** Consider optional evidence uploads with strict file type/size controls and private access.
 87. **FIXED — current pass · P1** Show a simple public explanation of report statuses and what each status means.
@@ -123,7 +123,7 @@ Status key:
 91. **EXISTS · P0** Re-test Row Level Security with anonymous, ordinary authenticated and administrator sessions.
 92. **EXISTS · P0** Confirm only the intended owner account has the platform-admin claim.
 93. **TODO · P0** Add MFA and review recovery access for the single administrator account.
-94. **FIXED IN CODE — verification pending · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
+94. **FIXED IN CODE — audit trigger smoke-tested · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
 95. **TODO · P1** Add a safe storage cleanup process and carefully scoped delete policies for orphaned media.
 96. **EXISTS · P0** Keep the public-bucket warning visible to the administrator; never upload private photographs.
 97. **FIXED — current pass · P1** Reject non-HTTPS or malformed admin-supplied image and target URLs before rendering public managed content.
