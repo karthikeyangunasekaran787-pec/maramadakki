@@ -43,9 +43,9 @@ Deno.serve(async(req:Request)=>{
   if(!ip) return reply(503,{error:"Could not determine a safe submission rate-limit identity"});
   const ipHash=await sha256(ip+":"+secret);
   const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:allowed,error:rateError}=await admin.rpc("consume_api_rate_limit",{p_scope:"complaint-submit",p_ip_hash:ipHash,p_window_seconds:900,p_maximum:3});
+  const {data:rateAllowed,error:rateError}=await admin.rpc("consume_api_rate_limit",{p_scope:"complaint-submit",p_ip_hash:ipHash,p_window_seconds:900,p_maximum:3});
   if(rateError) return reply(503,{error:"Could not validate submission limit"});
-  if(!allowed) return reply(429,{error:"Submission limit reached. Please try again later."});
+  if(!rateAllowed) return reply(429,{error:"Submission limit reached. Please try again later."});
   const reference="MM-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
   const {data:created,error:insertError}=await admin.from("complaints").insert({
     reference_code:reference,category,subject,description,location_text:location||null,
