@@ -68,6 +68,14 @@ function renderDatabaseSchedules(rows) {
   if (!scheduleContainer || !rows.length) return;
 
   const groups = new Map();
+  const updatedValues = rows.map(item => Date.parse(item.updated_at || '')).filter(Number.isFinite);
+  const lastUpdated = document.getElementById('busTimetableLastUpdated');
+  if (lastUpdated && updatedValues.length) {
+    const date = new Date(Math.max(...updatedValues));
+    lastUpdated.textContent = isTamil()
+      ? 'கடைசியாகப் புதுப்பிக்கப்பட்டது: ' + date.toLocaleString('ta-IN', { dateStyle: 'medium', timeStyle: 'short' })
+      : 'Last updated: ' + date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  }
   rows.forEach((item) => {
     const route = item.routes;
     const bus = item.buses;
@@ -171,7 +179,7 @@ async function loadDatabaseSchedules() {
   try {
     const { data, error } = await supabase
       .from('bus_schedules')
-      .select('id, departure_time, arrival_time, days_of_week, service_label, buses!inner(display_name, bus_operators(name, operator_type)), routes!inner(id, name, origin, destination, via_stops)')
+      .select('id, departure_time, arrival_time, days_of_week, service_label, updated_at, buses!inner(display_name, bus_operators(name, operator_type)), routes!inner(id, name, origin, destination, via_stops)')
       .eq('is_active', true)
       .order('departure_time', { ascending: true });
 
