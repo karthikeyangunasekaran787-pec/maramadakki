@@ -213,3 +213,10 @@ The repository CI validates JavaScript syntax, Edge Function types, manifest JSO
 - Added administrator unsaved-change protection: edits to admin forms and the record editor now trigger the browser's leave-page warning until the form is reset after a successful save or the edit dialog is closed. This helps prevent accidental loss of lengthy news, event, business and management form entries; browser-level behavior still needs real-device verification.
 
 - Improved the admin “Needs attention” panel: archived/expired content is excluded from draft counts, inactive GPS devices are excluded from stale-device warnings, invalid/missing last-seen timestamps are treated as stale for active devices, and each item links directly to its management section. Counts still reflect records loaded in the dashboard.
+
+
+## Expanded UI quality programme
+
+- Added `UI_QUALITY_MATRIX_1000.md`: 1,000 unique, testable checks across 10 product surfaces, 10 component groups and 10 quality dimensions. All begin as **NOT TESTED**; this is a review plan, not 1,000 claimed defects or completed fixes.
+- Generic admin forms and admin sign-in now expose `aria-busy` while saving or signing in, show a temporary progress label, and restore the original label and busy state after completion or failure.
+- Admin in-page section links now receive scroll offset and target highlighting so navigation destinations are easier to locate.

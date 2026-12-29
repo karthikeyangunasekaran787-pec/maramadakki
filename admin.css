@@ -139,3 +139,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Admin form progress and in-page navigation feedback */
+.admin-page { scroll-padding-top: 1rem; }
+.admin-page .admin-panel[id],
+.admin-page #admin-transport,
+.admin-page #admin-content,
+.admin-page #admin-extra-content,
+.admin-page #admin-notifications,
+.admin-page #admin-community { scroll-margin-top: 1.25rem; }
+.admin-page .admin-panel:target { outline: 2px solid rgba(20, 91, 66, .32); outline-offset: 3px; }
+.admin-page form[aria-busy="true"] { cursor: progress; }
+.admin-page form[aria-busy="true"] button[type="submit"] { cursor: progress; }
+.admin-page button:disabled { opacity: .72; }
+@media (max-width: 420px) {
+  .admin-page .admin-panel[id],
+  .admin-page #admin-transport,
+  .admin-page #admin-content,
+  .admin-page #admin-extra-content,
+  .admin-page #admin-notifications,
+  .admin-page #admin-community { scroll-margin-top: .75rem; }
+}

@@ -419,11 +419,11 @@ async function setActive(table,id,isActive) {
 async function runForm(formId, action) {
   el(formId).addEventListener('submit',async event=>{
     event.preventDefault();
-    const button=el(formId).querySelector('button[type=submit]');
-    button.disabled=true; message(status,'Saving…');
-    try { await action(); el(formId).reset(); message(status,'Saved successfully.','success'); await loadAll(); }
+    const form=el(formId),button=form.querySelector('button[type=submit]'),originalLabel=button.textContent;
+    button.disabled=true;button.textContent='Saving…';form.setAttribute('aria-busy','true');message(status,'Saving…');
+    try { await action(); form.reset(); message(status,'Saved successfully.','success'); await loadAll(); }
     catch(error){message(status,error.message||'Could not save this record.','error');}
-    finally{button.disabled=false;}
+    finally{button.disabled=false;button.textContent=originalLabel;form.removeAttribute('aria-busy');}
   });
 }
 runForm('operatorForm',async()=>{
@@ -485,7 +485,7 @@ el('toggleAdminPassword')?.addEventListener('click',()=>{
   el('toggleAdminPassword').setAttribute('aria-pressed',String(visible));
 });
 el('adminLoginForm').addEventListener('submit',async event=>{
-  event.preventDefault(); const button=event.currentTarget.querySelector('button'); button.disabled=true;
+  event.preventDefault(); const form=event.currentTarget,button=form.querySelector('button[type=submit]'),originalLabel=button.textContent; button.disabled=true;button.textContent='Signing in…';form.setAttribute('aria-busy','true');
   message(loginMessage,'Signing in…');
   try{
     const {data,error}=await supabase.auth.signInWithPassword({email:el('adminEmail').value.trim(),password:el('adminPassword').value});
@@ -496,7 +496,7 @@ el('adminLoginForm').addEventListener('submit',async event=>{
     }
     await showDashboard(data.user);
   }catch(error){message(loginMessage,error.message,'error');}
-  finally{button.disabled=false;}
+  finally{button.disabled=false;button.textContent=originalLabel;form.removeAttribute('aria-busy');}
 });
 async function showDashboard(user){
   if(!requireAdmin(user)){loginPanel.hidden=false;dashboard.hidden=true;return;}

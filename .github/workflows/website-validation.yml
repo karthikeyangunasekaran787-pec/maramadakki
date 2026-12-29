@@ -209,6 +209,20 @@ jobs:
           if (!edge.includes('join("");')) throw new Error('Rate-limit identity must be a 64-character hexadecimal SHA-256 digest');
           NODE
 
+      - name: Validate 1,000-point UI quality matrix and admin form progress feedback
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const matrix = fs.readFileSync('UI_QUALITY_MATRIX_1000.md', 'utf8');
+          const ids = [...matrix.matchAll(/\| UI-(\d{4}) \|/g)].map(match => match[1]);
+          if (ids.length !== 1000 || new Set(ids).size !== 1000) throw new Error('UI quality matrix must contain exactly 1,000 unique checks');
+          if (!matrix.includes('NOT TESTED')) throw new Error('Matrix must retain honest pending status');
+          const admin = fs.readFileSync('admin.js', 'utf8');
+          for (const marker of ["form.setAttribute('aria-busy','true')", "form.removeAttribute('aria-busy')", "button.textContent=originalLabel"]) {
+            if (!admin.includes(marker)) throw new Error('Admin form progress feedback missing: ' + marker);
+          }
+          NODE
+
       - name: Validate administrator attention panel accuracy and navigation
         run: |
           node --input-type=module <<'NODE'
