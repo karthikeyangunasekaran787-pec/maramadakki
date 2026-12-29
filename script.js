@@ -1,5 +1,5 @@
 const sections = Array.from(document.querySelectorAll('.site-section'));
-const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a, .feature-slide a'));
+const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a, .feature-slide a, .home-bus-card'));
 const exploreBtn = document.querySelector('.explore-btn');
 
 const logoEl = document.querySelector('.logo');
@@ -90,7 +90,7 @@ if (menuToggle && mainNav) {
     backdrop.classList.add('visible');
     document.body.style.overflow = 'hidden'; // prevent background scroll
     // move focus to first link for accessibility
-    const firstLink = mainNav.querySelector('a');
+    const firstLink = mainNav.querySelector('a[href]');
     if (firstLink) firstLink.focus();
   };
 
