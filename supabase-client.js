@@ -7,25 +7,25 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://vrcitjefafdpigcsebiv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);\nconst isTamil = () => document.documentElement.lang === 'ta';\nconst tr = (en, ta) => isTamil() ? ta : en;
 window.maramadakkiSupabase = supabase;
 
 const status = document.getElementById('supabaseConnectionStatus');
 async function checkConnection() {
   if (!status) return;
-  status.textContent = 'Database: checking connection…';
+  status.textContent = tr('Database: checking connection…','தரவுத்தளம்: இணைப்பு சரிபார்க்கப்படுகிறது…');
   status.dataset.state = 'checking';
 
   try {
     // A zero-row HEAD query verifies the public Data API and RLS path without exposing data.
     const { error } = await supabase.from('routes').select('id', { head: true, count: 'exact' });
     if (error) throw error;
-    status.textContent = 'Database: connected';
+    status.textContent = tr('Database: connected','தரவுத்தளம்: இணைக்கப்பட்டது');
     status.dataset.state = 'connected';
     window.dispatchEvent(new CustomEvent('maramadakki:supabase-ready', { detail: { supabase } }));
   } catch (error) {
     console.error('Maramadakki database connection check failed:', error);
-    status.textContent = 'Database: connection unavailable';
+    status.textContent = tr('Database: connection unavailable','தரவுத்தள இணைப்பு கிடைக்கவில்லை');
     status.dataset.state = 'error';
   }
 }
@@ -56,8 +56,8 @@ function formatTime(value) {
 }
 
 function dayNames(days) {
-  const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  if (!Array.isArray(days)) return 'Daily';
+  const labels = (isTamil() ? ['ஞா', 'தி', 'செ', 'பு', 'வி', 'வெ', 'ச'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+  if (!Array.isArray(days)) return tr('Daily', 'தினமும்');
   if (days.length === 7) return 'Daily';
   return days.map((day) => labels[Number(day)]).filter(Boolean).join(', ') || '—';
 }
@@ -95,7 +95,7 @@ function renderDatabaseSchedules(rows) {
     const table = document.createElement('table');
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    ['Bus', 'Departure', 'Via', 'Service days', 'Operator'].forEach((label) => appendCell(headRow, label, true));
+    [tr('Bus','பேருந்து'), tr('Departure','புறப்படும் நேரம்'), tr('Via','வழியாக'), tr('Service days','இயங்கும் நாட்கள்'), tr('Operator','இயக்குநர்')].forEach((label) => appendCell(headRow, label, true));
     thead.appendChild(headRow);
     table.appendChild(thead);
 
@@ -109,7 +109,7 @@ function renderDatabaseSchedules(rows) {
         formatTime(item.departure_time),
         item.service_label || (Array.isArray(route.via_stops) ? route.via_stops.join(', ') : ''),
         dayNames(item.days_of_week),
-        operator.name || (operator.operator_type === 'government' ? 'Government' : operator.operator_type === 'private' ? 'Private' : 'Not specified')
+        operator.name || (operator.operator_type === 'government' ? tr('Government','அரசு') : operator.operator_type === 'private' ? tr('Private','தனியார்') : tr('Not specified','குறிப்பிடப்படவில்லை'))
       ];
       values.forEach((value) => appendCell(row, value));
       row.dataset.searchText = values.join(' ').toLowerCase() + ' ' +
@@ -184,7 +184,7 @@ async function loadLiveBusPositions() {
     liveBusHost.replaceChildren();
     if (!positions.length) {
       const empty = document.createElement('p');
-      empty.textContent = 'No buses are sharing a live GPS position right now. Check the published timetable below.';
+      empty.textContent = tr('No buses are sharing a live GPS position right now. Check the published timetable below.','தற்போது எந்தப் பேருந்தும் நேரலை GPS இருப்பிடத்தைப் பகிரவில்லை. கீழே உள்ள அட்டவணையைப் பார்க்கவும்.');
       liveBusHost.appendChild(empty);
       return;
     }
@@ -199,10 +199,10 @@ async function loadLiveBusPositions() {
       const heading = document.createElement('div');
       heading.className = 'live-bus-card-heading';
       const name = document.createElement('strong');
-      name.textContent = bus.display_name || 'Bus';
+      name.textContent = bus.display_name || tr('Bus','பேருந்து');
       const state = document.createElement('span');
       state.className = isLive ? 'live-state live' : 'live-state stale';
-      state.textContent = isLive ? 'LIVE' : 'STALE';
+      state.textContent = isLive ? tr('LIVE','நேரலை') : tr('STALE','பழைய தகவல்');
       heading.append(name, state);
       const routeText = document.createElement('p');
       routeText.textContent = (route.origin || 'Maramadakki') + ' → ' + (route.destination || 'Route');
@@ -214,14 +214,15 @@ async function loadLiveBusPositions() {
       map.href = 'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(item.latitude) + '&mlon=' + encodeURIComponent(item.longitude) + '#map=16/' + encodeURIComponent(item.latitude) + '/' + encodeURIComponent(item.longitude);
       map.target = '_blank';
       map.rel = 'noopener noreferrer';
-      map.textContent = 'View location map';
+      map.textContent = tr('View location map','இருப்பிட வரைபடத்தைக் காண்க');
       card.append(heading, routeText, detail, map);
       liveBusHost.appendChild(card);
     });
   } catch (error) {
     console.error('Could not load live bus positions:', error);
-    liveBusHost.textContent = 'Live bus locations are temporarily unavailable.';
+    liveBusHost.textContent = tr('Live bus locations are temporarily unavailable.','நேரலை பேருந்து இருப்பிடங்கள் தற்காலிகமாகக் கிடைக்கவில்லை.');
   }
 }
 loadLiveBusPositions();
 window.setInterval(loadLiveBusPositions, 30000);
+\nwindow.addEventListener('maramadakki:language-change', () => { loadDatabaseSchedules(); loadLiveBusPositions(); });\n
