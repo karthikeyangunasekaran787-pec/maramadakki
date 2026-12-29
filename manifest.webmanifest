@@ -1,0 +1,11 @@
+{
+  "name": "Maramadakki Village Platform",
+  "short_name": "Maramadakki",
+  "description": "Community information, bus timetables and village updates for Maramadakki.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f3",
+  "theme_color": "#145b42",
+  "icons": []
+}
