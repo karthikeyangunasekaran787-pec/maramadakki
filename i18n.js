@@ -1,6 +1,22 @@
 /* Complete English/Tamil interface translations. Dynamic community records use their Tamil database fields. */
 (() => {
   const dictionary = {
+  "Privacy and data use": "தனியுரிமை மற்றும் தரவுப் பயன்பாடு",
+  "This page explains how the Maramadakki community platform handles information.": "மரமடக்கி சமூக இணையதளம் தகவல்களை எவ்வாறு கையாள்கிறது என்பதை இந்தப் பக்கம் விளக்குகிறது.",
+  "Information you choose to submit": "நீங்கள் வழங்கும் தகவல்கள்",
+  "Community reports may include the issue details, location and optional contact information you submit.": "நீங்கள் சமர்ப்பிக்கும் புகாரில் பிரச்சினை விவரம், இடம் மற்றும் விருப்பத் தொடர்புத் தகவல்கள் இருக்கலாம்.",
+  "Private report details are visible only to the authorised platform administrator and are not shown in public listings.": "தனிப்பட்ட புகார் விவரங்கள் அங்கீகரிக்கப்பட்ட தள நிர்வாகிக்கு மட்டுமே தெரியும்; அவை பொதுப் பட்டியலில் காட்டப்படாது.",
+  "Public content": "பொதுப் பதிவுகள்",
+  "News, events, public service information, advertisements and business details are displayed publicly only after administrator review.": "செய்திகள், நிகழ்வுகள், பொது சேவைத் தகவல்கள், விளம்பரங்கள் மற்றும் வணிக விவரங்கள் நிர்வாகி பரிசீலனைக்குப் பிறகே பொதுவில் காட்டப்படும்.",
+  "Notifications": "அறிவிப்புகள்",
+  "If you enable browser notifications, this device stores a subscription so the platform can send the categories you select. You can turn notifications off from this website or your browser settings.": "உலாவி அறிவிப்புகளை இயக்கினால், நீங்கள் தேர்ந்தெடுத்த வகைகளில் தகவல் அனுப்ப இந்தச் சாதனத்தின் சந்தா சேமிக்கப்படும். இந்த இணையதளம் அல்லது உலாவி அமைப்புகளில் அறிவிப்புகளை நிறுத்தலாம்.",
+  "Images and media": "படங்கள் மற்றும் ஊடகங்கள்",
+  "Images uploaded by the administrator are stored in the platform media storage and may be publicly visible when attached to published content.": "நிர்வாகி பதிவேற்றும் படங்கள் தள ஊடகச் சேமிப்பகத்தில் வைக்கப்படும்; வெளியிடப்பட்ட உள்ளடக்கத்துடன் இணைக்கப்பட்டால் அவை பொதுவில் தெரியலாம்.",
+  "Data sharing and retention": "தரவு பகிர்வு மற்றும் சேமிப்பு காலம்",
+  "The platform does not publish private report contact details. Information is retained only as needed to operate, review and maintain the community service; deletion requests can be sent to the administrator.": "தனிப்பட்ட புகார் தொடர்பு விவரங்கள் பொதுவில் வெளியிடப்படாது. சமூகச் சேவையை இயக்கவும் பரிசீலிக்கவும் பராமரிக்கவும் தேவையான அளவுக்கு மட்டுமே தகவல்கள் வைக்கப்படும்; நீக்கக் கோரிக்கைகளை நிர்வாகியிடம் அனுப்பலாம்.",
+  "Contact the platform administrator": "தள நிர்வாகியைத் தொடர்புகொள்ள",
+  "Back to Maramadakki": "மரமடக்கிக்குத் திரும்பு",
+
   "LOCAL BUSINESS · COMMUNITY PROMOTION": "உள்ளூர் வணிகம் · சமூக விளம்பரம்",
   "Advertise in Maramadakki": "மரமடக்கியில் விளம்பரம் செய்யுங்கள்",
   "Help residents discover local shops, services and community initiatives.": "உள்ளூர் கடைகள், சேவைகள் மற்றும் சமூக முயற்சிகளை மக்கள் அறிய உதவுங்கள்.",
@@ -390,7 +406,8 @@
     if (!reverse.has(tamil)) reverse.set(tamil, english);
   });
   const storageKey = 'maramadakki-language';
-  let language = localStorage.getItem(storageKey) === 'ta' ? 'ta' : 'en';
+  let language = 'en';
+  try { language = localStorage.getItem(storageKey) === 'ta' ? 'ta' : 'en'; } catch (_) {}
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
   const normalize = value => String(value).replace(/\\s+/g, ' ').trim();
@@ -462,7 +479,7 @@
   document.addEventListener('click', event => {
     if (event.target.closest('[data-language-toggle]')) {
       language = language === 'en' ? 'ta' : 'en';
-      localStorage.setItem(storageKey, language);
+      try { localStorage.setItem(storageKey, language); } catch (_) {}
       applyLanguage();
     }
   });
