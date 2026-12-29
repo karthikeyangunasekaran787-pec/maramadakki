@@ -14,7 +14,10 @@ A community information and village-development platform for Maramadakki. The ex
 ## Current implementation
 - Existing village website, responsive navigation and core information sections.
 - Site-wide English/Tamil translation engine covering primary content, navigation, forms, services, bus headings, and admin labels; human review and device testing remain.
-- PWA manifest and static app-shell service worker.
+- Installable Progressive Web App with scalable icon, install prompt, app shortcuts, standalone mode and offline static shell.
+- Background web-push notifications with server-generated VAPID keys, private per-device subscriptions, selected categories, unsubscribe controls and admin-only broadcasts.
+- Automatic notification option when the administrator publishes news or events; manual broadcasts also support bus updates and important alerts.
+- Push notifications are localised to the subscriber's saved Tamil or English preference.
 - Supabase project connection using a browser-safe publishable key.
 - Supabase schema with Row Level Security for transport, content, complaint and project modules.
 - Database-backed recurring bus schedules with fallback to the original static timetable.
@@ -32,9 +35,11 @@ A community information and village-development platform for Maramadakki. The ex
 - The administrator account has been provisioned with the trusted Supabase `app_metadata.role = 'admin'` claim. Browser sign-in and dashboard CRUD still need end-to-end testing after deployment.
 - A secure `gps-ingest` Supabase Edge Function is deployed. The admin dashboard can register/revoke per-bus device credentials and create/start/complete trips. The function validates device token, bus-to-trip association, coordinates, timestamps, out-of-order updates and update frequency. No device has yet been issued or connected, so there is still no live GPS feed. Do not describe a bus as live without a fresh authenticated device update.
 - Site-wide Tamil/English switching is implemented; human review, dynamic error-state checks and low-cost Android rendering tests remain.
+- Current mobile app delivery is an installable PWA, not a signed Play Store APK or App Store listing. Push delivery still needs real-device permission and delivery tests.
 - The contact form currently opens the visitor's email application; it does not store submissions in the database.
 - Complaint intake is rate-limited server-side (3 reports per 15 minutes per detected IP hash); public status lookup and full privacy/abuse testing remain.
 - News, events and business workflows are implemented, but the administrator must add and verify real content and obtain business-owner consent before publication.
+- Push subscription and broadcast Edge Functions are deployed. No devices have subscribed yet; the server generates the VAPID keypair on the first notification setup request.
 
 ## Run locally
 Serve this folder with a static web server and open `index.html`. The project currently does not require a Node/Express backend. Supabase browser modules load the Supabase JS client from the configured CDN.
