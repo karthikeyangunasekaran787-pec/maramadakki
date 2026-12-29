@@ -97,6 +97,23 @@ jobs:
           }
           NODE
 
+
+      - name: Validate page heading hierarchy
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const file of ['index.html','admin.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const headings = [...html.matchAll(/<h([1-6])\\b[^>]*>/gi)].map(match => Number(match[1]));
+            if (headings.filter(level => level === 1).length !== 1) throw new Error(file + ' must contain exactly one H1');
+            let previous = 0;
+            for (const level of headings) {
+              if (previous && level > previous + 1) throw new Error(file + ' skips heading level from H' + previous + ' to H' + level);
+              previous = level;
+            }
+          }
+          NODE
+
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
