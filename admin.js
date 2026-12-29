@@ -121,20 +121,31 @@ function renderList(id, items, label, deactivate, edit = null, deleteTable = nul
     host.appendChild(row);
   });
 }
+async function fetchAllAdminRows(buildQuery,pageSize=500,maxRows=20000){
+  const rows=[];
+  for(let offset=0;offset<maxRows;offset+=pageSize){
+    const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
+    if(error)return {data:null,error};
+    const page=data||[];
+    rows.push(...page);
+    if(page.length<pageSize)return {data:rows,error:null};
+  }
+  return {data:null,error:new Error('This admin list exceeds the safe 20,000-record load limit. Narrow the records or use a dedicated server-side page.')};
+}
 async function loadAll() {
   const [o,b,r,s,g,t,n,e,bs,cs,cu,pc] = await Promise.all([
-    supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
-    supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
-    supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
-    supabase.from('bus_schedules').select('id,departure_time,arrival_time,days_of_week,service_label,is_active,route_id,bus_id,routes(destination),buses(display_name)').order('departure_time'),
-    supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false}),
-    supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false}).limit(100),
-    supabase.from('news').select('*').order('created_at',{ascending:false}).limit(100),
-    supabase.from('events').select('*').order('starts_at',{ascending:false}).limit(100),
-    supabase.from('businesses').select('*').order('name').limit(200),
-    supabase.from('complaints').select('*').order('created_at',{ascending:false}).limit(200),
-    supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false}).limit(500),
-    supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}).limit(500)
+    fetchAllAdminRows(()=>supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name')),
+    fetchAllAdminRows(()=>supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name')),
+    fetchAllAdminRows(()=>supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination')),
+    fetchAllAdminRows(()=>supabase.from('bus_schedules').select('id,departure_time,arrival_time,days_of_week,service_label,is_active,route_id,bus_id,routes(destination),buses(display_name)').order('departure_time')),
+    fetchAllAdminRows(()=>supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('news').select('*').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('events').select('*').order('starts_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('businesses').select('*').order('name')),
+    fetchAllAdminRows(()=>supabase.from('complaints').select('*').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}))
   ]);
   for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu,pc]) if (result.error) throw result.error;
   operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[]; platformContent=pc.data||[];
