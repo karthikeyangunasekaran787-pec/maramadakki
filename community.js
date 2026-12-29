@@ -79,6 +79,7 @@ async function loadCommunityContent() {
     }
     businesses = businessResult.data || [];
     renderBusinesses();
+    renderManagedContent(managedResult.data || []);
   } catch (error) {
     console.error('Could not load community content:', error);
     if (eventsHost) eventsHost.textContent = text('Events are temporarily unavailable.', 'நிகழ்வுகள் தற்காலிகமாக கிடைக்கவில்லை.');
