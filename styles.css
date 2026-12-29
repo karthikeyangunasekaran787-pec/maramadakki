@@ -2780,3 +2780,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     pointer-events:auto!important;
   }
 }
+
+/* Layout correction: the mobile header is sticky, so content must start directly below it. */
+@media (max-width: 768px) {
+  main {
+    padding-top: 0 !important;
+  }
+}
+@media (min-width: 769px) {
+  main {
+    padding-top: 6.5rem !important;
+  }
+}
