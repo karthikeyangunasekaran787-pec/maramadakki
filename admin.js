@@ -24,7 +24,7 @@ function requireAdmin(user) {
 function option(value, label) {
   return '<option value="' + escapeText(value) + '">' + escapeText(label) + '</option>';
 }
-function renderList(id, items, label, deactivate) {
+function renderList(id, items, label, deactivate, edit = null) {
   const host = el(id);
   host.replaceChildren();
   if (!items.length) { host.textContent = 'No records yet.'; return; }
@@ -33,11 +33,17 @@ function renderList(id, items, label, deactivate) {
     row.className = 'admin-list-row';
     const detail = document.createElement('span');
     detail.textContent = label(item);
+    const actions = document.createElement('span');
+    actions.className = 'admin-row-actions';
+    if (edit) {
+      const editButton = document.createElement('button');
+      editButton.type = 'button'; editButton.textContent = 'Edit'; editButton.className = 'edit-button';
+      editButton.addEventListener('click', () => edit(item)); actions.appendChild(editButton);
+    }
     const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Deactivate';
+    button.type = 'button'; button.textContent = 'Deactivate';
     button.addEventListener('click', () => deactivate(item));
-    row.append(detail, button);
+    actions.appendChild(button); row.append(detail, actions);
     host.appendChild(row);
   });
 }
@@ -56,7 +62,7 @@ async function loadAll() {
   renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
-  renderList('scheduleList',schedules.filter(x=>x.is_active),x=>x.routes?.destination+' · '+x.buses?.display_name+' · '+String(x.departure_time).slice(0,5)+(x.service_label?' · '+x.service_label:''),async x=>setActive('bus_schedules',x.id,false));
+  renderList('scheduleList',schedules.filter(x=>x.is_active),x=>x.routes?.destination+' · '+x.buses?.display_name+' · '+String(x.departure_time).slice(0,5)+(x.service_label?' · '+x.service_label:''),async x=>setActive('bus_schedules',x.id,false),async x=>{\n    const departure=prompt('Departure time (HH:MM)',String(x.departure_time).slice(0,5)); if(departure===null)return;\n    if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(departure)){message(status,'Enter time in 24-hour HH:MM format.','error');return;}\n    const arrival=prompt('Arrival time (HH:MM), leave blank if unknown',x.arrival_time?String(x.arrival_time).slice(0,5):''); if(arrival===null)return;\n    if(arrival && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrival)){message(status,'Enter arrival time in 24-hour HH:MM format.','error');return;}\n    const note=prompt('Via / service note',x.service_label||''); if(note===null)return;\n    const {error}=await supabase.from('bus_schedules').update({departure_time:departure,arrival_time:arrival||null,service_label:note.trim()||null}).eq('id',x.id);\n    if(error){message(status,error.message,'error');return;} message(status,'Timetable updated.','success'); await loadAll();\n  });
 }
 async function setActive(table,id,isActive) {
   if (!confirm('Deactivate this record? It will no longer appear on the public timetable.')) return;
