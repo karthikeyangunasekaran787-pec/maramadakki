@@ -243,7 +243,9 @@ function renderComplaints(){
     const heading=document.createElement('h3');heading.textContent=item.reference_code+' · '+item.subject;
     const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied')+' · Submitted '+new Date(item.created_at).toLocaleString();
     const contact=document.createElement('p');contact.textContent='Contact (private): '+[item.contact_name,item.contact_phone].filter(Boolean).join(' · ');
-    const history=document.createElement('div');history.className='complaint-history';\n    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=new Date(update.created_at).toLocaleString()+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});\n    const controls=document.createElement('div');controls.className='admin-row-actions';
+    const history=document.createElement('div');history.className='complaint-history';
+    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=new Date(update.created_at).toLocaleString()+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});
+    const controls=document.createElement('div');controls.className='admin-row-actions';
     const select=document.createElement('select');
     [['received','Received'],['reviewing','Reviewing'],['in_progress','In progress'],['resolved','Resolved'],['rejected','Rejected']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.appendChild(op);});
     select.value=item.status;
