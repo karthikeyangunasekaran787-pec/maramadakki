@@ -21,7 +21,7 @@ Deno.serve(async(req:Request)=>{
   const message=typeof body?.body==="string"?body.body.trim():"";
   const topic=typeof body?.topic==="string"?body.topic:"alerts";
   const path=typeof body?.url==="string"?body.url:"/";
-  if(!title||title.length>100||!message||message.length>240||!["news","events","bus","alerts"].includes(topic)||!path.startsWith("/")||path.startsWith("//"))return reply(400,{error:"Invalid notification title, message, category or link"});
+  if(!title||title.length>100||!message||message.length>240||!["news","events","bus","alerts"].includes(topic)||!path.startsWith("/")||path.startsWith("//")||path.includes("\\"))return reply(400,{error:"Invalid notification title, message, category or link"});
   const {data:vapid,error:vapidError}=await admin.from("push_vapid_keys").select("public_key,private_key,subject").eq("id",1).single();
   if(vapidError||!vapid)return reply(503,{error:"Push keys are not initialised. Enable notifications from the public website first."});
   webpush.setVapidDetails(vapid.subject,vapid.public_key,vapid.private_key);
