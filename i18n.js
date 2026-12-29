@@ -497,6 +497,11 @@
 
   Object.assign(dictionary, {
     "Quick links": "விரைவு இணைப்புகள்",
+    "All sections": "அனைத்து பிரிவுகளும்",
+    "Bus timings": "பேருந்து நேரங்கள்",
+    "News": "செய்திகள்",
+    "Businesses": "வணிகங்கள்",
+    "Complaints": "புகார்கள்",
     "ONE VILLAGE · ONE PLATFORM": "ஒரே கிராமம் · ஒரே தளம்",
     "Everything Maramadakki needs, in one place": "மரமடக்கிக்குத் தேவையான அனைத்தும் ஒரே இடத்தில்",
     "Explore useful services for residents, students, visitors and local businesses.": "குடியிருப்போர், மாணவர்கள், பார்வையாளர்கள் மற்றும் உள்ளூர் வணிகங்களுக்கான பயனுள்ள சேவைகளைப் பாருங்கள்.",

@@ -1,6 +1,5 @@
 const sections = Array.from(document.querySelectorAll('.site-section'));
-const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a'));
-const featureLinks = Array.from(document.querySelectorAll('.feature-slide a'));
+const navLinks = Array.from(document.querySelectorAll('.main-nav a, .footer-nav a, .feature-slide a, .home-bus-card'));
 const exploreBtn = document.querySelector('.explore-btn');
 
 const logoEl = document.querySelector('.logo');
@@ -53,15 +52,6 @@ navLinks.forEach((link) => {
     }
     const activeLink = document.querySelector(`.main-nav a[data-target="${targetId}"]`);
     activeLink?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  });
-});
-
-// Feature carousel: only the currently visible slide is interactive.
-featureLinks.forEach(link => {
-  link.addEventListener('click', event => {
-    event.preventDefault();
-    const targetId = link.dataset.target || link.getAttribute('href')?.slice(1);
-    if (targetId) navigateToSection(targetId);
   });
 });
 
@@ -165,49 +155,6 @@ if (menuToggle && mainNav) {
 if (exploreBtn) {
   exploreBtn.addEventListener('click', () => navigateToSection(exploreBtn.dataset.target || 'news'));
 }
-
-// Deterministic feature carousel: never let hidden slides intercept taps.
-(() => {
-  const slider = document.querySelector('.feature-slider');
-  if (!slider) return;
-  const slides = Array.from(slider.querySelectorAll('.feature-slide'));
-  if (!slides.length) return;
-  let activeIndex = 0;
-  let timer = null;
-  let paused = false;
-  const show = index => {
-    activeIndex = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      const active = i === activeIndex;
-      slide.classList.toggle('is-active', active);
-      slide.setAttribute('aria-hidden', String(!active));
-      slide.querySelectorAll('a').forEach(link => {
-        if (active) {
-          link.removeAttribute('tabindex');
-          link.style.pointerEvents = 'auto';
-        } else {
-          link.setAttribute('tabindex', '-1');
-          link.style.pointerEvents = 'none';
-        }
-      });
-    });
-  };
-  const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
-  const start = () => {
-    stop();
-    if (paused || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = window.setInterval(() => show(activeIndex + 1), 6500);
-  };
-  slider.addEventListener('mouseenter', () => { paused = true; stop(); });
-  slider.addEventListener('mouseleave', () => { paused = false; start(); });
-  slider.addEventListener('focusin', () => { paused = true; stop(); });
-  slider.addEventListener('focusout', event => {
-    if (!slider.contains(event.relatedTarget)) { paused = false; start(); }
-  });
-  document.addEventListener('visibilitychange', start);
-  show(0);
-  start();
-})();
 
 // show main content as soon as DOM is ready (faster than waiting for all resources)
 function showSectionFromLocation() {

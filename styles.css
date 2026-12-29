@@ -2699,3 +2699,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .nav-backdrop{z-index:1401!important}
 }
 @media(prefers-reduced-motion:reduce){.feature-slide{transition:none!important}.feature-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}}
+
+@media(max-width:768px){
+ .nav-quick-links{display:grid!important;grid-template-columns:1fr 1fr;gap:.55rem;padding:.35rem .2rem .9rem}
+ .nav-quick-link{display:flex!important;align-items:center;gap:.55rem;min-height:64px!important;padding:.7rem!important;border:1px solid #dce9df!important;border-radius:13px!important;background:#f5faf6!important;color:#174b35!important;text-decoration:none!important}
+ .nav-quick-link>span{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#e7f3ea;font-size:1.1rem}
+ .nav-quick-link strong{font-size:.82rem;line-height:1.2}
+ .nav-quick-link:hover,.nav-quick-link:focus-visible{background:#eaf6ed!important;border-color:#b9d9c3!important;transform:translateY(-1px)!important}
+ .nav-all-label{margin-top:.2rem!important}
+}
