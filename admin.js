@@ -148,6 +148,8 @@ async function loadAll() {
     fetchAllAdminRows(()=>supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}))
   ]);
   for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu,pc]) if (result.error) throw result.error;
+  const auditResult=await supabase.from('admin_audit_log').select('id,table_name,record_id,action,actor_id,created_at').order('created_at',{ascending:false}).limit(100);
+  if(auditResult.error)throw auditResult.error;
   operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[]; platformContent=pc.data||[];
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
@@ -166,6 +168,7 @@ async function loadAll() {
   renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
   renderComplaints();
   renderPlatformContent();
+  renderAdminAuditLog(auditResult.data||[]);
   applyAdminRecordSearch();
   el('adminStatNews').textContent=newsItems.length;
   el('adminStatEvents').textContent=events.length;
@@ -193,6 +196,17 @@ async function loadAll() {
   , 'bus_schedules');
 }
 
+function renderAdminAuditLog(items){
+  const host=el('adminAuditLog');if(!host)return;
+  host.replaceChildren();
+  if(!items.length){host.textContent='No administrator activity has been recorded yet.';return;}
+  items.forEach(item=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');
+    detail.textContent=formatAdminDate(item.created_at)+' · '+item.action+' · '+item.table_name+' · '+(item.record_id||'Record')+' · '+(item.actor_id||'Public/system action');
+    row.appendChild(detail);host.appendChild(row);
+  });
+}
 function applyAdminRecordSearch(){
   const input=el('adminRecordSearch'),output=el('adminRecordSearchStatus');
   if(!input)return;
