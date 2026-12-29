@@ -107,9 +107,9 @@ function renderDatabaseSchedules(rows) {
       const values = [
         bus.display_name || item.service_label || 'Bus',
         formatTime(item.departure_time),
-        Array.isArray(route.via_stops) ? route.via_stops.join(', ') : '',
+        item.service_label || (Array.isArray(route.via_stops) ? route.via_stops.join(', ') : ''),
         dayNames(item.days_of_week),
-        operator.name || (operator.operator_type === 'government' ? 'Government' : 'Private')
+        operator.name || (operator.operator_type === 'government' ? 'Government' : operator.operator_type === 'private' ? 'Private' : 'Not specified')
       ];
       values.forEach((value) => appendCell(row, value));
       row.dataset.searchText = values.join(' ').toLowerCase() + ' ' +
