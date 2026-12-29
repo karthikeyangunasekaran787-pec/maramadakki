@@ -91,6 +91,24 @@ function renderDatabaseSchedules(rows) {
     heading.className = 'destination-title';
     heading.textContent = isTamil() ? `${route.origin} முதல் ${route.destination} வரை` : `${route.origin} to ${route.destination}`;
     section.appendChild(heading);
+    const routeDetails=document.createElement('details');
+    routeDetails.className='route-detail';
+    const routeSummary=document.createElement('summary');
+    routeSummary.textContent=tr('Route details','வழித்தட விவரம்');
+    const routeOrigin=document.createElement('p');
+    routeOrigin.textContent=tr('From','இருந்து')+' '+route.origin+' · '+tr('To','செல்லுமிடம்')+' '+route.destination;
+    routeDetails.append(routeSummary,routeOrigin);
+    if(Array.isArray(route.via_stops)&&route.via_stops.length){
+      const via=document.createElement('p');
+      via.textContent=tr('Via stops','இடைநிறுத்தங்கள்')+': '+route.via_stops.join(' → ');
+      routeDetails.appendChild(via);
+    }
+    const mapLink=document.createElement('a');
+    mapLink.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(route.origin)+'&destination='+encodeURIComponent(route.destination)+'&travelmode=transit';
+    mapLink.target='_blank';mapLink.rel='noopener noreferrer';
+    mapLink.textContent=tr('Open route in Google Maps','Google வரைபடத்தில் வழித்தடத்தைத் திறக்க');
+    routeDetails.appendChild(mapLink);
+    section.appendChild(routeDetails);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'table-wrapper';
