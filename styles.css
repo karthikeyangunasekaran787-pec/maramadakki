@@ -2219,3 +2219,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #bus .bus-destination-group tbody td:nth-child(4){grid-column:2;grid-row:3;font-size:.83rem}
 }
 @media(prefers-reduced-motion:reduce){#bus .bus-destination-group tbody tr{transition:none}}
+
+
+/* Consistent keyboard focus and touch target baseline. */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+ outline:3px solid #0b7a4b;
+ outline-offset:3px;
+}
+:where(button,a){-webkit-tap-highlight-color:rgba(8,116,67,.12)}
+@media(max-width:700px){
+ .main-nav a,.footer-nav a,.hero-action-btn,.app-tools-actions button,
+ .bus-filter-chip,.community-form button,.contact-submit-btn{min-height:44px}
+}
