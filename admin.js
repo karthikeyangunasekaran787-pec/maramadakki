@@ -14,6 +14,64 @@ const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
 let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [], platformContent = [];
 
+// Register login controls before dashboard setup so unrelated dashboard initialisation
+// cannot leave the sign-in form without working event handlers.
+const adminLoginForm = el('adminLoginForm');
+const adminPasswordInput = el('adminPassword');
+const adminPasswordToggle = el('toggleAdminPassword');
+adminPasswordToggle?.addEventListener('click', () => {
+  if (!adminPasswordInput) return;
+  const visible = adminPasswordInput.type === 'password';
+  adminPasswordInput.type = visible ? 'text' : 'password';
+  adminPasswordToggle.textContent = visible ? 'Hide' : 'Show';
+  adminPasswordToggle.setAttribute('aria-pressed', String(visible));
+  adminPasswordInput.focus({ preventScroll: true });
+});
+adminLoginForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const emailInput = el('adminEmail');
+  const passwordInput = el('adminPassword');
+  const button = form.querySelector('button[type="submit"]');
+  if (!emailInput?.value.trim() || !passwordInput?.value) {
+    message(loginMessage, 'Enter both your administrator email and password.', 'error');
+    (!emailInput?.value.trim() ? emailInput : passwordInput)?.focus();
+    return;
+  }
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Signing in…';
+  form.setAttribute('aria-busy', 'true');
+  message(loginMessage, 'Signing in…');
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
+    if (error) {
+      if (/invalid login credentials/i.test(error.message || '')) {
+        throw new Error('Email or password is incorrect. Check both fields or reset the account password in Supabase.');
+      }
+      throw error;
+    }
+    if (!data?.user || !requireAdmin(data.user)) {
+      await supabase.auth.signOut();
+      throw new Error('This account is not authorised as the platform administrator.');
+    }
+    await showDashboard(data.user);
+  } catch (error) {
+    message(loginMessage, error?.message || 'Sign in failed. Check your connection and try again.', 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    form.removeAttribute('aria-busy');
+  }
+});
+[adminPasswordInput, el('adminEmail')].forEach(input => input?.addEventListener('input', () => {
+  if (loginMessage?.dataset.state === 'error') message(loginMessage, '');
+}));
+
+
 // Protect administrator work from accidental navigation before a form is saved.
 function hasUnsavedAdminChanges() {
   return [...document.querySelectorAll('#adminDashboard form, #adminEditForm')]
@@ -478,26 +536,7 @@ runForm('scheduleForm',async()=>{
   if(error)throw error;
 });
 
-el('toggleAdminPassword')?.addEventListener('click',()=>{
-  const input=el('adminPassword'),visible=input.type==='password';
-  input.type=visible?'text':'password';
-  el('toggleAdminPassword').textContent=visible?'Hide':'Show';
-  el('toggleAdminPassword').setAttribute('aria-pressed',String(visible));
-});
-el('adminLoginForm').addEventListener('submit',async event=>{
-  event.preventDefault(); const form=event.currentTarget,button=form.querySelector('button[type=submit]'),originalLabel=button.textContent; button.disabled=true;button.textContent='Signing in…';form.setAttribute('aria-busy','true');
-  message(loginMessage,'Signing in…');
-  try{
-    const {data,error}=await supabase.auth.signInWithPassword({email:el('adminEmail').value.trim(),password:el('adminPassword').value});
-    if(error)throw error;
-    if(!requireAdmin(data.user)){
-      await supabase.auth.signOut();
-      throw new Error('This account is not authorised as the platform administrator.');
-    }
-    await showDashboard(data.user);
-  }catch(error){message(loginMessage,error.message,'error');}
-  finally{button.disabled=false;button.textContent=originalLabel;form.removeAttribute('aria-busy');}
-});
+
 function syncAdminSectionNavigation(){
   const nav=document.querySelector('.admin-nav');
   if(!nav)return;

@@ -287,3 +287,49 @@
  .admin-nav a small{font-size:.65rem;}
 }
 @media(max-width:360px){#adminLoginForm .admin-password-wrap{gap:.35rem}#adminLoginForm .password-toggle{min-width:62px;padding-inline:.5rem}}
+
+
+/* Reliable mobile login hit-area and input sizing; avoid flex shrink and text-security overrides. */
+#adminLoginForm .admin-password-wrap {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+  gap:.5rem;
+}
+#adminLoginForm .admin-password-wrap input#adminPassword {
+  box-sizing:border-box;
+  display:block;
+  width:100%!important;
+  min-width:0;
+  min-height:56px;
+  padding:.85rem 1rem!important;
+  font:500 16px/1.4 system-ui,sans-serif!important;
+  -webkit-text-security:disc!important;
+  text-security:disc!important;
+  pointer-events:auto;
+  position:relative;
+  z-index:1;
+  user-select:text;
+  -webkit-user-select:text;
+}
+#adminLoginForm .admin-password-wrap .password-toggle {
+  position:relative;
+  z-index:2;
+  min-width:64px;
+  min-height:56px;
+  align-self:stretch;
+  margin:0;
+  touch-action:manipulation;
+}
+#adminLoginForm input#adminEmail {
+  box-sizing:border-box;
+  width:100%;
+  min-height:56px;
+  font-size:16px!important;
+}
+#adminLoginForm button[type="submit"] {
+  min-height:52px;
+  touch-action:manipulation;
+}
