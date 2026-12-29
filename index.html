@@ -29,6 +29,9 @@
       <nav class="main-nav">
         <a href="#home" data-target="home">🏠 Home</a>
         <a href="#news" data-target="news">📰 News</a>
+        <a href="#events" data-target="events">📅 Events</a>
+        <a href="#businesses" data-target="businesses">🏪 Businesses</a>
+        <a href="#complaints" data-target="complaints">📝 Complaints</a>
         <a href="#about" data-target="about">ℹ️ About</a>
         <a href="#bus" data-target="bus">🕒 Bus Timings</a>
         <a href="#services" data-target="services">🏢 Public Services</a>
@@ -84,6 +87,30 @@
         </div>
       </section>
 
+      <section id="events" class="site-section">
+        <div class="section-heading"><h2>Village Events</h2><p>Community programmes and upcoming events</p></div>
+        <div id="publicEvents" class="community-card-grid" aria-live="polite"><p>Loading events…</p></div>
+      </section>
+      <section id="businesses" class="site-section">
+        <div class="section-heading"><h2>Local Business Directory</h2><p>Find shops and services in the village</p></div>
+        <label class="directory-search"><span>Search businesses</span><input id="businessSearch" type="search" placeholder="Search by name or category"></label>
+        <div id="publicBusinesses" class="community-card-grid" aria-live="polite"><p>Loading business listings…</p></div>
+      </section>
+      <section id="complaints" class="site-section">
+        <div class="section-heading"><h2>Community Issue Reporting</h2><p>Report a local issue to the platform administrator. This is a community reporting channel, not an official government grievance portal.</p></div>
+        <form id="complaintForm" class="community-form">
+          <label>Issue category<select id="complaintCategory" required><option value="">Choose category</option><option>Roads and streetlights</option><option>Water and drainage</option><option>Waste management</option><option>Public transport</option><option>Public facilities</option><option>Other</option></select></label>
+          <label>Subject<input id="complaintSubject" maxlength="140" required></label>
+          <label>Description<textarea id="complaintDescription" rows="5" maxlength="3000" required></textarea></label>
+          <label>Location / landmark (optional)<input id="complaintLocation" maxlength="240"></label>
+          <label>Your name (optional)<input id="complaintName" maxlength="100"></label>
+          <label>Phone (optional)<input id="complaintPhone" type="tel" maxlength="30" autocomplete="tel"></label>
+          <label class="consent-line"><input id="complaintConsent" type="checkbox" required> I agree to share this information with the platform administrator for follow-up.</label>
+          <label class="visually-hidden" aria-hidden="true">Leave this field empty<input id="complaintWebsite" tabindex="-1" autocomplete="off"></label>
+          <button type="submit">Submit issue</button><p id="complaintMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="privacy-note">Please do not submit emergencies, passwords, identity documents, or sensitive personal information. Your contact details are private to the administrator and are not shown publicly.</p>
+      </section>
       <section id="about" class="site-section">
         <div class="section-heading">
           <h2>About Maramadakki</h2>
@@ -976,6 +1003,7 @@
 
     <script src="script.js"></script>
     <script type="module" src="supabase-client.js"></script>
+    <script type="module" src="community.js"></script>
   </body>
 </html>
 
