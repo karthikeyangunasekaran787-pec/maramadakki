@@ -1,0 +1,683 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://vrcitjefafdpigcsebiv.supabase.co',
+  'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv'
+);
+const el = (id) => document.getElementById(id);
+const adminLocale=()=>document.documentElement.lang==='ta'?'ta-IN':'en-IN';
+const adminText=(english,tamil)=>document.documentElement.lang==='ta'?tamil:english;
+const formatAdminDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString(adminLocale(),{dateStyle:'medium',timeStyle:'short'});};
+const loginPanel = el('adminLoginPanel');
+const dashboard = el('adminDashboard');
+const loginMessage = el('adminLoginMessage');
+const status = el('adminStatus');
+let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [], platformContent = [];
+
+function message(node, text, state = '') {
+  node.textContent = text;
+  node.dataset.state = state;
+}
+function installAccessibleValidation(){
+  const copy=()=>{
+    const ta=document.documentElement.lang==='ta';
+    return {
+      required:ta?'இந்தப் புலத்தை நிரப்பவும்.':'Please complete this field.',
+      email:ta?'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.':'Enter a valid email address.',
+      url:ta?'சரியான இணைய முகவரியை உள்ளிடவும்.':'Enter a valid URL.',
+      pattern:ta?'குறிப்பிட்ட வடிவத்தில் உள்ளிடவும்.':'Use the requested format.',
+      short:ta?'தேவையான அளவு எழுத்துகளை உள்ளிடவும்.':'Enter more characters.',
+      long:ta?'அனுமதிக்கப்பட்ட அளவை விட அதிக எழுத்துகள் உள்ளன.':'This value is too long.',
+      invalid:ta?'சரியான மதிப்பை உள்ளிடவும்.':'Enter a valid value.'
+    };
+  };
+  document.querySelectorAll('form').forEach(form=>{
+    form.addEventListener('invalid',event=>{
+      const field=event.target;
+      if(!(field instanceof HTMLElement))return;
+      field.setAttribute('aria-invalid','true');
+      const id=field.id?field.id+'-validation-error':'';
+      if(!id)return;
+      let hint=document.getElementById(id);
+      if(!hint){hint=document.createElement('small');hint.id=id;hint.className='admin-field-error';field.insertAdjacentElement('afterend',hint);}
+      const words=copy(),validity=field.validity;
+      hint.textContent=validity.valueMissing?words.required:validity.typeMismatch?(field.type==='email'?words.email:field.type==='url'?words.url:words.invalid):validity.patternMismatch?words.pattern:validity.tooShort?words.short:validity.tooLong?words.long:words.invalid;
+      const described=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+      if(!described.includes(id))field.setAttribute('aria-describedby',[...described,id].join(' '));
+    },true);
+    const clear=event=>{
+      const field=event.target;
+      if(!(field instanceof HTMLElement)||!field.id)return;
+      const id=field.id+'-validation-error';
+      document.getElementById(id)?.remove();
+      field.removeAttribute('aria-invalid');
+      const described=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==id);
+      if(described.length)field.setAttribute('aria-describedby',described.join(' '));else field.removeAttribute('aria-describedby');
+    };
+    form.addEventListener('input',clear,true);
+    form.addEventListener('change',clear,true);
+    form.addEventListener('reset',()=>form.querySelectorAll('[aria-invalid="true"]').forEach(field=>clear({target:field})));
+  });
+}
+installAccessibleValidation();
+
+function escapeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function uploadVillageImage(file) {
+  if (!file) throw new Error('Choose an image first.');
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Image must be 5 MB or smaller.');
+  let uploadFile=file;
+  let qualityWarning='';
+  if(typeof createImageBitmap==='function'){
+    try{
+      const bitmap=await createImageBitmap(file);
+      if(bitmap.width<800||bitmap.height<500)qualityWarning=' The selected image has low pixel dimensions and may look soft when enlarged.';
+      if(Math.max(bitmap.width/bitmap.height,bitmap.height/bitmap.width)>3.5)qualityWarning+=' The image is unusually wide or tall; check its crop.';
+      const maxDimension=1600;
+      const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext('2d');
+      if(context){
+        context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+        if(compressed)uploadFile=new File([compressed],file.name.replace(/\.[^.]+$/i,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
+      }
+      bitmap.close?.();
+    }catch(compressionError){console.warn('Image compression unavailable; uploading original file.',compressionError);}
+  }
+  const path = 'uploads/' + new Date().toISOString().slice(0,10) + '/' + crypto.randomUUID() + (uploadFile.type==='image/webp'?'.webp':uploadFile.type==='image/png'?'.png':'.jpg');
+  const { error } = await supabase.storage.from('village-media').upload(path, uploadFile, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: uploadFile.type
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('village-media').getPublicUrl(path);
+  if (!data?.publicUrl) throw new Error('Upload completed but the public image URL could not be created.');
+  return {url:data.publicUrl,qualityWarning};
+}
+function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
+  const picker = el(fileInputId);
+  if (!picker) return;
+  picker.addEventListener('change', async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    const output = el(statusId);
+    const urlField = el(urlInputId);
+    const preview = el(previewId);
+    picker.disabled = true;
+    if (output) output.textContent = 'Uploading image…';
+    try {
+      const result = await uploadVillageImage(file);
+      urlField.value = result.url;
+      if (preview) { preview.src = result.url; preview.hidden = false; }
+      if (output) output.textContent = document.documentElement.lang==='ta'?'படம் பதிவேற்றப்பட்டது. பட URL சேர்க்கப்பட்டது.'+(result.qualityWarning?' படத்தின் தெளிவுத்திறன் அல்லது வெட்டப்பட்ட அமைப்பைச் சரிபார்க்கவும்.':''):'Upload complete. Image URL added automatically.'+(result.qualityWarning||'');
+      message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
+    } catch (error) {
+      if (output) output.textContent = error.message || 'Image upload failed.';
+      message(status, error.message || 'Image upload failed.', 'error');
+    } finally {
+      picker.disabled = false;
+      picker.value = '';
+    }
+  });
+}
+
+function requireAdmin(user) {
+  return user?.app_metadata?.role === 'admin';
+}
+function option(value, label) {
+  return '<option value="' + escapeText(value) + '">' + escapeText(label) + '</option>';
+}
+function renderList(id, items, label, deactivate, edit = null, deleteTable = null) {
+  const host = el(id);
+  host.replaceChildren();
+  if (!items.length) { host.textContent = 'No records yet.'; return; }
+  items.forEach((item) => {
+    const row = document.createElement('div');
+    row.className = 'admin-list-row';
+    const detail = document.createElement('span');
+    detail.textContent = label(item);
+    const actions = document.createElement('span');
+    actions.className = 'admin-row-actions';
+    if (edit) {
+      const editButton = document.createElement('button');
+      editButton.type = 'button'; editButton.textContent = 'Edit'; editButton.className = 'edit-button';
+      editButton.addEventListener('click', () => edit(item)); actions.appendChild(editButton);
+    }
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = 'Deactivate';
+    button.addEventListener('click', () => deactivate(item));
+    actions.appendChild(button);
+    if (deleteTable) {
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = 'Delete permanently'; remove.className = 'danger-button';
+      remove.addEventListener('click', () => deleteRecord(deleteTable, item.id, label(item)));
+      actions.appendChild(remove);
+    }
+    row.append(detail, actions);
+    host.appendChild(row);
+  });
+}
+async function fetchAllAdminRows(buildQuery,pageSize=500,maxRows=20000){
+  const rows=[];
+  for(let offset=0;offset<maxRows;offset+=pageSize){
+    const {data,error}=await buildQuery().range(offset,offset+pageSize-1);
+    if(error)return {data:null,error};
+    const page=data||[];
+    rows.push(...page);
+    if(page.length<pageSize)return {data:rows,error:null};
+  }
+  return {data:null,error:new Error('This admin list exceeds the safe 20,000-record load limit. Narrow the records or use a dedicated server-side page.')};
+}
+async function loadAll() {
+  const [o,b,r,s,g,t,n,e,bs,cs,cu,pc] = await Promise.all([
+    fetchAllAdminRows(()=>supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name')),
+    fetchAllAdminRows(()=>supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name')),
+    fetchAllAdminRows(()=>supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination')),
+    fetchAllAdminRows(()=>supabase.from('bus_schedules').select('id,departure_time,arrival_time,days_of_week,service_label,is_active,route_id,bus_id,routes(destination),buses(display_name)').order('departure_time')),
+    fetchAllAdminRows(()=>supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('news').select('*').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('events').select('*').order('starts_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('businesses').select('*').order('name')),
+    fetchAllAdminRows(()=>supabase.from('complaints').select('*').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('complaint_updates').select('id,complaint_id,status,note,created_at').order('created_at',{ascending:false})),
+    fetchAllAdminRows(()=>supabase.from('platform_content').select('*').order('content_type').order('sort_order').order('created_at',{ascending:false}))
+  ]);
+  for (const result of [o,b,r,s,g,t,n,e,bs,cs,cu,pc]) if (result.error) throw result.error;
+  const auditResult=await supabase.from('admin_audit_log').select('id,table_name,record_id,action,actor_id,created_at').order('created_at',{ascending:false}).limit(100);
+  if(auditResult.error)throw auditResult.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[]; complaintUpdates=cu.data||[]; platformContent=pc.data||[];
+  el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
+  el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
+  el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('gpsDeviceBus')) el('gpsDeviceBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('tripBus')) el('tripBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
+  if (el('tripRoute')) el('tripRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
+  renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false),async x=>editRecord('bus_operators',x,[['name','Operator name'],['phone','Phone']]),'bus_operators');
+  renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false),async x=>editRecord('buses',x,[['display_name','Bus name / number'],['registration_number','Registration number'],['bus_type','Bus type']]),'buses');
+  renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false),async x=>{const patch=await openEditDialog('Edit route',[['origin','Origin'],['destination','Destination'],['via_stops','Via stops (comma separated)']],x);if(!patch)return;const payload={...patch,name:patch.origin+' to '+patch.destination};const {error}=await supabase.from('routes').update(payload).eq('id',x.id);if(error){message(status,error.message,'error');return;}message(status,'Route updated.','success');await loadAll();},'routes');
+
+  renderAdminAttention();
+  renderTrips();
+  renderContentList('newsList', newsItems, x => publicationLabel(x)+' · '+x.title, 'news');
+  renderContentList('eventList', events, x => publicationLabel(x)+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
+  renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
+  renderComplaints();
+  renderPlatformContent();
+  renderAdminAuditLog(auditResult.data||[]);
+  applyAdminRecordSearch();
+  el('adminStatNews').textContent=newsItems.length;
+  el('adminStatEvents').textContent=events.length;
+  el('adminStatBusinesses').textContent=businesses.length;
+  el('adminStatReports').textContent=complaints.length;
+
+  renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+formatAdminDate(x.last_seen_at):'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
+  renderList(
+    'scheduleList',
+    schedules.filter(x => x.is_active),
+    x => x.routes?.destination + ' · ' + x.buses?.display_name + ' · ' + String(x.departure_time).slice(0,5) + (x.service_label ? ' · ' + x.service_label : ''),
+    async x => setActive('bus_schedules', x.id, false),
+    async x => {
+      const patch=await openEditDialog('Edit timetable entry',[['departure_time','Departure time (HH:MM)'],['arrival_time','Arrival time (HH:MM; blank if unknown)'],['service_label','Via / service note']],{departure_time:String(x.departure_time).slice(0,5),arrival_time:x.arrival_time?String(x.arrival_time).slice(0,5):'',service_label:x.service_label||''});
+      if(!patch)return;
+      const validTime=value=>!value||/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+      if(!validTime(patch.departure_time)||!validTime(patch.arrival_time)){message(status,'Enter time in 24-hour HH:MM format.','error');return;}
+      const { error } = await supabase.from('bus_schedules')
+        .update({ departure_time: patch.departure_time, arrival_time: patch.arrival_time, service_label: patch.service_label })
+        .eq('id', x.id);
+      if (error) { message(status, error.message, 'error'); return; }
+      message(status, 'Timetable updated.', 'success');
+      await loadAll();
+    }
+  , 'bus_schedules');
+}
+
+function renderAdminAuditLog(items){
+  const host=el('adminAuditLog');if(!host)return;
+  host.replaceChildren();
+  if(!items.length){host.textContent='No administrator activity has been recorded yet.';return;}
+  items.forEach(item=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');
+    detail.textContent=formatAdminDate(item.created_at)+' · '+item.action+' · '+item.table_name+' · '+(item.record_id||'Record')+' · '+(item.actor_id||'Public/system action');
+    row.appendChild(detail);host.appendChild(row);
+  });
+}
+function applyAdminRecordSearch(){
+  const input=el('adminRecordSearch'),output=el('adminRecordSearchStatus');
+  if(!input)return;
+  const term=input.value.trim().toLocaleLowerCase();
+  const records=Array.from(dashboard.querySelectorAll('.admin-list-row,.admin-complaint'));
+  let visible=0;
+  records.forEach(record=>{
+    const matches=!term||record.textContent.toLocaleLowerCase().includes(term);
+    record.hidden=!matches;
+    if(matches)visible++;
+  });
+  if(output)output.textContent=document.documentElement.lang==='ta'?(term?'ஏற்றப்பட்ட பட்டியல்களில் '+visible+' பொருத்தமான பதிவுகள்.':'இந்த நிர்வாகப் பலகையில் தற்போது ஏற்றப்பட்ட பதிவுகளைத் தேடலாம்.'):(term?visible+' matching records in the loaded lists.':'Search covers the records currently loaded in this dashboard.');
+}
+el('adminRecordSearch')?.addEventListener('input',applyAdminRecordSearch);
+
+function renderAdminAttention(){
+  const host=el('adminAttentionList');
+  if(!host)return;
+  host.replaceChildren();
+  const unpublished=[
+    ...newsItems.filter(item=>!item.is_published),
+    ...events.filter(item=>!item.is_published),
+    ...businesses.filter(item=>!item.is_published),
+    ...platformContent.filter(item=>!item.is_published)
+  ].length;
+  const unresolved=complaints.filter(item=>!['resolved','rejected'].includes(item.status)).length;
+  const cutoff=Date.now()-10*60*1000;
+  const disconnected=gpsDevices.filter(device=>!device.last_seen_at||new Date(device.last_seen_at).getTime()<cutoff).length;
+  const items=[
+    [unpublished,'Unpublished content awaiting review'],
+    [unresolved,'Community reports not yet closed'],
+    [disconnected,'GPS devices with no update in the last 10 minutes']
+  ];
+  items.forEach(([count,label])=>{
+    const li=document.createElement('li');
+    const strong=document.createElement('strong');strong.textContent=String(count);
+    li.append(strong,document.createTextNode(' '+label));
+    host.appendChild(li);
+  });
+  if(items.every(([count])=>count===0)){
+    const li=document.createElement('li');li.textContent='No pending items were found in the records currently loaded.';host.appendChild(li);
+  }
+}
+
+function renderTrips(){
+  const host=el('tripList'); if(!host)return; host.replaceChildren();
+  if(!trips.length){host.textContent='No trips created yet.';return;}
+  trips.forEach(trip=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');
+    detail.textContent=(trip.buses?.display_name||'Bus')+' · '+(trip.routes?.destination||'Route')+' · '+new Date(trip.service_date+'T00:00:00').toLocaleDateString(adminLocale())+' · '+(trip.status||'scheduled');
+    const actions=document.createElement('span');actions.className='admin-row-actions';
+    const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',async()=>{
+      if(!confirm(adminText(label+' this trip?','இந்தப் பயணத்தைச் செயலிழக்கச் செய்யவா?')))return;
+      const {error}=await supabase.from('trips').update({status:nextStatus}).eq('id',trip.id);
+      if(error){message(status,error.message,'error');return;}
+      message(status,'Trip status updated.','success');await loadAll();
+    });actions.appendChild(button);};
+    if(trip.status==='scheduled')addAction('Start trip','running');
+    if(trip.status==='running'){addAction('Complete','completed');addAction('Cancel','cancelled');}
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
+    remove.addEventListener('click',()=>deleteRecord('trips',trip.id,detail.textContent));actions.appendChild(remove);
+    row.append(detail,actions);host.appendChild(row);
+  });
+}
+
+async function openEditDialog(title,fields,values){
+  const dialog=el('adminEditDialog'),form=el('adminEditForm'),host=el('adminEditFields');
+  if(!dialog||!form||!host)return null;
+  el('adminEditTitle').textContent=title;
+  host.replaceChildren();
+  fields.forEach(([key,label])=>{
+    const wrapper=document.createElement('label');
+    const caption=document.createElement('span');caption.textContent=label;
+    const multiline=/body|description/i.test(key);
+    const control=document.createElement(multiline?'textarea':'input');
+    control.name=key;
+    if(!multiline)control.type=key==='image_url'||key==='target_url'?'url':key==='phone'?'tel':key==='sort_order'?'number':'text';
+    const raw=values[key];
+    control.value=Array.isArray(raw)?raw.join(', '):(raw==null?'':String(raw));
+    if(/title|^name$|^origin$|^destination$/i.test(key))control.required=true;
+    wrapper.append(caption,control);
+    if(multiline)wrapper.classList.add('wide');
+    host.appendChild(wrapper);
+  });
+  return await new Promise(resolve=>{
+    form.onsubmit=event=>{
+      event.preventDefault();
+      if(!form.reportValidity())return;
+      const patch={};
+      fields.forEach(([key])=>{
+        const value=String(form.elements.namedItem(key).value||'').trim();
+        patch[key]=value||null;
+        if(key==='via_stops')patch[key]=value.split(',').map(part=>part.trim()).filter(Boolean);
+      });
+      dialog.close('save');
+      resolve(patch);
+    };
+    el('adminEditCancel').onclick=()=>dialog.close('cancel');
+    dialog.onclose=()=>{if(dialog.returnValue!=='save')resolve(null);};
+    dialog.showModal();
+    host.querySelector('input,textarea')?.focus();
+  });
+}
+async function editRecord(table,item,fields) {
+  const patch=await openEditDialog('Edit record',fields,item);
+  if(!patch)return;
+  const {error}=await supabase.from(table).update(patch).eq('id',item.id);
+  if(error){message(status,'Update failed: '+error.message,'error');return;}
+  message(status,'Record updated.','success');await loadAll();
+}
+async function setActive(table,id,isActive) {
+  if (!confirm(adminText('Deactivate this record? It will no longer appear on the public timetable.','இந்தப் பதிவைச் செயலிழக்கச் செய்யவா? இது பொதுப் பேருந்து அட்டவணையில் இனி காட்டப்படாது.'))) return;
+  const {error}=await supabase.from(table).update({is_active:isActive}).eq('id',id);
+  if(error){message(status,error.message,'error');return;}
+  message(status,'Record updated.','success'); await loadAll();
+}
+async function runForm(formId, action) {
+  el(formId).addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=el(formId).querySelector('button[type=submit]');
+    button.disabled=true; message(status,'Saving…');
+    try { await action(); el(formId).reset(); message(status,'Saved successfully.','success'); await loadAll(); }
+    catch(error){message(status,error.message||'Could not save this record.','error');}
+    finally{button.disabled=false;}
+  });
+}
+runForm('operatorForm',async()=>{
+  const {error}=await supabase.from('bus_operators').insert({name:el('operatorName').value.trim(),operator_type:el('operatorType').value,phone:el('operatorPhone').value.trim()||null});
+  if(error)throw error;
+});
+runForm('busForm',async()=>{
+  const {error}=await supabase.from('buses').insert({display_name:el('busName').value.trim(),operator_id:el('busOperator').value||null,registration_number:el('busRegistration').value.trim()||null,bus_type:el('busType').value.trim()||null});
+  if(error)throw error;
+});
+runForm('routeForm',async()=>{
+  const origin=el('routeOrigin').value.trim(), destination=el('routeDestination').value.trim();
+  const via=el('routeVia').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const {error}=await supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via});
+  if(error)throw error;
+});
+
+
+runForm('tripForm',async()=>{
+  const {error}=await supabase.from('trips').insert({
+    bus_id:el('tripBus').value,
+    route_id:el('tripRoute').value,
+    service_date:el('tripDate').value,
+    scheduled_departure:el('tripDeparture').value||null,
+    scheduled_arrival:el('tripArrival').value||null,
+    status:'scheduled'
+  });
+  if(error)throw error;
+});
+
+runForm('gpsDeviceForm',async()=>{
+  const bytes=new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+  const tokenHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  const {error}=await supabase.from('gps_devices').insert({
+    bus_id:el('gpsDeviceBus').value,
+    token_hash:tokenHash,
+    label:el('gpsDeviceLabel').value.trim()||null
+  });
+  if(error)throw error;
+  el('gpsTokenValue').textContent=token;
+  el('gpsTokenPanel').hidden=false;
+  el('copyGpsToken').dataset.token=token;
+  message(status,'GPS device registered. Copy its token now; it will not be shown again.','success');
+});
+runForm('scheduleForm',async()=>{
+  const days=Array.from(document.querySelectorAll('.admin-days input:checked')).map(x=>Number(x.value));
+  if(!days.length)throw new Error('Select at least one service day.');
+  const {error}=await supabase.from('bus_schedules').insert({route_id:el('scheduleRoute').value,bus_id:el('scheduleBus').value,departure_time:el('scheduleDeparture').value,arrival_time:el('scheduleArrival').value||null,days_of_week:days,service_label:el('scheduleLabel').value.trim()||null});
+  if(error)throw error;
+});
+
+el('toggleAdminPassword')?.addEventListener('click',()=>{
+  const input=el('adminPassword'),visible=input.type==='password';
+  input.type=visible?'text':'password';
+  el('toggleAdminPassword').textContent=visible?'Hide':'Show';
+  el('toggleAdminPassword').setAttribute('aria-pressed',String(visible));
+});
+el('adminLoginForm').addEventListener('submit',async event=>{
+  event.preventDefault(); const button=event.currentTarget.querySelector('button'); button.disabled=true;
+  message(loginMessage,'Signing in…');
+  try{
+    const {data,error}=await supabase.auth.signInWithPassword({email:el('adminEmail').value.trim(),password:el('adminPassword').value});
+    if(error)throw error;
+    if(!requireAdmin(data.user)){
+      await supabase.auth.signOut();
+      throw new Error('This account is not authorised as the platform administrator.');
+    }
+    await showDashboard(data.user);
+  }catch(error){message(loginMessage,error.message,'error');}
+  finally{button.disabled=false;}
+});
+async function showDashboard(user){
+  if(!requireAdmin(user)){loginPanel.hidden=false;dashboard.hidden=true;return;}
+  loginPanel.hidden=true;dashboard.hidden=false;
+  el('adminIdentity').textContent='Signed in: '+(user.email||'Administrator');
+  try{await loadAll();message(status,'Admin access verified.','success');}
+  catch(error){message(status,'Could not load admin data: '+error.message,'error');}
+}
+el('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';});
+supabase.auth.onAuthStateChange((event, session)=>{
+  if(event==='SIGNED_OUT'||(event==='TOKEN_REFRESHED'&&!session)){
+    dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';
+    message(loginMessage,'Your administrator session ended. Please sign in again.','error');
+  }
+});
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await showDashboard(session.user);
+
+
+async function deleteRecord(table,id,description){
+  if(!confirm('Permanently delete this '+table.replaceAll('_',' ')+ '?\
+'+description+'\
+This cannot be undone.'))return;
+  message(status,'Deleting…');
+  const {error}=await supabase.from(table).delete().eq('id',id);
+  if(error){message(status,'Delete failed: '+error.message,'error');return;}
+  message(status,'Record permanently deleted.','success'); await loadAll();
+}
+function publicationLabel(item){const now=Date.now();if(item.is_archived)return 'Archived';if(!item.is_published)return 'Draft';if(item.publish_at&&Date.parse(item.publish_at)>now)return 'Scheduled · '+formatAdminDate(item.publish_at);if(item.expires_at&&Date.parse(item.expires_at)<=now)return 'Expired';return 'Published';}
+function renderContentList(hostId, items, label, table) {
+  const host=el(hostId); if(!host)return; host.replaceChildren();
+  if(!items.length){host.textContent='No records yet.';return;}
+  items.forEach(item=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+label(item);
+    const actions=document.createElement('span');actions.className='admin-row-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+    edit.addEventListener('click',()=>editContent(table,item));
+    const button=document.createElement('button');button.type='button';button.textContent=item.is_published?'Unpublish':'Publish';
+    button.addEventListener('click',async()=>{
+      const {error}=await supabase.from(table).update({is_published:!item.is_published}).eq('id',item.id);
+      if(error){message(status,error.message,'error');return;}
+      message(status,'Publication status updated.','success');await loadAll();
+    });
+    const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';
+    archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from(table).update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Record restored.':'Record archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
+    remove.addEventListener('click',()=>deleteRecord(table,item.id,label(item)));
+    actions.append(edit,button,archive,remove);row.append(detail,actions);host.appendChild(row);
+  });
+}
+
+function renderPlatformContent(){
+ const host=el('platformContentList');if(!host)return;host.replaceChildren();
+ if(!platformContent.length){host.textContent='No extra website content yet.';return;}
+ platformContent.forEach(item=>{
+  const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
+  const actions=document.createElement('span');actions.className='admin-row-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
+   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
+   const patch=await openEditDialog('Edit website content',fields,item);
+   if(!patch)return;
+   patch.sort_order=Number(patch.sort_order)||0;
+   if(patch.image_url&&!patch.image_alt){message(status,'Add meaningful alternative text for this image.','error');return;}
+   if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
+   const {error}=await supabase.from('platform_content').update(patch).eq('id',item.id);if(error){message(status,error.message,'error');return;}message(status,'Website content updated.','success');await loadAll();
+  });
+  const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='Move up';moveUp.setAttribute('aria-label','Move '+item.title+' up');moveUp.addEventListener('click',async()=>{moveUp.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)-1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveUp.disabled=false;}});
+  const moveDown=document.createElement('button');moveDown.type='button';moveDown.textContent='Move down';moveDown.setAttribute('aria-label','Move '+item.title+' down');moveDown.addEventListener('click',async()=>{moveDown.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)+1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveDown.disabled=false;}});
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{const {error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id);if(error){message(status,error.message,'error');return;}await loadAll();});
+  const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from('platform_content').update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Content restored.':'Content archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';remove.addEventListener('click',()=>deleteRecord('platform_content',item.id,item.title));
+  actions.append(edit,moveUp,moveDown,toggle,archive,remove);row.append(detail,actions);host.appendChild(row);
+ });
+}
+wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus', 'newsImagePreview');
+wireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus', 'platformContentImagePreview');
+function wireImagePreview(urlId, previewId) {
+  const field = el(urlId), preview = el(previewId);
+  if (!field || !preview) return;
+  field.addEventListener('input', () => {
+    const value = field.value.trim();
+    if (value.startsWith('https://')) { preview.src = value; preview.hidden = false; }
+    else { preview.removeAttribute('src'); preview.hidden = true; }
+  });
+  field.form?.addEventListener('reset', () => {
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  });
+}
+wireImagePreview('newsImage', 'newsImagePreview');
+wireImagePreview('platformContentImage', 'platformContentImagePreview');
+
+el('platformContentForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;
+ try{
+  const image=el('platformContentImage').value.trim()||null,target=el('platformContentTarget').value.trim()||null,imageAlt=el('platformContentImageAlt').value.trim()||null;
+  if((image&&!/^https:\/\//i.test(image))||(target&&!/^https:\/\//i.test(target)))throw new Error('Image and link URLs must use HTTPS.');
+  if(image&&!imageAlt)throw new Error('Add meaningful alternative text for this image.');
+  const payload={content_type:el('platformContentType').value,title:el('platformContentTitle').value.trim(),title_ta:el('platformContentTitleTa').value.trim()||null,description:el('platformContentDescription').value.trim()||null,description_ta:el('platformContentDescriptionTa').value.trim()||null,category:el('platformContentCategory').value.trim()||null,image_url:image,image_alt:imageAlt,target_url:target,location_text:el('platformContentLocation').value.trim()||null,sort_order:Number(el('platformContentOrder').value)||0,is_published:el('platformContentPublish').checked};
+  const {error}=await supabase.from('platform_content').insert(payload);if(error)throw error;form.reset();el('platformContentOrder').value='0';message(status,'Website content added.','success');await loadAll();
+ }catch(error){message(status,error.message||'Could not save content.','error');}finally{button.disabled=false;}
+});
+
+function renderComplaints(){
+  const host=el('complaintList');if(!host)return;host.replaceChildren();
+  if(!complaints.length){host.textContent='No community reports have been submitted.';return;}
+  complaints.forEach(item=>{
+    const row=document.createElement('article');row.className='admin-complaint';
+    const heading=document.createElement('h3');heading.textContent=item.reference_code+' · '+item.subject;
+    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied')+' · Submitted '+formatAdminDate(item.created_at);
+    const contact=document.createElement('p');contact.textContent='Contact (private): '+[item.contact_name,item.contact_phone].filter(Boolean).join(' · ');
+    const history=document.createElement('div');history.className='complaint-history';
+    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=formatAdminDate(update.created_at)+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});
+    const controls=document.createElement('div');controls.className='admin-row-actions';
+    const select=document.createElement('select');
+    [['received','Received'],['reviewing','Reviewing'],['in_progress','In progress'],['resolved','Resolved'],['rejected','Rejected']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.appendChild(op);});
+    select.value=item.status;
+    const note=document.createElement('input');note.type='text';note.maxLength=500;note.placeholder='Private admin note / action taken';
+    const save=document.createElement('button');save.type='button';save.textContent='Update status';
+    save.addEventListener('click',async()=>{
+      save.disabled=true;
+      try{
+        const {error}=await supabase.from('complaints').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',item.id);
+        if(error)throw error;
+        const {error:historyError}=await supabase.from('complaint_updates').insert({complaint_id:item.id,status:select.value,note:note.value.trim()||null});
+        if(historyError)throw historyError;
+        message(status,'Complaint updated.','success');await loadAll();
+      }catch(error){message(status,error.message,'error');}
+      finally{save.disabled=false;}
+    });
+    controls.append(select,note,save);row.append(heading,detail,contact,history,controls);host.appendChild(row);
+  });
+}
+function localDateValue(value){return value?new Date(value).toISOString():null;}
+async function sendAdminPush(topic,title,body,url,titleTa='',bodyTa=''){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session?.access_token)throw new Error('Administrator session expired.');
+ const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify({topic,title:String(title||'Maramadakki update').slice(0,100),body:String(body||'There is a new village update.').slice(0,240),title_ta:String(titleTa||'').slice(0,100),body_ta:String(bodyTa||'').slice(0,240),url})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
+ return result;
+}
+
+function wireAdminForm(id, table, build){
+  const form=el(id);if(!form)return;
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{
+      const payload=build();
+      if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
+      if(table==='news'&&payload.image_url&&!payload.image_alt)throw new Error('Add meaningful alternative text for this image.');
+      if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
+      if((table==='news'||table==='events')&&payload.publish_at&&Date.parse(payload.publish_at)<=Date.now()) throw new Error('Choose a future publication date, or select Publish now.');
+      if((table==='news'||table==='events')&&payload.expires_at&&Date.parse(payload.expires_at)<=(payload.publish_at?Date.parse(payload.publish_at):Date.now())) throw new Error('The hide-after date must be later than publication.');
+      const {error}=await supabase.from(table).insert(payload);if(error)throw error;
+      let notice='';
+      const shouldNotify=table==='news'?el('newsNotify')?.checked:table==='events'?el('eventNotify')?.checked:false;
+      if(payload.is_published&&(!payload.publish_at||Date.parse(payload.publish_at)<=Date.now())&&shouldNotify&&(table==='news'||table==='events')){
+        try{
+          const title=payload.title;
+          const summary=table==='news'?payload.body:payload.description;
+          const result=await sendAdminPush(table==='news'?'news':'events',title,summary||title,table==='news'?'/#news':'/#events',payload.title_ta,table==='news'?payload.body_ta:payload.description_ta);
+          notice=' Push notifications sent to '+result.sent+' devices.';
+        }catch(pushError){notice=' Content saved, but notification failed: '+pushError.message;}
+      }
+      form.reset();message(status,'Saved successfully.'+notice,'success');await loadAll();
+    }catch(error){message(status,error.message||'Save failed.','error');}
+    finally{button.disabled=false;}
+  });
+}
+wireAdminForm('newsForm','news',()=>({
+  title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
+  body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
+  image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,
+  published_at:el('newsPublish').checked?new Date().toISOString():null,
+  publish_at:el('newsPublish').checked?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
+  is_published:el('newsPublish').checked||!!el('newsPublishAt').value
+}));
+wireAdminForm('eventForm','events',()=>({
+  title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
+  description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
+  venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
+  publish_at:el('eventPublish').checked?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),
+  is_published:el('eventPublish').checked||!!el('eventPublishAt').value
+}));
+wireAdminForm('businessForm','businesses',()=>({
+  name:el('businessName').value.trim(),name_ta:el('businessNameTa').value.trim(),
+  category:el('businessCategory').value.trim()||null,description:el('businessDescription').value.trim()||null,
+  description_ta:el('businessDescriptionTa').value.trim()||null,address:el('businessAddress').value.trim()||null,
+  phone:el('businessPhone').value.trim()||null,is_published:el('businessPublish').checked
+}));
+
+
+async function editContent(table,item){
+  const fields=table==='news'
+    ? [['title','English title'],['title_ta','Tamil title'],['body','English content'],['body_ta','Tamil content'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['publish_at','Publish at (ISO date/time)'],['expires_at','Hide after (ISO date/time)']]
+    : table==='events'
+      ? [['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['venue','Venue'],['starts_at','Start date/time (ISO format)'],['ends_at','End date/time (ISO format)'],['publish_at','Publish at (ISO date/time)'],['expires_at','Hide after (ISO date/time)']]
+      : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
+  const patch=await openEditDialog('Edit '+table,fields,item);
+  if(!patch)return;
+  if(table==='news'&&patch.image_url&&!patch.image_alt){message(status,'Add meaningful alternative text for this image.','error');return;}
+  if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
+  if(table==='events'&&patch.starts_at&&patch.ends_at&&new Date(patch.ends_at)<new Date(patch.starts_at)){message(status,'Event end time must be after start time.','error');return;}
+  const {error}=await supabase.from(table).update(patch).eq('id',item.id);
+  if(error){message(status,error.message,'error');return;}
+  message(status,'Content updated.','success');await loadAll();
+}
+
+const pushForm=el('pushForm');
+if(pushForm)pushForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const output=el('pushMessage');
+ const button=pushForm.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token)throw new Error('Administrator session expired. Please sign in again.');
+  const payload={topic:el('pushTopic').value,title:el('pushTitle').value.trim(),body:el('pushBody').value.trim(),url:el('pushUrl').value.trim()||'/'};
+  const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},body:JSON.stringify({...payload,title_ta:el('pushTitleTa').value.trim(),body_ta:el('pushBodyTa').value.trim()})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
+  message(output,'Sent: '+result.sent+' · Failed: '+result.failed+' · Expired devices removed: '+result.expired,'success');
+ }catch(error){message(output,error.message||'Notification could not be sent.','error');}
+ finally{button.disabled=false;}
+});
+
+window.addEventListener('maramadakki:language-change',()=>{if(dashboard&&!dashboard.hidden)loadAll().catch(error=>message(status,'Could not refresh admin data: '+error.message,'error'));});
