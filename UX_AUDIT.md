@@ -75,8 +75,8 @@ Status key:
 51. **EXISTS · P1** Verify the dashboard summary counts against database records.
 52. **FIXED — current pass · P1** Add a dashboard “needs attention” area for unpublished content, unresolved reports and disconnected GPS devices.
 53. **EXISTS · P1** Test sticky admin navigation on mobile and ensure all sections are reachable.
-54. **TODO · P1** Add field-level validation for all bus, route, event, business and media forms.
-55. **TODO · P1** Replace prompt-based editing with proper inline forms or an accessible edit dialog.
+54. **FIXED — current pass · P1** Add field-level validation for all bus, route, event, business and media forms.
+55. **FIXED — current pass · P1** Replace prompt-based editing with proper inline forms or an accessible edit dialog.
 56. **EXISTS · P0** Keep confirmation for permanent deletion and test that accidental taps cannot delete records.
 57. **TODO · P1** Add pagination or search to admin lists before they exceed the current record limits.
 58. **FIXED — current pass · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
@@ -89,7 +89,7 @@ Status key:
 63. **TODO · P2** Add archive/restore instead of forcing permanent deletion for ordinary content changes.
 64. **EXISTS · P1** Verify direct image uploads work from Android gallery, camera roll and desktop file picker.
 65. **FIXED — current pass · P1** Provide a visual preview for uploaded news and managed-section images.
-66. **TODO · P1** Resize/compress large images before upload and generate appropriate display sizes.
+66. **FIXED — current pass · P1** Resize/compress large images before upload and generate appropriate display sizes.
 67. **TODO · P1** Require useful alternative text for informative images.
 68. **TODO · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
 69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
