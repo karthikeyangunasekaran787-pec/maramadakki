@@ -303,7 +303,7 @@ function renderTrips(){
     detail.textContent=(trip.buses?.display_name||'Bus')+' · '+(trip.routes?.destination||'Route')+' · '+new Date(trip.service_date+'T00:00:00').toLocaleDateString(adminLocale())+' · '+(trip.status||'scheduled');
     const actions=document.createElement('span');actions.className='admin-row-actions';
     const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',async()=>{
-      if(!confirm(label+' this trip?'))return;
+      if(!confirm(adminText(label+' this trip?',label==='Start trip'?'பயணத்தைத் தொடங்கவா?':label==='Complete'?'பயணத்தை முடிக்கவா?':'பயணத்தை ரத்து செய்யவா?')))return;
       const {error}=await supabase.from('trips').update({status:nextStatus}).eq('id',trip.id);
       if(error){message(status,error.message,'error');return;}
       message(status,'Trip status updated.','success');await loadAll();
@@ -362,7 +362,7 @@ async function editRecord(table,item,fields) {
   message(status,'Record updated.','success');await loadAll();
 }
 async function setActive(table,id,isActive) {
-  if (!confirm('Deactivate this record? It will no longer appear on the public timetable.')) return;
+  if (!confirm(adminText('Deactivate this record? It will no longer appear on the public timetable.','இந்தப் பதிவைச் செயலிழக்கச் செய்யவா? இது பொதுப் பேருந்து அட்டவணையில் இனி காட்டப்படாது.'))) return;
   const {error}=await supabase.from(table).update({is_active:isActive}).eq('id',id);
   if(error){message(status,error.message,'error');return;}
   message(status,'Record updated.','success'); await loadAll();
@@ -468,9 +468,7 @@ if(session) await showDashboard(session.user);
 
 
 async function deleteRecord(table,id,description){
-  if(!confirm('Permanently delete this '+table.replaceAll('_',' ')+ '?\
-'+description+'\
-This cannot be undone.'))return;
+  if(!confirm(adminText('Permanently delete this '+table.replaceAll('_',' ')+ '?\n'+description+'\nThis cannot be undone.','இந்தப் பதிவை நிரந்தரமாக நீக்கவா?\n'+description+'\nஇந்தச் செயலை மீட்டெடுக்க முடியாது.')))return;;
   message(status,'Deleting…');
   const {error}=await supabase.from(table).delete().eq('id',id);
   if(error){message(status,'Delete failed: '+error.message,'error');return;}
