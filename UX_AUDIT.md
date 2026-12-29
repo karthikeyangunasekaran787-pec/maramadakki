@@ -18,7 +18,7 @@ Status key:
 4. **FIXED — current pass · P1** Add bilingual empty states for public news, events, businesses, services, advertisements, gallery, videos and projects, with clear temporary-unavailable feedback on load failures.
 5. **FIXED — current pass · P1** Remove obsolete testing/demo announcement translations; the public news area keeps a clear empty state until real content is published.
 6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
-7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
+7. **FIXED IN CODE — verification pending · P1** Distinguish verified information from community-submitted or unverified information.
 8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
 9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
 10. **FIXED — current pass · P2** Make the footer useful with working privacy, contact, about and navigation links.
@@ -78,7 +78,7 @@ Status key:
 54. **FIXED — current pass · P1** Add field-level validation for all bus, route, event, business and media forms.
 55. **FIXED — current pass · P1** Replace prompt-based editing with proper inline forms or an accessible edit dialog.
 56. **EXISTS · P0** Keep confirmation for permanent deletion and test that accidental taps cannot delete records.
-57. **TODO · P1** Add pagination or search to admin lists before they exceed the current record limits.
+57. **FIXED IN CODE — verification pending · P1** Add pagination or search to admin lists before they exceed the current record limits.
 58. **FIXED — current pass · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
 59. **FIXED — current pass · P1** Show an image preview after direct upload or pasting an HTTPS image URL.
 60. **TODO · P0** Add administrator MFA, a recovery procedure and a tested sign-out/session-expiry flow.
@@ -110,8 +110,8 @@ Status key:
 ### I. Complaints, privacy and community trust
 81. **EXISTS · P1** Test the consent checkbox, optional contact fields and honeypot behavior.
 82. **EXISTS · P0** Verify private complaint contact details never appear in public queries or HTML.
-83. **TODO · P1** Add a safe public reference lookup that reveals status only, never contact details or private notes.
-84. **TODO · P0** Test rate limiting under repeated and concurrent complaint submissions.
+83. **FIXED IN CODE — verification pending · P1** Add a safe public reference lookup that reveals status only, never contact details or private notes.
+84. **FIXED IN CODE — verification pending · P0** Test rate limiting under repeated and concurrent complaint submissions.
 85. **EXISTS · P1** Verify administrator-only notes remain private and every status update has a timestamp.
 86. **TODO · P2** Consider optional evidence uploads with strict file type/size controls and private access.
 87. **FIXED — current pass · P1** Show a simple public explanation of report statuses and what each status means.
@@ -143,6 +143,10 @@ Status key:
 - Added expandable bus route details with origin, destination, ordered via-stops and a Google Maps transit-directions link.
 - Displayed arrival times as a separate field and labelled absent arrival data as “Arrival not published”; no arrival estimate is fabricated.
 - Warned administrators when an uploaded image has low pixel dimensions or an extreme aspect ratio, and retained compression fallback behavior.
+- Added a public complaint reference lookup that returns only reference, status and dates; contact details and private notes are excluded.
+- Added atomic, database-serialized rate limiting for public complaint submissions and status lookups; concurrency/load testing is still required.
+- Replaced fixed admin query limits with ordered 500-row range fetching (up to a guarded 20,000 rows per list) so global search includes older records.
+- Clarified that administrator review is a publication decision, not independent factual verification, for public news and business listings.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
