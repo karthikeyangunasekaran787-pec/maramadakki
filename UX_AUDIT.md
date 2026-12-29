@@ -126,7 +126,7 @@ Status key:
 94. **TODO · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
 95. **TODO · P1** Add a safe storage cleanup process and carefully scoped delete policies for orphaned media.
 96. **EXISTS · P0** Keep the public-bucket warning visible to the administrator; never upload private photographs.
-97. **TODO · P1** Restrict external link schemes/hosts and validate every admin-supplied URL before rendering.
+97. **FIXED — current pass · P1** Reject non-HTTPS or malformed admin-supplied image and target URLs before rendering public managed content.
 98. **TODO · P0** Test database backup and restore, including storage media and Edge Function configuration.
 99. **TODO · P1** Add monitoring for failed content loads, upload failures, push errors and Edge Function errors.
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
@@ -145,6 +145,7 @@ Status key:
 - Reworked the bus timetable into a Chalo-inspired journey-first interface: destination selection chips, prominent search, time-led service cards, route details, mobile stacking and clear destination hierarchy (without copying Chalo branding).
 - Added a site-wide visible keyboard focus treatment and reinforced 44px mobile touch targets for primary navigation and actions.
 - Bus search matches destination, bus number, route title and via-stop text; timetable rows are sorted chronologically without editing their source times.
+- Added public empty states for managed services, advertisements, gallery, videos and projects; managed media and target links now accept HTTPS URLs only.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
