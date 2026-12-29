@@ -54,7 +54,7 @@ async function loadCommunityContent() {
       });
     }
     if (newsHost && !newsResult.data?.length) {
-      newsHost.replaceChildren(card(text('No announcements have been published yet.', 'சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.'), '', ''));
+      newsHost.replaceChildren(card(text('No announcements have been published yet.', 'அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.'), '', ''));
     }
     if (eventsHost) {
       eventsHost.replaceChildren();
