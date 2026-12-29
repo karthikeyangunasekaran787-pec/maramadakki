@@ -2177,3 +2177,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Clear, touch-friendly bus timetable search and verification notice. */
 .bus-search-label{display:block;margin:0 0 .45rem;font-weight:700;color:var(--text,#17352b)}
 .timetable-verification-notice{margin:.65rem auto;padding:.8rem 1rem;max-width:70rem;border-left:4px solid #b7791f;border-radius:.5rem;background:#fff8e8;color:#5b4218;font-weight:600;line-height:1.55}
+
+
+/* Chalo-inspired journey-first bus cards (original Maramadakki styling). */
+#bus{--bus-ink:#183b2d;--bus-muted:#66776d;--bus-green:#087443;--bus-line:#e4ece6}
+#bus .section-heading>h2{color:var(--bus-ink);letter-spacing:-.025em}
+#bus .bus-overview{background:linear-gradient(120deg,#103e2d 0%,#087443 100%);border-radius:22px}
+#bus .bus-overview-copy strong{font-size:clamp(1.25rem,2.5vw,1.75rem);letter-spacing:-.025em}
+#bus .bus-search-container:before{top:calc(50% + .55rem)}
+#bus .bus-search-label{font-size:.88rem;color:var(--bus-ink)}
+#bus .bus-search-input{width:100%;border:1px solid #cbd9cf;border-radius:15px;min-height:58px;font-size:1rem;padding-left:3.1rem;box-shadow:0 8px 24px rgba(20,65,43,.07)}
+#bus .bus-search-input:focus-visible{outline:3px solid rgba(8,116,67,.22);outline-offset:2px;border-color:var(--bus-green)}
+#bus .bus-destination-filters{gap:.55rem;padding:.25rem .15rem .8rem;scroll-snap-type:x proximity}
+#bus .bus-filter-chip{min-height:44px;scroll-snap-align:start}
+#bus .bus-filter-chip.is-active{background:#087443;border-color:#087443;box-shadow:0 5px 14px rgba(8,116,67,.18)}
+#bus .bus-destination-group{padding:1.1rem 1.2rem 1.2rem;border:1px solid var(--bus-line);border-radius:20px;box-shadow:0 8px 26px rgba(24,59,45,.055)}
+#bus .destination-title{display:flex;align-items:center;gap:.55rem;margin:.15rem 0 1rem;color:var(--bus-ink);font-size:1.02rem;letter-spacing:0}
+#bus .destination-title:before{content:'🚌';display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eaf5ed;font-size:1.1rem}
+#bus .bus-destination-group .table-wrapper{overflow:visible;border:0;border-radius:0}
+#bus .bus-destination-group table{width:100%;min-width:0;border:0;border-collapse:separate;border-spacing:0 .55rem}
+#bus .bus-destination-group thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#bus .bus-destination-group tbody tr{display:grid;grid-template-columns:minmax(92px,.75fr) minmax(120px,1fr) minmax(130px,1.5fr) minmax(120px,1.2fr);align-items:center;gap:.5rem;padding:.72rem .9rem;border:1px solid #e6eee8;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(20,60,40,.035);transition:border-color .18s,transform .18s,box-shadow .18s}
+#bus .bus-destination-group tbody tr:hover{border-color:#b8d5c1;transform:translateY(-1px);box-shadow:0 7px 18px rgba(20,60,40,.07)}
+#bus .bus-destination-group tbody tr:nth-child(even){background:#fbfdfb}
+#bus .bus-destination-group tbody td{padding:.2rem .35rem;border:0;background:transparent;color:#40554a;font-size:.88rem;line-height:1.4;overflow-wrap:anywhere}
+#bus .bus-destination-group tbody td:nth-child(2){grid-column:1;grid-row:1;font-size:1.22rem;font-weight:900;color:#087443;letter-spacing:-.025em}
+#bus .bus-destination-group tbody td:nth-child(1){grid-column:2;grid-row:1;font-weight:850;color:#1d392a}
+#bus .bus-destination-group tbody td:nth-child(3){grid-column:3;grid-row:1}
+#bus .bus-destination-group tbody td:nth-child(4){grid-column:4;grid-row:1;font-weight:750;color:#1d392a}
+#bus .bus-destination-group tbody tr[hidden]{display:none!important}
+#bus .timetable-verification-notice{max-width:1120px;text-align:left}
+@media(max-width:650px){
+ #bus .bus-overview{margin:.85rem .1rem;padding:1rem;border-radius:17px}
+ #bus .bus-overview-copy{flex-basis:100%}
+ #bus .bus-destination-group{margin:0 .1rem 1rem;padding:.9rem;border-radius:16px}
+ #bus .bus-destination-group tbody tr{grid-template-columns:minmax(84px,.7fr) minmax(0,1.3fr);gap:.3rem .55rem;padding:.78rem .72rem}
+ #bus .bus-destination-group tbody td{font-size:.84rem}
+ #bus .bus-destination-group tbody td:nth-child(2){grid-column:1;grid-row:1 / span 2;font-size:1.2rem;align-self:center}
+ #bus .bus-destination-group tbody td:nth-child(1){grid-column:2;grid-row:1;font-size:.9rem}
+ #bus .bus-destination-group tbody td:nth-child(3){grid-column:2;grid-row:2;color:#68796e;font-size:.8rem}
+ #bus .bus-destination-group tbody td:nth-child(4){grid-column:2;grid-row:3;font-size:.83rem}
+}
+@media(prefers-reduced-motion:reduce){#bus .bus-destination-group tbody tr{transition:none}}
