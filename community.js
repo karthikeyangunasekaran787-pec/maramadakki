@@ -94,31 +94,35 @@ complaintForm?.addEventListener('submit', async event => {
   const output = byId('complaintMessage');
   const submit = complaintForm.querySelector('button[type="submit"]');
   if (byId('complaintWebsite').value) return;
-  if (!byId('complaintConsent').checked) { output.textContent = text('Please provide consent before submitting.', 'சமர்ப்பிக்கும் முன் ஒப்புதல் அளிக்கவும்.'); return; }
-  const last = Number(sessionStorage.getItem('mm_complaint_last') || 0);
-  if (Date.now() - last < 60000) { output.textContent = text('Please wait before submitting another report.', 'மற்றொரு புகாரை அனுப்புவதற்கு முன் காத்திருக்கவும்.'); return; }
-  submit.disabled = true; output.textContent = text('Submitting…', 'சமர்ப்பிக்கப்படுகிறது…');
+  if (!byId('complaintConsent').checked) {
+    output.textContent = text('Please provide consent before submitting.', 'சமர்ப்பிக்கும் முன் ஒப்புதல் அளிக்கவும்.');
+    return;
+  }
+  submit.disabled = true;
+  output.textContent = text('Submitting securely…', 'பாதுகாப்பாகச் சமர்ப்பிக்கப்படுகிறது…');
   try {
-    const bytes = new Uint8Array(8); crypto.getRandomValues(bytes);
-    const reference = 'MM-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const { error } = await supabase.from('complaints').insert({
-      reference_code: reference,
-      category: byId('complaintCategory').value,
-      subject: byId('complaintSubject').value.trim(),
-      description: byId('complaintDescription').value.trim(),
-      location_text: byId('complaintLocation').value.trim() || null,
-      contact_name: byId('complaintName').value.trim() || null,
-      contact_phone: byId('complaintPhone').value.trim() || null,
-      status: 'received'
+    const { data, error } = await supabase.functions.invoke('complaint-submit', {
+      body: {
+        category: byId('complaintCategory').value,
+        subject: byId('complaintSubject').value.trim(),
+        description: byId('complaintDescription').value.trim(),
+        location_text: byId('complaintLocation').value.trim(),
+        contact_name: byId('complaintName').value.trim(),
+        contact_phone: byId('complaintPhone').value.trim(),
+        website: byId('complaintWebsite').value
+      }
     });
     if (error) throw error;
-    sessionStorage.setItem('mm_complaint_last', String(Date.now()));
+    if (!data?.accepted || !data?.reference_code) throw new Error(data?.error || 'Submission was not confirmed.');
     complaintForm.reset();
-    output.textContent = text('Submitted. Save your private reference: ', 'சமர்ப்பிக்கப்பட்டது. உங்கள் குறிப்பு எண்ணை சேமிக்கவும்: ') + reference +
+    output.textContent = text('Submitted. Save your private reference: ', 'சமர்ப்பிக்கப்பட்டது. உங்கள் தனிப்பட்ட குறிப்பு எண்ணைச் சேமிக்கவும்: ') + data.reference_code +
       text('. The administrator can use it to locate your report. Do not share it publicly.', '. நிர்வாகி இதைப் பயன்படுத்தி உங்கள் புகாரைக் கண்டறியலாம். இதை பொதுவில் பகிர வேண்டாம்.');
   } catch (error) {
     console.error('Complaint submission failed:', error);
-    output.textContent = text('Could not submit right now. Please try again later.', 'தற்போது சமர்ப்பிக்க முடியவில்லை. பின்னர் முயற்சிக்கவும்.');
+    const detail = error?.context?.status === 429
+      ? text('Submission limit reached. Please try again later.', 'சமர்ப்பிப்பு வரம்பு எட்டப்பட்டுள்ளது. பின்னர் முயற்சிக்கவும்.')
+      : text('Could not submit right now. Please try again later.', 'தற்போது சமர்ப்பிக்க முடியவில்லை. பின்னர் முயற்சிக்கவும்.');
+    output.textContent = detail;
   } finally { submit.disabled = false; }
 });
 
