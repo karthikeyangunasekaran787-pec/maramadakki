@@ -1,45 +1,51 @@
 # Maramadakki Village Platform
 
-A community information website for Maramadakki. This repository currently contains a static HTML, CSS and JavaScript frontend.
+A community information and village-development platform for Maramadakki. The existing HTML, CSS and JavaScript website is being upgraded in place.
 
-## Current capabilities
-- Responsive village information pages, gallery, video and contact links.
-- Searchable published bus timetable entries.
-- English/Tamil language switch for primary navigation and key headings.
-- Installable web-app metadata and a small offline shell cache.
-- Clear notice that GPS vehicle tracking is not live until operators connect authorised devices.
-- Supabase-backed recurring bus schedules and a protected administrator page for managing operators, buses, routes and timings.
+## Product direction
+- Residents, visitors, students and local businesses.
+- Tamil and English.
+- Government and private bus services.
+- Mobile-first bus discovery inspired by the usability of transit apps.
+- GPS tracking planned from the beginning, with strict separation between live and scheduled information.
+- One trusted platform administrator.
+- Independent community initiative; not an official government website.
+
+## Current implementation
+- Existing village website, responsive navigation and core information sections.
+- Initial Tamil/English switch for primary navigation and selected headings (not yet full bilingual coverage).
+- PWA manifest and static app-shell service worker.
+- Supabase project connection using a browser-safe publishable key.
+- Supabase schema with Row Level Security for transport, content, complaint and project modules.
+- Database-backed recurring bus schedules with fallback to the original static timetable.
+- Admin sign-in page and dashboard for bus operators, buses, routes and schedules.
+- 70 historical timetable entries imported across six routes/destinations.
+
+## Important status and limitations
+- Development is on `platform-foundation`; see [Pull Request #1](https://github.com/karthikeyangunasekaran787-pec/maramadakki/pull/1). It is not yet merged into `main`.
+- Timetable entries were copied from the previous website. They are not independently verified with operators. Their service days were set to daily because the original source did not specify days.
+- The administrator account has been provisioned with the trusted Supabase `app_metadata.role = 'admin'` claim. Browser sign-in and dashboard CRUD still need end-to-end testing after deployment.
+- GPS tables exist, but no driver/device ingestion service or live GPS feed is connected. Do not describe a bus as live without a fresh authenticated device update.
+- The website is only partly bilingual; complete Tamil/English translation and review remain.
+- The contact form currently opens the visitor's email application; it does not store submissions in the database.
+- Public complaint intake requires additional spam protection, rate limiting and privacy validation before production use.
+- News, events and business modules have database foundations but need complete public and admin workflows and verified content.
 
 ## Run locally
-Open `index.html` in a browser, or serve this folder with any static web server. No Node, Express, Firebase, database or API backend is currently included in this repository.
+Serve this folder with a static web server and open `index.html`. The project currently does not require a Node/Express backend. Supabase browser modules load the Supabase JS client from the configured CDN.
 
-## Important data and safety notes
-- Bus timetable entries are community-provided reference information. Confirm timings with the relevant operator; do not treat schedules as real-time tracking.
-- Do not publish unverified announcements, emergency notices, business contact details or claims of government affiliation.
-- The contact form opens the visitor's email application; it does not store or transmit messages to a server.
-- The service worker caches the static app shell only. It does not provide offline submission, authentication, shared administration or live GPS.
+## Project delivery checklist
+See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md) for the master feature list, current implementation status, dependencies, testing gates and launch criteria. This is the source of truth for project completion.
 
-## Planned platform work
-1. Verify routes, stops, operators and timetable data with local sources.
-2. Select and deploy a secure backend/database before adding shared admin editing.
-3. Add a single-owner admin account with server-side authorisation, MFA/recovery, audit logs and backups. Never put admin secrets in browser JavaScript.
-4. Pilot GPS with a participating operator and an authorised driver/device app. Publish positions only with device authentication, timestamps and stale-location handling.
-5. Add structured community notices, services, complaints and local-business listings with moderation and privacy controls.
+## Security
+- Only the Supabase publishable key is used in browser code. Never commit a service-role or secret key.
+- Database writes are protected by Row Level Security and the trusted server-managed `app_metadata.role = 'admin'` claim.
+- Never grant admin access using user-editable `user_metadata` or client-side code.
+- Public users should not be able to read complaint contact details or privileged records.
+- Enable MFA and test administrator recovery before public launch.
 
-## Administrator setup
-- Open `admin.html` to sign in. There is no public sign-up form.
-- The signed-in Supabase Auth user must have the server-controlled `app_metadata.role = 'admin'` claim. The database RLS policies independently enforce this claim for every write.
-- Do not assign this claim from browser code or user-editable metadata. Provision the one administrator account through Supabase's trusted Auth administration tools.
-- The administrator dashboard is implemented, but administrator account provisioning and a real sign-in test are still pending.
+## GPS implementation requirements
+A live tracking system requires an operator-approved driver/device app or authorised GPS hardware, per-device credentials, trip assignment, timestamp and coordinate validation, rate limits, stale-position handling and a privacy/retention policy. Public statuses must distinguish `LIVE`, `STALE`, `SCHEDULED`, `REPORTED`, `CANCELLED` and `UNAVAILABLE`. A timetable is never live tracking.
 
-## GPS status model (planned)
-A future tracking interface must distinguish `LIVE`, `STALE`, `SCHEDULED`, `REPORTED`, `CANCELLED` and `UNAVAILABLE`. A timetable must never be labelled LIVE.
-
-## Languages
-English and Tamil. Some existing long-form content is currently English and needs translation review before the site can be described as fully bilingual.
-
-## Deployment
-Deploy the repository as a static website (for example, GitHub Pages or an existing static host). If using a host with a custom build process, keep the source files and asset paths intact.
-
----
-Built as an independent community initiative for Maramadakki. It is not an official government website.
+## Deployment and release
+The current branch must be reviewed and merged before it becomes the production source. Production launch also requires verified timetable data, full bilingual review, administrator sign-in tests, security and backup checks, and a deployment smoke test.
