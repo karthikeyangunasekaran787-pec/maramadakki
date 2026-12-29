@@ -131,6 +131,8 @@ Status key:
 99. **TODO · P1** Add monitoring for failed content loads, upload failures, push errors and Edge Function errors.
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
 
+- Hardened complaint-status and GPS-ingest request parsing with streamed byte limits (2 KB and 4 KB respectively), so chunked requests without a trustworthy `Content-Length` cannot bypass the payload cap; CI now checks both limits and oversized-body rejection.
+
 ## Additional fixes made during this audit pass
 
 - Expanded Tamil translations for transport, trip creation, GPS device registration, timetable and administrator content controls.
