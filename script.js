@@ -126,9 +126,16 @@ if (exploreBtn) {
 }
 
 // show main content as soon as DOM is ready (faster than waiting for all resources)
-document.addEventListener('DOMContentLoaded', () => {
-  setActiveSection('home');
-});
+function showSectionFromLocation() {
+  const requestedId = window.location.hash.replace(/^#/, '');
+  const targetId = requestedId && sections.some(section => section.id === requestedId)
+    ? requestedId
+    : 'home';
+  setActiveSection(targetId);
+}
+
+document.addEventListener('DOMContentLoaded', showSectionFromLocation);
+window.addEventListener('popstate', showSectionFromLocation);
 
 // keep adding a `loaded` class after full load for subtle fade-in effects
 window.addEventListener('load', () => {
