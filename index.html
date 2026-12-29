@@ -186,16 +186,18 @@
         <div class="section-heading">
           <h2>Bus Timings</h2>
           <p>Departures from Maramadakki</p>
-          <p>Published timetable information — confirm with the operator before travel.</p>
+          <p class="timetable-verification-notice">Historical timetable: timings and service days have not yet been independently verified with operators. Please confirm before travelling.</p>
           <div class="tracking-notice" role="status"><strong>GPS tracking: not live yet.</strong> Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.</div>
           <div id="liveBusTracking" class="live-bus-tracking" aria-live="polite"><p>No live bus positions are available yet.</p></div>
           <p id="supabaseConnectionStatus" class="database-status" role="status" aria-live="polite">Database: checking connection…</p>
         </div>
 
         <div class="bus-search-container">
+          <label class="bus-search-label" for="busSearch">Search bus timetable</label>
           <input
-            type="text"
+            type="search"
             id="busSearch"
+            aria-label="Search bus timetable by destination, via stop or bus name"
             placeholder="🔍 Search by destination or bus name..."
             class="bus-search-input"
           />
