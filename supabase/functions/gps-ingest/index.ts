@@ -1,6 +1,21 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
 function reply(status:number, body:Record<string,unknown>){return new Response(JSON.stringify(body),{status,headers:corsHeaders});}
+async function readJsonLimited(req:Request,maximumBytes:number){
+ if(!req.body)throw new Error("Request body is required");
+ const reader=req.body.getReader(),chunks:Uint8Array[]=[];
+ let total=0;
+ while(true){
+  const {done,value}=await reader.read();
+  if(done)break;
+  total+=value.byteLength;
+  if(total>maximumBytes){await reader.cancel();throw new Error("Request body too large");}
+  chunks.push(value);
+ }
+ const bytes=new Uint8Array(total);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
 async function sha256Hex(value:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(digest),(b)=>b.toString(16).padStart(2,"0")).join("");}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
@@ -8,7 +23,10 @@ Deno.serve(async(req:Request)=>{
  const match=(req.headers.get("authorization")||"").match(/^Bearer\s+([a-f0-9]{64})$/i);
  if(!match)return reply(401,{error:"A valid device token is required"});
  if(Number(req.headers.get("content-length")||0)>4096)return reply(413,{error:"Request too large"});
- let payload:Record<string,unknown>;try{payload=await req.json();}catch{return reply(400,{error:"Invalid JSON body"});}
+ let payload:Record<string,unknown>;try{payload=await readJsonLimited(req,4096);}catch(error){
+  if(error instanceof Error&&error.message==="Request body too large")return reply(413,{error:"Request too large"});
+  return reply(400,{error:"Invalid JSON body"});
+ }
  const tripId=typeof payload.trip_id==="string"?payload.trip_id:"";
  const latitude=Number(payload.latitude),longitude=Number(payload.longitude);
  const speed=payload.speed_kmh==null?null:Number(payload.speed_kmh);
