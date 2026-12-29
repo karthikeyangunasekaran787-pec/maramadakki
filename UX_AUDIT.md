@@ -211,3 +211,5 @@ The repository CI validates JavaScript syntax, Edge Function types, manifest JSO
 
 
 - Added administrator unsaved-change protection: edits to admin forms and the record editor now trigger the browser's leave-page warning until the form is reset after a successful save or the edit dialog is closed. This helps prevent accidental loss of lengthy news, event, business and management form entries; browser-level behavior still needs real-device verification.
+
+- Improved the admin “Needs attention” panel: archived/expired content is excluded from draft counts, inactive GPS devices are excluded from stale-device warnings, invalid/missing last-seen timestamps are treated as stale for active devices, and each item links directly to its management section. Counts still reflect records loaded in the dashboard.

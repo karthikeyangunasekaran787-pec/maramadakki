@@ -209,6 +209,19 @@ jobs:
           if (!edge.includes('join("");')) throw new Error('Rate-limit identity must be a 64-character hexadecimal SHA-256 digest');
           NODE
 
+      - name: Validate administrator attention panel accuracy and navigation
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('admin.js', 'utf8');
+          const start = source.indexOf('function renderAdminAttention()');
+          const end = source.indexOf('function renderTrips()', start);
+          const panel = source.slice(start, end);
+          for (const required of ['!item.is_archived', '!item.is_published', 'device.is_active', 'Number.isFinite(lastSeen)', "'#admin-extra-content'", "'#admin-community'", "'#admin-transport'", "link.href=href"]) {
+            if (!panel.includes(required)) throw new Error('Admin attention panel missing accurate count/navigation rule: ' + required);
+          }
+          NODE
+
       - name: Validate administrator unsaved-change protection
         run: |
           node --input-type=module <<'NODE'

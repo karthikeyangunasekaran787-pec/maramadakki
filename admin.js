@@ -308,31 +308,41 @@ function renderAdminAttention(){
   const host=el('adminAttentionList');
   if(!host)return;
   host.replaceChildren();
+  const now=Date.now();
+  const isExpired=item=>Boolean(item.expires_at&&Date.parse(item.expires_at)<=now);
   const unpublished=[
-    ...newsItems.filter(item=>!item.is_published),
-    ...events.filter(item=>!item.is_published),
-    ...businesses.filter(item=>!item.is_published),
-    ...platformContent.filter(item=>!item.is_published)
+    ...newsItems.filter(item=>!item.is_published&&!item.is_archived&&!isExpired(item)),
+    ...events.filter(item=>!item.is_published&&!item.is_archived&&!isExpired(item)),
+    ...businesses.filter(item=>!item.is_published&&!item.is_archived&&!isExpired(item)),
+    ...platformContent.filter(item=>!item.is_published&&!item.is_archived&&!isExpired(item))
   ].length;
   const unresolved=complaints.filter(item=>!['resolved','rejected'].includes(item.status)).length;
-  const cutoff=Date.now()-10*60*1000;
-  const disconnected=gpsDevices.filter(device=>!device.last_seen_at||new Date(device.last_seen_at).getTime()<cutoff).length;
+  const cutoff=now-10*60*1000;
+  const disconnected=gpsDevices.filter(device=>{
+    if(!device.is_active)return false;
+    if(!device.last_seen_at)return true;
+    const lastSeen=Date.parse(device.last_seen_at);
+    return !Number.isFinite(lastSeen)||lastSeen<cutoff;
+  }).length;
+  const ta=document.documentElement.lang==='ta';
   const items=[
-    [unpublished,'Unpublished content awaiting review'],
-    [unresolved,'Community reports not yet closed'],
-    [disconnected,'GPS devices with no update in the last 10 minutes']
+    [unpublished,ta?'வெளியிடப்படாத உள்ளடக்கம்':'Content not yet published','#admin-extra-content'],
+    [unresolved,ta?'முடிக்கப்படாத சமூகப் புகார்கள்':'Community reports not yet closed','#admin-community'],
+    [disconnected,ta?'சமீபத்திய புதுப்பிப்பு இல்லாத செயலில் உள்ள GPS சாதனங்கள்':'Active GPS devices without a recent update','#admin-transport']
   ];
-  items.forEach(([count,label])=>{
+  items.forEach(([count,label,href])=>{
     const li=document.createElement('li');
     const strong=document.createElement('strong');strong.textContent=String(count);
-    li.append(strong,document.createTextNode(' '+label));
+    const link=document.createElement('a');link.href=href;link.textContent=label;
+    li.append(strong,document.createTextNode(' '),link);
     host.appendChild(li);
   });
   if(items.every(([count])=>count===0)){
-    const li=document.createElement('li');li.textContent='No pending items were found in the records currently loaded.';host.appendChild(li);
+    const li=document.createElement('li');
+    li.textContent=ta?'ஏற்றப்பட்ட பதிவுகளில் நிலுவையில் உள்ளவை எதுவும் இல்லை.':'No pending items were found in the records currently loaded.';
+    host.appendChild(li);
   }
 }
-
 function renderTrips(){
   const host=el('tripList'); if(!host)return; host.replaceChildren();
   if(!trips.length){host.textContent='No trips created yet.';return;}
