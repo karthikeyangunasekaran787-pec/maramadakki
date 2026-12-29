@@ -93,7 +93,7 @@ Status key:
 67. **TODO · P1** Require useful alternative text for informative images.
 68. **TODO · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
 69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
-70. **TODO · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
+70. **FIXED — current pass · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
 
 ### H. PWA, offline and notifications
 71. **FIXED — current pass · P1** Add a dedicated offline page and navigation fallback for lost network connections.
@@ -139,6 +139,7 @@ Status key:
 - Expanded footer navigation with working privacy, contact, about, bus, business and complaint links; clarified the independent community-platform disclaimer.
 - Completed Tamil/English labels for bus destinations, government/private operator types, service-day labels and the main timetable empty states.
 - Added a bilingual public explanation of the community complaint statuses, explicitly distinguishing platform status from official government closure.
+- Added mobile-friendly Move up / Move down controls for ordering managed content in the administrator dashboard.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
