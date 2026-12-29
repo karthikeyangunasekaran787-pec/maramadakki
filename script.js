@@ -225,6 +225,7 @@ busFilterButtons.forEach(button => button.addEventListener('click', () => {
 }));
 window.addEventListener('maramadakki:language-change', applyBusFilters);
 window.addEventListener('maramadakki:supabase-ready', () => setTimeout(applyBusFilters, 500));
+window.addEventListener('maramadakki:bus-schedules-updated', applyBusFilters);
 document.addEventListener('DOMContentLoaded', applyBusFilters);
 
 
