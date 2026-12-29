@@ -73,6 +73,30 @@ jobs:
           }
           if (!adminJs.includes('Choose a future publication date') || !adminJs.includes('hide-after date must be later')) throw new Error('Missing publication date validation');
           NODE
+
+      - name: Validate responsive and accessibility CSS safeguards
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const file of ['styles.css','admin.css']) {
+            const css = fs.readFileSync(file, 'utf8');
+            let depth = 0;
+            for (const char of css) {
+              if (char === '{') depth++;
+              if (char === '}') depth--;
+              if (depth < 0) throw new Error(file + ' has an unmatched closing brace');
+            }
+            if (depth !== 0) throw new Error(file + ' has unbalanced CSS braces');
+            for (const token of ['prefers-reduced-motion: reduce','prefers-contrast: more','focus-visible','orientation: landscape']) {
+              if (!css.includes(token)) throw new Error(file + ' missing responsive/accessibility rule: ' + token);
+            }
+          }
+          const publicCss = fs.readFileSync('styles.css', 'utf8');
+          for (const width of ['max-width: 360px','max-width: 430px','max-width: 768px','min-width: 769px']) {
+            if (!publicCss.includes(width)) throw new Error('Missing public responsive breakpoint: ' + width);
+          }
+          NODE
+
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
       - name: Check required platform files
