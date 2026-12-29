@@ -198,6 +198,22 @@
           />
         </div>
 
+
+          <div class="bus-overview" aria-label="Bus timetable overview">
+            <div class="bus-overview-copy"><span class="bus-eyebrow">LOCAL TRANSPORT</span><strong>Plan your journey from Maramadakki</strong><span>Choose a destination or search for a bus number.</span></div>
+            <div class="bus-overview-stat"><strong id="busRouteCount">—</strong><span>destinations</span></div>
+            <div class="bus-overview-stat"><strong id="busServiceCount">—</strong><span>listed services</span></div>
+          </div>
+          <div class="bus-destination-filters" role="group" aria-label="Filter bus destination">
+            <button type="button" class="bus-filter-chip is-active" data-bus-filter="all" aria-pressed="true">All routes</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="PUDUKKOTTAI" aria-pressed="false">Pudukkottai</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="ARANTHANGI" aria-pressed="false">Aranthangi</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="ALANGUDI" aria-pressed="false">Alangudi</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="KOTHAMANGALAM" aria-pressed="false">Kothamangalam</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="PERAVURANI" aria-pressed="false">Peravurani</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="VADAKADU" aria-pressed="false">Vadakadu</button>
+          </div>
+
         <div id="databaseBusSchedules" class="database-bus-schedules" hidden aria-live="polite"></div>
 
         <div class="bus-destination-group" data-destination="PUDUKKOTTAI">
