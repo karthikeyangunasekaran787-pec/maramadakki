@@ -18,7 +18,6 @@
   "Edit website content": "இணையதள உள்ளடக்கத்தைத் திருத்து",
   "Save changes": "மாற்றங்களைச் சேமி",
   "Origin": "புறப்படும் இடம்",
-  "Destination": "சேருமிடம்",
   "Via stops (comma separated)": "இடைநிறுத்தங்கள் (காற்புள்ளியால் பிரிக்கவும்)",
   "Departure time (HH:MM)": "புறப்படும் நேரம் (HH:MM)",
   "Arrival time (HH:MM; blank if unknown)": "வருகை நேரம் (தெரியாவிட்டால் காலியாக விடவும்)",
