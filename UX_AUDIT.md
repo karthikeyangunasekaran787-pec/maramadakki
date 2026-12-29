@@ -52,7 +52,7 @@ Status key:
 32. **TODO · P1** Translate all admin form labels, validation messages, list actions and confirmation prompts.
 33. **EXISTS · P1** Verify dynamic Tamil news, events, businesses and managed content switch correctly after language changes.
 34. **TODO · P2** Test Tamil font rendering, line wrapping and mixed Tamil/English text on low-cost Android devices.
-35. **TODO · P1** Format dates, times and numbers consistently for Tamil and English locales.
+35. **FIXED — current pass · P1** Format dates, times and numbers consistently for Tamil and English locales.
 36. **TODO · P1** Translate all bus destinations, operator types, service days and empty states.
 37. **TODO · P1** Translate network errors, login failures, upload failures and permission errors.
 38. **EXISTS · P2** Verify language preference persists after refresh, PWA relaunch and navigation to admin/privacy pages.
