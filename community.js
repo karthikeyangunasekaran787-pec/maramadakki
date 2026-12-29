@@ -8,7 +8,7 @@ const byId = (id) => document.getElementById(id);
 const language = () => document.documentElement.lang === 'ta' ? 'ta' : 'en';
 const text = (en, ta) => language() === 'ta' ? ta : en;
 
-function card(title, body, meta, imageUrl, kind = 'community') {
+function card(title, body, meta, imageUrl, kind = 'community', imageAlt = '') {
   const article = document.createElement('article');
   article.className = 'community-card ' + kind;
   if (imageUrl) {
@@ -16,7 +16,7 @@ function card(title, body, meta, imageUrl, kind = 'community') {
       const url = new URL(imageUrl);
       if (url.protocol === 'https:') {
         const image = document.createElement('img');
-        image.src = url.href; image.alt = String(title || 'Village news image'); image.loading = 'lazy'; image.decoding = 'async';
+        image.src = url.href; image.alt = String(imageAlt || title || 'Village news image'); image.loading = 'lazy'; image.decoding = 'async';
         article.appendChild(image);
       }
     } catch (_) {}
@@ -49,7 +49,7 @@ async function loadCommunityContent() {
           language() === 'ta' && item.title_ta ? item.title_ta : item.title,
           language() === 'ta' && item.body_ta ? item.body_ta : item.body,
           published ? text('Published · ', 'வெளியிடப்பட்டது · ') + published : text('Community update', 'சமூகச் செய்தி'),
-          item.image_url, 'news-card'
+          item.image_url, 'news-card', item.image_alt
         ));
       });
     }
@@ -123,7 +123,7 @@ function renderManagedContent(items) {
       const figure = document.createElement('figure');
       const img = document.createElement('img');
       img.src = imageUrl;
-      img.alt = title || text('Village gallery image', 'கிராமப் புகைப்படம்');
+      img.alt = item.image_alt || title || text('Village gallery image', 'கிராமப் புகைப்படம்');
       img.loading = 'lazy';
       figure.appendChild(img);
       if (title) {
@@ -141,7 +141,7 @@ function renderManagedContent(items) {
     if (imageUrl) {
       const img = document.createElement('img');
       img.src = imageUrl;
-      img.alt = title || text('Village content image', 'கிராம உள்ளடக்கப் படம்');
+      img.alt = item.image_alt || title || text('Village content image', 'கிராம உள்ளடக்கப் படம்');
       img.loading = 'lazy';
       article.appendChild(img);
     }
