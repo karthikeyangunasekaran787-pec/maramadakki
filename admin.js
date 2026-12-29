@@ -5,6 +5,8 @@ const supabase = createClient(
   'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv'
 );
 const el = (id) => document.getElementById(id);
+const adminLocale=()=>document.documentElement.lang==='ta'?'ta-IN':'en-IN';
+const formatAdminDate=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString(adminLocale(),{dateStyle:'medium',timeStyle:'short'});};
 const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
 const loginMessage = el('adminLoginMessage');
@@ -155,7 +157,7 @@ async function loadAll() {
   el('adminStatBusinesses').textContent=businesses.length;
   el('adminStatReports').textContent=complaints.length;
 
-  renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+new Date(x.last_seen_at).toLocaleString():'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
+  renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+formatAdminDate(x.last_seen_at):'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
   renderList(
     'scheduleList',
     schedules.filter(x => x.is_active),
@@ -211,7 +213,7 @@ function renderTrips(){
   trips.forEach(trip=>{
     const row=document.createElement('div');row.className='admin-list-row';
     const detail=document.createElement('span');
-    detail.textContent=(trip.buses?.display_name||'Bus')+' · '+(trip.routes?.destination||'Route')+' · '+trip.service_date+' · '+(trip.status||'scheduled');
+    detail.textContent=(trip.buses?.display_name||'Bus')+' · '+(trip.routes?.destination||'Route')+' · '+new Date(trip.service_date+'T00:00:00').toLocaleDateString(adminLocale())+' · '+(trip.status||'scheduled');
     const actions=document.createElement('span');actions.className='admin-row-actions';
     const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',async()=>{
       if(!confirm(label+' this trip?'))return;
@@ -453,10 +455,10 @@ function renderComplaints(){
   complaints.forEach(item=>{
     const row=document.createElement('article');row.className='admin-complaint';
     const heading=document.createElement('h3');heading.textContent=item.reference_code+' · '+item.subject;
-    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied')+' · Submitted '+new Date(item.created_at).toLocaleString();
+    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied')+' · Submitted '+formatAdminDate(item.created_at);
     const contact=document.createElement('p');contact.textContent='Contact (private): '+[item.contact_name,item.contact_phone].filter(Boolean).join(' · ');
     const history=document.createElement('div');history.className='complaint-history';
-    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=new Date(update.created_at).toLocaleString()+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});
+    complaintUpdates.filter(update=>update.complaint_id===item.id).forEach(update=>{const line=document.createElement('p');line.textContent=formatAdminDate(update.created_at)+' · '+update.status+(update.note?' · '+update.note:'');history.appendChild(line);});
     const controls=document.createElement('div');controls.className='admin-row-actions';
     const select=document.createElement('select');
     [['received','Received'],['reviewing','Reviewing'],['in_progress','In progress'],['resolved','Resolved'],['rejected','Rejected']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.appendChild(op);});
@@ -554,11 +556,11 @@ const pushForm=el('pushForm');
 if(pushForm)pushForm.addEventListener('submit',async event=>{
  event.preventDefault();
  const output=el('pushMessage');
- const {data:{session}}=await supabase.auth.getSession();
- if(!session?.access_token){message(output,'Administrator session expired. Please sign in again.','error');return;}
- const payload={topic:el('pushTopic').value,title:el('pushTitle').value.trim(),body:el('pushBody').value.trim(),url:el('pushUrl').value.trim()||'/'};
  const button=pushForm.querySelector('button[type="submit"]');button.disabled=true;
  try{
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session?.access_token)throw new Error('Administrator session expired. Please sign in again.');
+  const payload={topic:el('pushTopic').value,title:el('pushTitle').value.trim(),body:el('pushBody').value.trim(),url:el('pushUrl').value.trim()||'/'};
   const response=await fetch('https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/push-send',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_O_8Vafm12atS38AbjB21Eg_X0QfGOIv','Authorization':'Bearer '+session.access_token},body:JSON.stringify({...payload,title_ta:el('pushTitleTa').value.trim(),body_ta:el('pushBodyTa').value.trim()})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Notification could not be sent.');
@@ -566,3 +568,5 @@ if(pushForm)pushForm.addEventListener('submit',async event=>{
  }catch(error){message(output,error.message||'Notification could not be sent.','error');}
  finally{button.disabled=false;}
 });
+
+window.addEventListener('maramadakki:language-change',()=>{if(dashboard&&!dashboard.hidden)loadAll().catch(error=>message(status,'Could not refresh admin data: '+error.message,'error'));});
