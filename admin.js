@@ -24,12 +24,29 @@ async function uploadVillageImage(file) {
   const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
   if (!allowedTypes.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Image must be 5 MB or smaller.');
-  const extension = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
-  const path = 'uploads/' + new Date().toISOString().slice(0,10) + '/' + crypto.randomUUID() + '.' + extension;
-  const { error } = await supabase.storage.from('village-media').upload(path, file, {
+  let uploadFile=file;
+  if(typeof createImageBitmap==='function'){
+    try{
+      const bitmap=await createImageBitmap(file);
+      const maxDimension=1600;
+      const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext('2d');
+      if(context){
+        context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+        if(compressed)uploadFile=new File([compressed],file.name.replace(/\.[^.]+$/i,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
+      }
+      bitmap.close?.();
+    }catch(compressionError){console.warn('Image compression unavailable; uploading original file.',compressionError);}
+  }
+  const path = 'uploads/' + new Date().toISOString().slice(0,10) + '/' + crypto.randomUUID() + (uploadFile.type==='image/webp'?'.webp':uploadFile.type==='image/png'?'.png':'.jpg');
+  const { error } = await supabase.storage.from('village-media').upload(path, uploadFile, {
     cacheControl: '3600',
     upsert: false,
-    contentType: file.type
+    contentType: uploadFile.type
   });
   if (error) throw error;
   const { data } = supabase.storage.from('village-media').getPublicUrl(path);
