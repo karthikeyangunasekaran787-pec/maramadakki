@@ -2172,3 +2172,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .advertising-actions a{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.community-card{transition:none!important}}
+
+
+/* Clear, touch-friendly bus timetable search and verification notice. */
+.bus-search-label{display:block;margin:0 0 .45rem;font-weight:700;color:var(--text,#17352b)}
+.timetable-verification-notice{margin:.65rem auto;padding:.8rem 1rem;max-width:70rem;border-left:4px solid #b7791f;border-radius:.5rem;background:#fff8e8;color:#5b4218;font-weight:600;line-height:1.55}
