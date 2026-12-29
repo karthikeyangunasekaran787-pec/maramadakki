@@ -27,9 +27,12 @@ async function uploadVillageImage(file) {
   if (!allowedTypes.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Image must be 5 MB or smaller.');
   let uploadFile=file;
+  let qualityWarning='';
   if(typeof createImageBitmap==='function'){
     try{
       const bitmap=await createImageBitmap(file);
+      if(bitmap.width<800||bitmap.height<500)qualityWarning=' The selected image has low pixel dimensions and may look soft when enlarged.';
+      if(Math.max(bitmap.width/bitmap.height,bitmap.height/bitmap.width)>3.5)qualityWarning+=' The image is unusually wide or tall; check its crop.';
       const maxDimension=1600;
       const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
       const canvas=document.createElement('canvas');
@@ -53,7 +56,7 @@ async function uploadVillageImage(file) {
   if (error) throw error;
   const { data } = supabase.storage.from('village-media').getPublicUrl(path);
   if (!data?.publicUrl) throw new Error('Upload completed but the public image URL could not be created.');
-  return data.publicUrl;
+  return {url:data.publicUrl,qualityWarning};
 }
 function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
   const picker = el(fileInputId);
@@ -67,10 +70,10 @@ function wireVillageImageUpload(fileInputId, urlInputId, statusId, previewId) {
     picker.disabled = true;
     if (output) output.textContent = 'Uploading image…';
     try {
-      const url = await uploadVillageImage(file);
-      urlField.value = url;
-      if (preview) { preview.src = url; preview.hidden = false; }
-      if (output) output.textContent = 'Upload complete. Image URL added automatically.';
+      const result = await uploadVillageImage(file);
+      urlField.value = result.url;
+      if (preview) { preview.src = result.url; preview.hidden = false; }
+      if (output) output.textContent = 'Upload complete. Image URL added automatically.' + (result.qualityWarning || '');
       message(status, 'Image uploaded successfully. Save the content form to publish it.', 'success');
     } catch (error) {
       if (output) output.textContent = error.message || 'Image upload failed.';
