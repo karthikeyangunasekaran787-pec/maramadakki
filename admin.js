@@ -9,7 +9,7 @@ const loginPanel = el('adminLoginPanel');
 const dashboard = el('adminDashboard');
 const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
-let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [];
+let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [];
 
 function message(node, text, state = '') {
   node.textContent = text;
@@ -48,7 +48,7 @@ function renderList(id, items, label, deactivate, edit = null) {
   });
 }
 async function loadAll() {
-  const [o,b,r,s,g,t] = await Promise.all([
+  const [o,b,r,s,g,t,n,e,bs,cs] = await Promise.all([
     supabase.from('bus_operators').select('id,name,operator_type,phone,is_active').order('name'),
     supabase.from('buses').select('id,display_name,registration_number,bus_type,operator_id,is_active').order('display_name'),
     supabase.from('routes').select('id,name,origin,destination,via_stops,is_active').order('destination'),
@@ -56,8 +56,8 @@ async function loadAll() {
     supabase.from('gps_devices').select('id,bus_id,label,is_active,last_seen_at,buses(display_name)').order('created_at',{ascending:false}),
     supabase.from('trips').select('id,bus_id,route_id,service_date,scheduled_departure,scheduled_arrival,status,buses(display_name),routes(destination)').order('service_date',{ascending:false}).limit(100)
   ]);
-  for (const result of [o,b,r,s,g,t]) if (result.error) throw result.error;
-  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[];
+  for (const result of [o,b,r,s,g,t,n,e,bs,cs]) if (result.error) throw result.error;
+  operators=o.data||[]; buses=b.data||[]; routes=r.data||[]; schedules=s.data||[]; gpsDevices=g.data||[]; trips=t.data||[]; newsItems=n.data||[]; events=e.data||[]; businesses=bs.data||[]; complaints=cs.data||[];
   el('busOperator').innerHTML = option('', 'Not specified') + operators.filter(x=>x.is_active).map(x=>option(x.id,x.name)).join('');
   el('scheduleRoute').innerHTML = routes.filter(x=>x.is_active).map(x=>option(x.id,x.origin+' → '+x.destination)).join('');
   el('scheduleBus').innerHTML = buses.filter(x=>x.is_active).map(x=>option(x.id,x.display_name)).join('');
@@ -67,7 +67,13 @@ async function loadAll() {
   renderList('operatorList',operators.filter(x=>x.is_active),x=>x.name+' · '+(x.operator_type==='government'?'Government':'Private'),async x=>setActive('bus_operators',x.id,false));
   renderList('busList',buses.filter(x=>x.is_active),x=>x.display_name+(x.registration_number?' · '+x.registration_number:''),async x=>setActive('buses',x.id,false));
   renderList('routeList',routes.filter(x=>x.is_active),x=>x.origin+' → '+x.destination,async x=>setActive('routes',x.id,false));
+
   renderTrips();
+  renderContentList('newsList', newsItems, x => (x.is_published?'Published':'Draft')+' · '+x.title, 'news');
+  renderContentList('eventList', events, x => (x.is_published?'Published':'Draft')+' · '+x.title+' · '+(x.starts_at||'Date not set'), 'events');
+  renderContentList('businessList', businesses, x => (x.is_published?'Published':'Draft')+' · '+x.name+' · '+(x.category||'Uncategorised'), 'businesses');
+  renderComplaints();
+
   renderList('gpsDeviceList',gpsDevices.filter(x=>x.is_active),x=>(x.buses?.display_name||'Bus')+' · '+(x.label||'GPS device')+' · '+(x.last_seen_at?'Last seen '+new Date(x.last_seen_at).toLocaleString():'Not connected yet'),async x=>setActive('gps_devices',x.id,false));
   renderList(
     'scheduleList',
@@ -209,3 +215,80 @@ async function showDashboard(user){
 el('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();dashboard.hidden=true;loginPanel.hidden=false;el('adminPassword').value='';});
 const {data:{session}}=await supabase.auth.getSession();
 if(session) await showDashboard(session.user);
+
+
+function renderContentList(hostId, items, label, table) {
+  const host=el(hostId); if(!host)return; host.replaceChildren();
+  if(!items.length){host.textContent='No records yet.';return;}
+  items.forEach(item=>{
+    const row=document.createElement('div');row.className='admin-list-row';
+    const detail=document.createElement('span');detail.textContent=label(item);
+    const actions=document.createElement('span');actions.className='admin-row-actions';
+    const button=document.createElement('button');button.type='button';button.textContent=item.is_published?'Unpublish':'Publish';
+    button.addEventListener('click',async()=>{
+      const {error}=await supabase.from(table).update({is_published:!item.is_published}).eq('id',item.id);
+      if(error){message(status,error.message,'error');return;}
+      message(status,'Publication status updated.','success');await loadAll();
+    });
+    actions.appendChild(button);row.append(detail,actions);host.appendChild(row);
+  });
+}
+function renderComplaints(){
+  const host=el('complaintList');if(!host)return;host.replaceChildren();
+  if(!complaints.length){host.textContent='No community reports have been submitted.';return;}
+  complaints.forEach(item=>{
+    const row=document.createElement('article');row.className='admin-complaint';
+    const heading=document.createElement('h3');heading.textContent=item.reference_code+' · '+item.subject;
+    const detail=document.createElement('p');detail.textContent=item.category+' · '+item.description+' · '+(item.location_text||'Location not supplied');
+    const contact=document.createElement('p');contact.textContent='Contact (private): '+[item.contact_name,item.contact_phone].filter(Boolean).join(' · ');
+    const controls=document.createElement('div');controls.className='admin-row-actions';
+    const select=document.createElement('select');
+    [['received','Received'],['reviewing','Reviewing'],['in_progress','In progress'],['resolved','Resolved'],['rejected','Rejected']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.appendChild(op);});
+    select.value=item.status;
+    const note=document.createElement('input');note.type='text';note.maxLength=500;note.placeholder='Private admin note / action taken';
+    const save=document.createElement('button');save.type='button';save.textContent='Update status';
+    save.addEventListener('click',async()=>{
+      save.disabled=true;
+      try{
+        const {error}=await supabase.from('complaints').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',item.id);
+        if(error)throw error;
+        const {error:historyError}=await supabase.from('complaint_updates').insert({complaint_id:item.id,status:select.value,note:note.value.trim()||null});
+        if(historyError)throw historyError;
+        message(status,'Complaint updated.','success');await loadAll();
+      }catch(error){message(status,error.message,'error');}
+      finally{save.disabled=false;}
+    });
+    controls.append(select,note,save);row.append(heading,detail,contact,controls);host.appendChild(row);
+  });
+}
+function localDateValue(value){return value?new Date(value).toISOString():null;}
+function wireAdminForm(id, table, build){
+  const form=el(id);if(!form)return;
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    try{
+      const payload=build();
+      const {error}=await supabase.from(table).insert(payload);if(error)throw error;
+      form.reset();message(status,'Saved successfully.','success');await loadAll();
+    }catch(error){message(status,error.message||'Save failed.','error');}
+    finally{button.disabled=false;}
+  });
+}
+wireAdminForm('newsForm','news',()=>({
+  title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
+  body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
+  image_url:el('newsImage').value.trim()||null,is_published:el('newsPublish').checked,
+  published_at:el('newsPublish').checked?new Date().toISOString():null
+}));
+wireAdminForm('eventForm','events',()=>({
+  title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
+  description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
+  venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
+  is_published:el('eventPublish').checked
+}));
+wireAdminForm('businessForm','businesses',()=>({
+  name:el('businessName').value.trim(),name_ta:el('businessNameTa').value.trim(),
+  category:el('businessCategory').value.trim()||null,description:el('businessDescription').value.trim()||null,
+  description_ta:el('businessDescriptionTa').value.trim()||null,address:el('businessAddress').value.trim()||null,
+  phone:el('businessPhone').value.trim()||null,is_published:el('businessPublish').checked
+}));
