@@ -416,9 +416,11 @@ function renderPlatformContent(){
    if((patch.image_url&&!/^https:\/\//i.test(patch.image_url))||(patch.target_url&&!/^https:\/\//i.test(patch.target_url))){message(status,'Media and link URLs must use HTTPS.','error');return;}
    const {error}=await supabase.from('platform_content').update(patch).eq('id',item.id);if(error){message(status,error.message,'error');return;}message(status,'Website content updated.','success');await loadAll();
   });
+  const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='Move up';moveUp.setAttribute('aria-label','Move '+item.title+' up');moveUp.addEventListener('click',async()=>{moveUp.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)-1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveUp.disabled=false;}});
+  const moveDown=document.createElement('button');moveDown.type='button';moveDown.textContent='Move down';moveDown.setAttribute('aria-label','Move '+item.title+' down');moveDown.addEventListener('click',async()=>{moveDown.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)+1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveDown.disabled=false;}});
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{const {error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id);if(error){message(status,error.message,'error');return;}await loadAll();});
   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';remove.addEventListener('click',()=>deleteRecord('platform_content',item.id,item.title));
-  actions.append(edit,toggle,remove);row.append(detail,actions);host.appendChild(row);
+  actions.append(edit,moveUp,moveDown,toggle,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
 wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus', 'newsImagePreview');
