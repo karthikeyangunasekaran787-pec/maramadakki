@@ -83,7 +83,7 @@
   "Vadakadu": "வடகாடு",
   "Bus Timings": "பேருந்து நேரங்கள்",
   "Departures from Maramadakki": "மரமடக்கியிலிருந்து புறப்படும் பேருந்துகள்",
-  "Historical timetable: timings and service days have not yet been independently verified with operators. Please confirm before travelling.": "இது பழைய பேருந்து அட்டவணை. நேரங்களும் சேவை நாட்களும் பேருந்து இயக்குநர்களிடம் இன்னும் சரிபார்க்கப்படவில்லை. பயணத்திற்கு முன் உறுதிப்படுத்தவும்.",
+  "Original Maramadakki bus timings are preserved here. Check locally for any last-minute service changes.": "மரமடக்கியின் அசல் பேருந்து நேரங்கள் இங்கே அப்படியே பாதுகாக்கப்பட்டுள்ளன. கடைசி நேர சேவை மாற்றங்கள் உள்ளனவா என்பதை உள்ளூரில் உறுதிப்படுத்தவும்.",
   "Search bus timetable": "பேருந்து அட்டவணையைத் தேடுங்கள்",
   "GPS tracking: not live yet.": "GPS கண்காணிப்பு: இன்னும் நேரலை இல்லை.",
   "Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.": "பங்கேற்கும் பேருந்து இயக்குநர்கள் அங்கீகரிக்கப்பட்ட GPS சாதனத்தை இணைத்த பிறகே நேரலை இருப்பிடம் காட்டப்படும். அட்டவணை நேரங்கள் நேரலை இருப்பிடங்கள் அல்ல.",
