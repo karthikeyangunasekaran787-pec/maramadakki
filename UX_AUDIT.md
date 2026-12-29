@@ -114,7 +114,7 @@ Status key:
 84. **TODO · P0** Test rate limiting under repeated and concurrent complaint submissions.
 85. **EXISTS · P1** Verify administrator-only notes remain private and every status update has a timestamp.
 86. **TODO · P2** Consider optional evidence uploads with strict file type/size controls and private access.
-87. **TODO · P1** Show a simple public explanation of report statuses and what each status means.
+87. **FIXED — current pass · P1** Show a simple public explanation of report statuses and what each status means.
 88. **FIXED — current pass · P1** Warn users not to submit passwords, identity documents or unnecessary sensitive information.
 89. **FIXED — current pass · P1** Replace the placeholder footer privacy link with a real bilingual privacy page and clarify that uploaded media is in a public bucket.
 90. **TODO · P0** Publish a real retention/deletion policy and follow it operationally; the privacy page must match actual database behavior.
@@ -138,6 +138,7 @@ Status key:
 - Explained that push notifications are optional and permission is requested only after the user presses the enable button; added Tamil translations.
 - Expanded footer navigation with working privacy, contact, about, bus, business and complaint links; clarified the independent community-platform disclaimer.
 - Completed Tamil/English labels for bus destinations, government/private operator types, service-day labels and the main timetable empty states.
+- Added a bilingual public explanation of the community complaint statuses, explicitly distinguishing platform status from official government closure.
 - Added social-sharing metadata and improved asynchronous decoding of community images.
 - Clarified that admin sign-in, database writes, uploads, reports and notifications require a connection when the app is offline.
 - Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
