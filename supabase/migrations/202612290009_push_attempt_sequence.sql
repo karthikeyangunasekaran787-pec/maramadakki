@@ -1,0 +1,1 @@
+grant usage, select on sequence public.push_subscription_attempts_id_seq to service_role;

@@ -4,6 +4,12 @@
     <meta name="google-site-verification" content="q9lXRkS62iebrW94haNFhWAL665NC8xYHuPKDhgSkwE" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#145b42" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Maramadakki" />
+    <link rel="icon" href="hero.jpeg" type="image/jpeg" />
+    <link rel="apple-touch-icon" href="hero.jpeg" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="description" content="community website of MARAMADAKKI Village. Find village news, bus timings, public services, events, and local updates.">
     <meta name="keywords" content="Maramadakki, Maramadakki Village, Maramadakki Tamil Nadu, Maramadakki Community">
     <title>Maramadakki – Village Community</title>
@@ -13,23 +19,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="logo">
         <img src="hero.jpeg" alt="Maramadakki village logo" class="logo-img" loading="lazy" decoding="async" />
         <span class="logo-text">MARAMADAKKI</span>
       </div>
-      <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
-      <nav class="main-nav">
+      <div class="header-tools"><a class="admin-entry" href="admin.html">Admin Login</a><button class="language-toggle" id="languageToggle" data-language-toggle type="button" aria-label="Switch language">தமிழ்</button><button class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="main-nav" aria-expanded="false">☰</button></div>
+      <nav class="main-nav" id="main-nav">
         <a href="#home" data-target="home">🏠 Home</a>
         <a href="#news" data-target="news">📰 News</a>
+        <a href="#events" data-target="events">📅 Events</a>
+        <a href="#businesses" data-target="businesses">🏪 Businesses</a>
+        <a href="#complaints" data-target="complaints">📝 Complaints</a>
         <a href="#about" data-target="about">ℹ️ About</a>
         <a href="#bus" data-target="bus">🕒 Bus Timings</a>
         <a href="#services" data-target="services">🏢 Public Services</a>
+         <a href="#projects" data-target="projects">🏗️ Village Projects</a>
         <a href="#ads" data-target="ads">📣 Advertisements</a>
         <a href="#video" data-target="video">🎥 Village Video</a>
         <a href="#gallery" data-target="gallery">🖼️ Gallery</a>
@@ -37,7 +48,7 @@
       </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section id="home" class="site-section">
         <div class="hero">
           <div class="hero-media" aria-hidden="true">
@@ -58,30 +69,62 @@
             </div>
           </div>
         </div>
+        <div class="app-tools" aria-label="Mobile app and notification settings">
+          <div class="app-tools-intro"><span class="app-tools-icon" aria-hidden="true">🔔</span><div><strong>Stay connected to your village</strong><span>Get important news, event and bus updates on your device.</span></div></div>
+          <div class="app-tools-actions">
+            <button id="installAppButton" type="button">Install Maramadakki App</button>
+            <button id="notificationButton" type="button">Enable notifications</button>
+            <button id="notificationOffButton" type="button" hidden>Turn off notifications</button>
+          </div>
+          <details class="notification-preferences">
+            <summary>Choose the notifications you want</summary>
+            <div class="notification-topics">
+              <label><input type="checkbox" data-push-topic value="news" checked> Village news</label>
+              <label><input type="checkbox" data-push-topic value="events" checked> Events</label>
+              <label><input type="checkbox" data-push-topic value="bus" checked> Bus updates</label>
+              <label><input type="checkbox" data-push-topic value="alerts" checked> Important alerts</label>
+            </div>
+          </details>
+          <p id="appStatus" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="news" class="site-section">
         <div class="section-heading">
           <h2>Village News & Updates</h2>
           <p>Stay informed with latest community announcements</p>
+          <span class="section-kicker">LATEST FROM THE COMMUNITY</span>
         </div>
 
-        <div class="announcements-carousel">
-          <div class="announcement-board">
-            🔔 <strong>Community Alert:</strong> Village Meeting on Nov 15 at 5 PM near the temple. All residents welcome(under testing).
-          </div>
-          <div class="announcement-board announcement-info">
-            📢 <strong>Notice:</strong> School Scholarship applications open till March 31. Merit-based awards for(under testing) 50 students.
-          </div>
-          <div class="announcement-board announcement-warning">
-            ⚠️ <strong>Important:</strong> Water supply maintenance scheduled April 2-3. Make arrangements (under testing)accordingly.
-          </div>
-          <div class="announcement-board announcement-success">
-            ✅ <strong>Update:</strong> New health camp on March 25 at PHC. Free checkups for (under testing)all age groups.
-          </div>
+        <div class="announcements-carousel" aria-live="polite">
+          <div class="announcement-board">No verified announcements have been published yet.</div>
         </div>
       </section>
 
+      <section id="events" class="site-section">
+        <div class="section-heading"><span class="section-kicker">MEET · PARTICIPATE · CELEBRATE</span><h2>Village Events</h2><p>Community programmes and upcoming events</p></div>
+        <div id="publicEvents" class="community-card-grid" aria-live="polite"><p>Loading events…</p></div>
+      </section>
+      <section id="businesses" class="site-section">
+        <div class="section-heading"><span class="section-kicker">SUPPORT LOCAL</span><h2>Local Business Directory</h2><p>Discover shops and services around Maramadakki.</p></div>
+        <label class="directory-search"><span>Search businesses</span><input id="businessSearch" type="search" placeholder="Search by name or category"></label>
+        <div id="publicBusinesses" class="community-card-grid" aria-live="polite"><p>Loading business listings…</p></div>
+      </section>
+      <section id="complaints" class="site-section">
+        <div class="section-heading"><h2>Community Issue Reporting</h2><p>Report a local issue to the platform administrator. This is a community reporting channel, not an official government grievance portal.</p></div>
+        <form id="complaintForm" class="community-form">
+          <label>Issue category<select id="complaintCategory" required><option value="">Choose category</option><option>Roads and streetlights</option><option>Water and drainage</option><option>Waste management</option><option>Public transport</option><option>Public facilities</option><option>Other</option></select></label>
+          <label>Subject<input id="complaintSubject" maxlength="140" required></label>
+          <label>Description<textarea id="complaintDescription" rows="5" maxlength="3000" required></textarea></label>
+          <label>Location / landmark (optional)<input id="complaintLocation" maxlength="240"></label>
+          <label>Your name (optional)<input id="complaintName" maxlength="100"></label>
+          <label>Phone (optional)<input id="complaintPhone" type="tel" maxlength="30" autocomplete="tel"></label>
+          <label class="consent-line"><input id="complaintConsent" type="checkbox" required> I agree to share this information with the platform administrator for follow-up.</label>
+          <label class="visually-hidden" aria-hidden="true">Leave this field empty<input id="complaintWebsite" tabindex="-1" autocomplete="off"></label>
+          <button type="submit">Submit issue</button><p id="complaintMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="privacy-note">Please do not submit emergencies, passwords, identity documents, or sensitive personal information. Your contact details are private to the administrator and are not shown publicly.</p>
+      </section>
       <section id="about" class="site-section">
         <div class="section-heading">
           <h2>About Maramadakki</h2>
@@ -142,18 +185,41 @@
       <section id="bus" class="site-section">
         <div class="section-heading">
           <h2>Bus Timings</h2>
-          <p>Departures from Maramadakki</p>
-          <p>Bus timings may vary depending on availability</p>
+          <p>Find your bus from Maramadakki</p>
+          <p class="timetable-verification-notice">Historical timetable: timings and service days have not yet been independently verified with operators. Please confirm before travelling.</p>
+          <div class="tracking-notice" role="status"><strong>GPS tracking: not live yet.</strong> Live locations will appear only after participating bus operators connect an authorised GPS device. Timetable entries are not live vehicle locations.</div>
+          <div id="liveBusTracking" class="live-bus-tracking" aria-live="polite"><p>No live bus positions are available yet.</p></div>
+          <p id="supabaseConnectionStatus" class="database-status" role="status" aria-live="polite">Database: checking connection…</p>
         </div>
 
         <div class="bus-search-container">
+          <label class="bus-search-label" for="busSearch">Search bus timetable</label>
           <input
-            type="text"
+            type="search"
             id="busSearch"
-            placeholder="🔍 Search by destination or bus name..."
+            aria-label="Search bus timetable by destination, via stop or bus name"
+            placeholder="Search destination, bus number or via stop..."
             class="bus-search-input"
           />
         </div>
+
+
+          <div class="bus-overview" aria-label="Bus timetable overview">
+            <div class="bus-overview-copy"><span class="bus-eyebrow">LOCAL TRANSPORT</span><strong>Where would you like to go?</strong><span>Choose your destination, then compare available departures.</span></div>
+            <div class="bus-overview-stat"><strong id="busRouteCount">—</strong><span>destinations</span></div>
+            <div class="bus-overview-stat"><strong id="busServiceCount">—</strong><span>listed services</span></div>
+          </div>
+          <div class="bus-destination-filters" role="group" aria-label="Choose your bus destination">
+            <button type="button" class="bus-filter-chip is-active" data-bus-filter="all" aria-pressed="true">All routes</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="PUDUKKOTTAI" aria-pressed="false">Pudukkottai</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="ARANTHANGI" aria-pressed="false">Aranthangi</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="ALANGUDI" aria-pressed="false">Alangudi</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="KOTHAMANGALAM" aria-pressed="false">Kothamangalam</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="PERAVURANI" aria-pressed="false">Peravurani</button>
+            <button type="button" class="bus-filter-chip" data-bus-filter="VADAKADU" aria-pressed="false">Vadakadu</button>
+          </div>
+
+        <div id="databaseBusSchedules" class="database-bus-schedules" hidden aria-live="polite"></div>
 
         <div class="bus-destination-group" data-destination="PUDUKKOTTAI">
           <h3 class="destination-title">MARAMADAKKI To PUDUKKOTTAI</h3>
@@ -191,7 +257,6 @@
                   <td>8:00 AM</td>
                   <td>ALANGUDI</td>
                   <td>PUDUKKOTTAI</td>
-                </tr>
                 </tr>
                 <tr data-bus-name="ORDINARY BUS" data-destination="PUDUKKOTTAI">
                   <td>ORDINARY BUS</td>
@@ -439,7 +504,6 @@
                   <td>8:00 AM</td>
                   <td>-</td>
                   <td>ALANGUDI</td>
-                </tr>
                 </tr>
                 <tr data-bus-name="ORDINARY BUS" data-destination="ALANGUDI">
                   <td>ORDINARY BUS</td>
@@ -703,149 +767,50 @@
         <div class="section-heading">
           <h2>Public Services</h2>
           <p>Schools, healthcare, civic offices & more</p>
+          <span class="section-kicker">ESSENTIALS AROUND THE VILLAGE</span>
         </div>
-        <div class="services-grid">
-          <article class="service-card">
-            <div class="service-icon">🎓</div>
-            <h3>Govt Elementary School</h3>
-            <p class="service-category">Education</p>
-            <p class="service-description">Quality primary education for children .</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> Near weekly market, maramadakki</div>
-              <div><strong>🕐 Hours:</strong> 9 AM – 4 PM, Mon–Fri</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">📚</div>
-            <h3>GOVT HR SEC SCHOOL-MARAMADAKKI</h3>
-            <p class="service-category">Education</p>
-            <p class="service-description">High school serving grades 6–12, with ENGLISH & TAMIL MEDIUM .</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> near PRIMARY HOSPITAL maramadakki</div>
-              <div><strong>🕐 Hours:</strong> 9 AM – 4 PM, Mon–Fri</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">⚕️</div>
-            <h3>Primary Health Center</h3>
-            <p class="service-category">Healthcare</p>
-            <p class="service-description">24/7 emergency care ,ambulance available.</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> near GHSS</div>
-              <div><strong>🕐 Hours:</strong> 24/7 (24 hours)</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">🌿</div>
-            <h3>Bank</h3>
-            <p class="service-category">Banking</p>
-            <p class="service-description">banking servises.</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> opposite to shiva temple</div>
-              <div><strong>🕐 Hours:</strong> -</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">🏛️</div>
-            <h3>Panchayat Office</h3>
-            <p class="service-category">Administration</p>
-            <p class="service-description">Local governance, land records, and civic matters.</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> near bus stand</div>
-              <div><strong>🕐 Hours:</strong> 10 AM – 1.00 PM, (may vary)</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">💼</div>
-            <h3>VAO Office</h3>
-            <p class="service-category">Administration</p>
-            <p class="service-description">Village Administrative Officer for certificates & permissions.</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong> -</div>
-              <div><strong>📍 Location:</strong> near weekly market, maramadakki</div>
-              <div><strong>🕐 Hours:</strong> 10 AM – 4 PM, Mon–Sat(may vary)</div>
-            </div>
-          </article>
-
-          <article class="service-card">
-            <div class="service-icon">📬</div>
-            <h3>Maramadakki Post Office</h3>
-            <p class="service-category">Mail & Banking</p>
-            <p class="service-description">Postal services, banking, and parcel delivery.</p>
-            <div class="service-details">
-              <div><strong>📞 Contact:</strong>-</div>
-              <div><strong>📍 Location:</strong> Near weekly market, maramadakki</div>
-              <div><strong>🕐 Hours:</strong> 9:30 AM – 5 PM, Mon–Sat(may vary)</div>
-            </div>
-          </article>
-        </div>
+        <div id="managedServices" class="services-grid" aria-live="polite"></div>
       </section>
 
       <section id="ads" class="site-section">
-        <!-- section heading removed to prioritize poster visuals -->
-
-        <!-- Poster-first layout: main poster carousel plus a small grid of quick ads -->
-        <div class="poster-area">
-          <div class="poster-carousel" aria-roledescription="carousel">
-            <button class="poster-prev" aria-label="Previous poster">‹</button>
-            <div class="poster-track">
-              <!-- Edit these <img> src values to update posters. Prefer portrait posters (4:5 or 3:4). -->
-              <figure class="poster-slide">
-                <img src="hero.jpeg" alt="Community festival poster" loading="lazy" decoding="async" />
-                <figcaption>Festival: Community Gathering</figcaption>
-              </figure>
-              <figure class="poster-slide">
-                <img src="villback.png" alt="Local market poster" loading="lazy" decoding="async" />
-                <figcaption>Weekly Market — Fresh Produce</figcaption>
-              </figure>
-              <figure class="poster-slide">
-                <img src="instag.jpeg" alt="Health camp poster" loading="lazy" decoding="async" />
-                <figcaption>Free Health Screening</figcaption>
-              </figure>
-            </div>
-            <button class="poster-next" aria-label="Next poster">›</button>
-            <div class="poster-dots" role="tablist" aria-label="Poster navigation"></div>
-          </div>
-
-          <aside class="poster-quick-grid">
-            <article class="ad-card small-card ad-contact-card">
-              <div class="ad-badge">Advertise</div>
-              <h4>Advertise With Us</h4>
-              <p>Send poster images or booking requests via email or Instagram.</p>
-              <div class="ad-contact-actions">
-                <a class="ad-contact-btn" href="mailto:hopefullhero07@gmail.com">Email Us</a>
-                <a class="ad-contact-btn instagram" href="https://www.instagram.com/maramadakki_village" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <div class="section-heading">
+          <span class="section-kicker">LOCAL BUSINESS · COMMUNITY PROMOTION</span>
+          <h2>Advertise in Maramadakki</h2>
+          <p>Help residents discover local shops, services and community initiatives.</p>
+        </div>
+        <div class="advertising-layout">
+          <div class="advertising-feature">
+            <div class="advertising-feature-mark" aria-hidden="true">📣</div>
+            <div>
+              <span class="advertising-label">FOR LOCAL BUSINESSES</span>
+              <h3>Put your business in the village spotlight.</h3>
+              <p>Share your business name, offer, event or poster with the Maramadakki community. Send your details to the administrator for review.</p>
+              <div class="advertising-actions">
+                <a class="advertising-primary" href="mailto:hopefullhero07@gmail.com?subject=Maramadakki%20advertising%20enquiry">Request an advertisement</a>
+                <a class="advertising-secondary" href="https://www.instagram.com/maramadakki_village" target="_blank" rel="noopener noreferrer">Instagram</a>
               </div>
-            </article>
+            </div>
+          </div>
+          <aside class="advertising-info">
+            <span class="advertising-label">HOW IT WORKS</span>
+            <ol>
+              <li><span>01</span><div><strong>Send your details</strong><small>Business name, poster and contact information.</small></div></li>
+              <li><span>02</span><div><strong>Administrator review</strong><small>Content is checked before it is published.</small></div></li>
+              <li><span>03</span><div><strong>Reach local people</strong><small>Approved promotions appear on this page.</small></div></li>
+            </ol>
+            <p class="advertising-note">Publication is subject to administrator approval. No paid placement is implied.</p>
           </aside>
         </div>
-      </section>
+              <div id="managedAdvertisements" class="community-card-grid" aria-live="polite"></div>
+</section>
+
 
       <section id="video" class="site-section">
         <div class="section-heading">
           <h2>Village Stories</h2>
           <p>Watch scenes from the fields</p>
         </div>
-
-
-
-        <div class="video-embed">
-          <iframe width="560" height="315" loading="lazy" src="https://www.youtube.com/embed/UmKTKFrmbaA?si=NDI8TItW_-O0Nr-S" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-
-        <div class="video-embed">
-          <iframe width="560" height="315" loading="lazy" src="https://www.youtube.com/embed/9Fi-BbrdAfY?si=MgrYK_WdcA4o7gl4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
+        <div id="managedVideos" class="community-card-grid" aria-live="polite"></div>
       </section>
 
       <section id="gallery" class="site-section">
@@ -853,37 +818,10 @@
           <h2>Gallery</h2>
           <p>Send the village photos to our email or instagram page for uploading...</p>
         </div>
-        <div class="gallery-grid">
-          <figure>
-            <img
-              src="https://th.bing.com/th/id/OIP.YTUqeX8a7_oF4CVx84yeAAHaFj?w=249&h=187&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
-              alt="Fields at dawn"
-              loading="lazy" decoding="async"
-            />
-          </figure>
-          <figure>
-            <img
-              src="https://th.bing.com/th/id/OIP.X5LgNRM4nCniEO5eQRW1sQAAAA?w=115&h=182&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
-              alt="Village streets"
-              loading="lazy" decoding="async"
-            />
-          </figure>
-          <figure>
-            <img
-              src="https://th.bing.com/th/id/OIP.X5LgNRM4nCniEO5eQRW1sQAAAA?w=115&h=182&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
-              alt="Temple celebrations"
-              loading="lazy" decoding="async"
-            />
-          </figure>
-          <figure>
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjfBXNIy41i4_5t3F4No5t8PeBpRwVxNdIhg&s"
-              alt="Paddy fields"
-              loading="lazy" decoding="async"
-            />
-          </figure>
-        </div>
+        <div id="managedGallery" class="gallery-grid" aria-live="polite"></div>
       </section>
+
+      <section id="projects" class="site-section"><div class="section-heading"><span class="section-kicker">BUILDING OUR COMMUNITY</span><h2>Village Development Projects</h2><p>Updates on local development initiatives.</p></div><div id="managedProjects" class="community-card-grid" aria-live="polite"></div></section>
 
       <section id="contact" class="site-section">
         <div class="section-heading">
@@ -958,15 +896,20 @@
           <a href="#home" data-target="home">Home</a>
           <a href="#about" data-target="about">About</a>
           <a href="#contact" data-target="contact">Contact</a>
+          <a href="admin.html">Admin</a>
         </nav>
         <p class="footer-note">
           Built by the karthikeyan
-          &mdash; <a href="#">Privacy Policy</a>
+          &mdash; <a href="privacy.html">Privacy Policy</a>
         </p>
       </div>
     </footer>
 
     <script src="script.js"></script>
+    <script src="i18n.js"></script>
+    <script type="module" src="supabase-client.js"></script>
+    <script type="module" src="community.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>
 

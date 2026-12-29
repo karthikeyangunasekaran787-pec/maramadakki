@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145b42">
+  <title>Maramadakki Admin</title>
+  <link rel="icon" href="hero.jpeg" type="image/jpeg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div class="admin-brand"><img src="hero.jpeg" alt="Maramadakki original logo"><div><p class="admin-eyebrow">MARAMADAKKI PLATFORM</p><h1>Administrator</h1><p>Manage bus routes, operators and published timings.</p></div></div>
+      <div class="admin-header-actions"><button type="button" data-language-toggle>தமிழ்</button><a href="index.html">← Back to website</a></div>
+    </header>
+
+    <section id="adminLoginPanel" class="admin-panel">
+      <h2>Secure administrator sign in</h2>
+      <p>Only the authorised platform administrator can sign in. Public registration is disabled.</p>
+      <form id="adminLoginForm" class="admin-form">
+        <label>Email<input id="adminEmail" type="email" autocomplete="username" required></label>
+        <label>Password<div class="admin-password-wrap"><input id="adminPassword" type="password" autocomplete="current-password" required><button id="toggleAdminPassword" class="password-toggle" type="button" aria-controls="adminPassword" aria-pressed="false">Show</button></div></label><p class="admin-security-hint">Secure sign-in. Public registration is disabled.</p>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="adminLoginMessage" class="admin-message" role="status"></p>
+    </section>
+
+    <section id="adminDashboard" hidden>
+      <div class="admin-overview"><div><span class="admin-eyebrow">CONTROL CENTRE</span><h2>Village management</h2><p>Manage transport, public content, community reports and notifications.</p></div><div class="admin-stats" aria-live="polite"><div><strong id="adminStatNews">0</strong><span>News</span></div><div><strong id="adminStatEvents">0</strong><span>Events</span></div><div><strong id="adminStatBusinesses">0</strong><span>Businesses</span></div><div><strong id="adminStatReports">0</strong><span>Reports</span></div></div></div>
+      <nav class="admin-nav" aria-label="Admin sections"><a href="#admin-content">Content</a><a href="#admin-transport">Transport</a><a href="#admin-community">Community</a><a href="#admin-notifications">Notifications</a><a href="#admin-extra-content">More sections</a></nav>
+      <div class="admin-toolbar"><p id="adminIdentity"></p><button id="adminSignOut" class="secondary-button" type="button">Sign out</button></div>
+      <p id="adminStatus" class="admin-message admin-live-status" role="status" aria-live="polite"></p><p class="admin-delete-note">Permanent deletion cannot be undone. Related records may prevent deletion.</p>
+
+      <section class="admin-panel" id="admin-transport">
+        <h2>Bus operators</h2>
+        <form id="operatorForm" class="admin-form admin-grid">
+          <label>Operator name<input id="operatorName" required maxlength="120" placeholder="e.g. Tamil Nadu State Transport"></label>
+          <label>Operator type<select id="operatorType" required><option value="government">Government</option><option value="private">Private</option></select></label>
+          <label>Phone (optional)<input id="operatorPhone" type="tel" maxlength="30"></label>
+          <button type="submit">Add operator</button>
+        </form>
+        <div id="operatorList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Buses</h2>
+        <form id="busForm" class="admin-form admin-grid">
+          <label>Bus name / number<input id="busName" required maxlength="100" placeholder="e.g. 3 or A7"></label>
+          <label>Operator<select id="busOperator"><option value="">Not specified</option></select></label>
+          <label>Registration number (optional)<input id="busRegistration" maxlength="30"></label>
+          <label>Bus type (optional)<input id="busType" maxlength="60" placeholder="Ordinary / Express"></label>
+          <button type="submit">Add bus</button>
+        </form>
+        <div id="busList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Routes</h2>
+        <form id="routeForm" class="admin-form admin-grid">
+          <label>Origin<input id="routeOrigin" value="Maramadakki" required maxlength="100"></label>
+          <label>Destination<input id="routeDestination" required maxlength="100"></label>
+          <label>Via stops (comma separated)<input id="routeVia" maxlength="500" placeholder="Alangudi, ..."></label>
+          <button type="submit">Add route</button>
+        </form>
+        <div id="routeList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Daily bus trips</h2>
+        <p>Create a trip and start it when the bus departs. GPS updates are accepted only for a running trip assigned to that bus.</p>
+        <form id="tripForm" class="admin-form admin-grid">
+          <label>Bus<select id="tripBus" required></select></label>
+          <label>Route<select id="tripRoute" required></select></label>
+          <label>Service date<input id="tripDate" type="date" required></label>
+          <label>Scheduled departure<input id="tripDeparture" type="time"></label>
+          <label>Scheduled arrival<input id="tripArrival" type="time"></label>
+          <button type="submit">Create trip</button>
+        </form>
+        <div id="tripList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>GPS device registration</h2>
+        <p>Register an authorised phone or GPS unit for a bus. The device token is shown once; copy it securely into the approved driver app. Never share it publicly.</p>
+        <form id="gpsDeviceForm" class="admin-form admin-grid">
+          <label>Bus<select id="gpsDeviceBus" required></select></label>
+          <label>Device label (optional)<input id="gpsDeviceLabel" maxlength="120" placeholder="e.g. Bus 3 driver phone"></label>
+          <button type="submit">Create secure device token</button>
+        </form>
+        <div id="gpsTokenPanel" class="admin-message" hidden>
+          <strong>Copy this token now. It cannot be displayed again.</strong>
+          <code id="gpsTokenValue"></code>
+          <button id="copyGpsToken" type="button" class="secondary-button">Copy token</button>
+        </div>
+        <div id="gpsDeviceList" class="admin-list"></div>
+        <p>GPS endpoint: <code>https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/gps-ingest</code></p>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Bus timetable</h2>
+        <p>Add a departure to an existing route. The days selection defaults to every day.</p>
+        <form id="scheduleForm" class="admin-form admin-grid">
+          <label>Route<select id="scheduleRoute" required></select></label>
+          <label>Bus<select id="scheduleBus" required></select></label>
+          <label>Departure time<input id="scheduleDeparture" type="time" required></label>
+          <label>Arrival time (optional)<input id="scheduleArrival" type="time"></label>
+          <label>Via / service note<input id="scheduleLabel" maxlength="500" placeholder="Optional route details"></label>
+          <fieldset class="admin-days"><legend>Service days</legend>
+            <label><input type="checkbox" value="1" checked>Mon</label><label><input type="checkbox" value="2" checked>Tue</label>
+            <label><input type="checkbox" value="3" checked>Wed</label><label><input type="checkbox" value="4" checked>Thu</label>
+            <label><input type="checkbox" value="5" checked>Fri</label><label><input type="checkbox" value="6" checked>Sat</label>
+            <label><input type="checkbox" value="0" checked>Sun</label>
+          </fieldset>
+          <button type="submit">Add timetable entry</button>
+        </form>
+        <div id="scheduleList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel" id="admin-content">
+        <h2>News and announcements</h2>
+        <form id="newsForm" class="admin-form admin-grid">
+          <label>Title (English)<input id="newsTitle" maxlength="180" required></label>
+          <label>Title (Tamil)<input id="newsTitleTa" maxlength="180" required></label>
+          <label>News content (English)<textarea id="newsBody" maxlength="5000" required></textarea></label>
+          <label>News content (Tamil)<textarea id="newsBodyTa" maxlength="5000" required></textarea></label>
+          <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="Uploaded image link appears here"></label><label>Upload news image<input id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="newsImageUploadStatus"><small id="newsImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small><img id="newsImagePreview" class="admin-upload-preview" alt="News image preview" hidden></label>
+          <label><input id="newsPublish" type="checkbox"> Publish immediately</label>
+          <label><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
+          <button type="submit">Save news</button>
+        </form>
+        <div id="newsList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Events</h2>
+        <form id="eventForm" class="admin-form admin-grid">
+          <label>Event title (English)<input id="eventTitle" maxlength="180" required></label>
+          <label>Event title (Tamil)<input id="eventTitleTa" maxlength="180" required></label>
+          <label>Description (English)<textarea id="eventDescription" maxlength="4000"></textarea></label>
+          <label>Description (Tamil)<textarea id="eventDescriptionTa" maxlength="4000"></textarea></label>
+          <label>Venue<input id="eventVenue" maxlength="240"></label>
+          <label>Starts at<input id="eventStarts" type="datetime-local"></label>
+          <label>Ends at<input id="eventEnds" type="datetime-local"></label>
+          <label><input id="eventPublish" type="checkbox"> Publish immediately</label>
+          <label><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
+          <button type="submit">Save event</button>
+        </form>
+        <div id="eventList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Local business directory</h2>
+        <form id="businessForm" class="admin-form admin-grid">
+          <label>Business name (English)<input id="businessName" maxlength="180" required></label>
+          <label>Business name (Tamil)<input id="businessNameTa" maxlength="180" required></label>
+          <label>Category<input id="businessCategory" maxlength="100" placeholder="Shop, service, food…"></label>
+          <label>Description (English)<textarea id="businessDescription" maxlength="3000"></textarea></label>
+          <label>Description (Tamil)<textarea id="businessDescriptionTa" maxlength="3000"></textarea></label>
+          <label>Address / landmark<input id="businessAddress" maxlength="300"></label>
+          <label>Phone (only with owner permission)<input id="businessPhone" type="tel" maxlength="30"></label>
+          <label><input id="businessPublish" type="checkbox"> Publish listing (confirm owner consent)</label>
+          <button type="submit">Save business</button>
+        </form>
+        <div id="businessList" class="admin-list"></div>
+      </section>
+
+
+      <section class="admin-panel" id="admin-extra-content">
+        <h2>Manage the remaining website sections</h2><p>Add and manage advertisements, public services, gallery photos, village videos and development projects. Only published items appear publicly.</p>
+        <form id="platformContentForm" class="admin-form admin-grid">
+          <label>Section<select id="platformContentType" required><option value="advertisement">Advertisement</option><option value="service">Public service</option><option value="gallery">Gallery photo</option><option value="video">Village video</option><option value="project">Village development project</option></select></label>
+          <label>Title (English)<input id="platformContentTitle" maxlength="180" required></label><label>Title (Tamil)<input id="platformContentTitleTa" maxlength="180"></label>
+          <label>Description (English)<textarea id="platformContentDescription" maxlength="3000"></textarea></label><label>Description (Tamil)<textarea id="platformContentDescriptionTa" maxlength="3000"></textarea></label>
+          <label>Category / label<input id="platformContentCategory" maxlength="100"></label><label>Image URL (HTTPS)<input id="platformContentImage" type="url" placeholder="Uploaded image link appears here"></label><label>Upload image directly<input id="platformContentImageFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="platformContentImageUploadStatus"><small id="platformContentImageUploadStatus">Choose JPG, PNG or WebP · Maximum 5 MB</small><img id="platformContentImagePreview" class="admin-upload-preview" alt="Content image preview" hidden></label><label>Link URL (HTTPS)<input id="platformContentTarget" type="url" placeholder="https://…"></label><label>Location / venue<input id="platformContentLocation" maxlength="240"></label><label>Display order<input id="platformContentOrder" type="number" min="0" max="9999" value="0"></label><label><input id="platformContentPublish" type="checkbox"> Publish on website</label><button type="submit">Add website content</button>
+        </form><div class="admin-list" id="platformContentList"></div>
+      </section>\n      <section class="admin-panel" id="admin-notifications">
+        <h2>Push notifications to app users</h2>
+        <p>Send a village update to users who have enabled notifications and selected this category. Do not send sensitive personal information.</p>
+        <form id="pushForm" class="admin-form admin-grid">
+          <label>Notification category<select id="pushTopic" required><option value="news">Village news</option><option value="events">Events</option><option value="bus">Bus updates</option><option value="alerts">Important alerts</option></select></label>
+          <label>Title (English)<input id="pushTitle" maxlength="100" required></label>
+          <label>Title (Tamil)<input id="pushTitleTa" maxlength="100"></label>
+          <label>Message (English)<textarea id="pushBody" maxlength="240" required></textarea></label>
+          <label>Message (Tamil)<textarea id="pushBodyTa" maxlength="240"></textarea></label>
+          <label>Open this page after tapping (site path)<input id="pushUrl" maxlength="200" value="/"></label>
+          <button type="submit">Send notification</button>
+        </form>
+        <p id="pushMessage" class="admin-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="admin-panel" id="admin-community">
+        <h2>Community issue reports</h2>
+        <p>Contact information is private and visible only in this administrator dashboard.</p>
+        <div id="complaintList" class="admin-list"></div>
+      </section>
+    </section>
+  </main>
+  <script src="i18n.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

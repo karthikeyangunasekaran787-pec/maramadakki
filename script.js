@@ -5,8 +5,16 @@ const exploreBtn = document.querySelector('.explore-btn');
 const logoEl = document.querySelector('.logo');
 if (logoEl) {
   logoEl.style.cursor = 'pointer';
-  logoEl.addEventListener('click', () => {
-    setActiveSection('home');
+  logoEl.setAttribute('role', 'link');
+  logoEl.setAttribute('tabindex', '0');
+  logoEl.setAttribute('aria-label', 'Maramadakki home');
+  const goHome = () => navigateToSection('home');
+  logoEl.addEventListener('click', goHome);
+  logoEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      goHome();
+    }
   });
 }
 
@@ -23,13 +31,27 @@ const setActiveSection = (targetId) => {
   });
 };
 
+const navigateToSection = (targetId) => {
+  if (!sections.some((section) => section.id === targetId)) return;
+  setActiveSection(targetId);
+  if (window.location.hash !== `#${targetId}`) {
+    window.history.pushState(null, '', `#${targetId}`);
+  }
+};
+
 navLinks.forEach((link) => {
   link.addEventListener('click', (event) => {
+    const href = link.getAttribute('href') || '';
+    const targetId = link.dataset.target || (href.startsWith('#') ? href.slice(1) : '');
+    // Only intercept in-page navigation. Keep normal links such as admin.html working.
+    if (!targetId || !document.getElementById(targetId)) return;
     event.preventDefault();
-    const targetId = link.dataset.target || link.getAttribute('href')?.substring(1);
-    if (targetId) {
-      setActiveSection(targetId);
+    setActiveSection(targetId);
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.pushState(null, '', `#${targetId}`);
     }
+    const activeLink = document.querySelector(`.main-nav a[data-target="${targetId}"]`);
+    activeLink?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   });
 });
 
@@ -39,7 +61,7 @@ heroActionBtns.forEach((btn) => {
     event.preventDefault();
     const targetId = btn.dataset.target || btn.getAttribute('href')?.substring(1);
     if (targetId) {
-      setActiveSection(targetId);
+      navigateToSection(targetId);
     }
   });
 });
@@ -116,13 +138,21 @@ if (menuToggle && mainNav) {
 }
 
 if (exploreBtn) {
-  exploreBtn.addEventListener('click', () => setActiveSection(exploreBtn.dataset.target || 'news'));
+  exploreBtn.addEventListener('click', () => navigateToSection(exploreBtn.dataset.target || 'news'));
 }
 
 // show main content as soon as DOM is ready (faster than waiting for all resources)
-document.addEventListener('DOMContentLoaded', () => {
-  setActiveSection('home');
-});
+function showSectionFromLocation() {
+  const requestedId = window.location.hash.replace(/^#/, '');
+  const targetId = requestedId && sections.some(section => section.id === requestedId)
+    ? requestedId
+    : 'home';
+  setActiveSection(targetId);
+}
+
+document.addEventListener('DOMContentLoaded', showSectionFromLocation);
+window.addEventListener('popstate', showSectionFromLocation);
+window.addEventListener('hashchange', showSectionFromLocation);
 
 // keep adding a `loaded` class after full load for subtle fade-in effects
 window.addEventListener('load', () => {
@@ -131,62 +161,73 @@ window.addEventListener('load', () => {
   }, 200);
 });
 
-// Bus Search Functionality
+// Bus timetable filters: work with both the legacy timetable and database-backed routes.
 const busSearch = document.getElementById('busSearch');
-const busDestinationGroups = document.querySelectorAll('.bus-destination-group');
-const busRows = document.querySelectorAll('.bus-destination-group tbody tr');
-
-if (busSearch) {
-  busSearch.addEventListener('input', (e) => {
-    const searchTerm = e.target.value.toLowerCase().trim();
-    
-    if (searchTerm === '') {
-      // Show all groups and rows when search is empty
-      busDestinationGroups.forEach((group) => {
-        group.classList.remove('hidden');
-      });
-      busRows.forEach((row) => {
-        row.classList.remove('hidden');
-      });
+const busFilterButtons = Array.from(document.querySelectorAll('[data-bus-filter]'));
+let activeBusDestination = 'all';
+function applyBusFilters() {
+  const term = (busSearch?.value || '').trim().toLocaleLowerCase();
+  const groups = Array.from(document.querySelectorAll('.bus-destination-group'));
+  let visibleGroups = 0;
+  let visibleServices = 0;
+  const databaseHost = document.getElementById('databaseBusSchedules');
+  const databaseHasRoutes = Boolean(databaseHost && !databaseHost.hidden && databaseHost.querySelector('.database-route-group'));
+  groups.forEach(group => {
+    const isLegacyFallback = !group.classList.contains('database-route-group');
+    if (databaseHasRoutes && isLegacyFallback) {
+      group.hidden = true;
+      group.classList.add('hidden');
       return;
     }
-
-    // Search by destination or bus name
-    busDestinationGroups.forEach((group) => {
-      const destination = group.dataset.destination;
-      const destinationTitle = group.querySelector('.destination-title').textContent.toLowerCase();
-      let hasVisibleRows = false;
-
-      // Check if search matches destination
-      const matchesDestination = destination.includes(searchTerm) || 
-                                 destinationTitle.includes(searchTerm);
-
-      // Filter rows within this group
-      const rowsInGroup = group.querySelectorAll('tbody tr');
-      rowsInGroup.forEach((row) => {
-        const busName = row.dataset.busName.toLowerCase();
-        const rowText = row.textContent.toLowerCase();
-        
-        const matchesBusName = busName.includes(searchTerm);
-        const matchesRow = rowText.includes(searchTerm);
-
-        if (matchesDestination || matchesBusName || matchesRow) {
-          row.classList.remove('hidden');
-          hasVisibleRows = true;
-        } else {
-          row.classList.add('hidden');
-        }
-      });
-
-      // Show/hide the entire destination group
-      if (hasVisibleRows || matchesDestination) {
-        group.classList.remove('hidden');
-      } else {
-        group.classList.add('hidden');
-      }
+    const destination = (group.dataset.destination || '').trim().toLocaleUpperCase();
+    const title = (group.querySelector('.destination-title')?.textContent || '').toLocaleLowerCase();
+    const destinationMatches = activeBusDestination === 'all' || destination === activeBusDestination;
+    let rowsVisible = 0;
+    group.querySelectorAll('tbody tr').forEach(row => {
+      const searchable = [row.dataset.busName || '', row.textContent || ''].join(' ').toLocaleLowerCase();
+      const matches = !term || title.includes(term) || destination.toLocaleLowerCase().includes(term) || searchable.includes(term);
+      row.hidden = !matches;
+      row.classList.toggle('hidden', !matches);
+      if (matches) rowsVisible++;
     });
+    const hasRows = group.querySelectorAll('tbody tr').length > 0;
+    const matches = destinationMatches && (!term || title.includes(term) || rowsVisible > 0 || !hasRows);
+    group.hidden = !matches;
+    group.classList.toggle('hidden', !matches);
+    if (matches) visibleGroups++;
+    visibleServices += matches ? rowsVisible : 0;
   });
+  const routeCount = document.getElementById('busRouteCount');
+  const serviceCount = document.getElementById('busServiceCount');
+  if (routeCount) routeCount.textContent = String(visibleGroups);
+  if (serviceCount) serviceCount.textContent = String(visibleServices);
+  busFilterButtons.forEach(button => {
+    const selected = button.dataset.busFilter === activeBusDestination;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  let empty = document.getElementById('busNoResults');
+  if (!visibleGroups && groups.length) {
+    if (!empty) {
+      empty = document.createElement('p');
+      empty.id = 'busNoResults';
+      empty.className = 'bus-no-results';
+      empty.setAttribute('role', 'status');
+      document.getElementById('databaseBusSchedules')?.after(empty);
+    }
+    if (empty) empty.textContent = document.documentElement.lang === 'ta' ? 'இந்தத் தேடலுக்கு பேருந்துகள் கிடைக்கவில்லை.' : 'No buses match this search. Try another destination or bus number.';
+  } else if (empty) empty.remove();
 }
+busSearch?.addEventListener('input', applyBusFilters);
+busFilterButtons.forEach(button => button.addEventListener('click', () => {
+  activeBusDestination = button.dataset.busFilter || 'all';
+  applyBusFilters();
+}));
+window.addEventListener('maramadakki:language-change', applyBusFilters);
+window.addEventListener('maramadakki:supabase-ready', () => setTimeout(applyBusFilters, 500));
+window.addEventListener('maramadakki:bus-schedules-updated', applyBusFilters);
+document.addEventListener('DOMContentLoaded', applyBusFilters);
+
 
 // Contact form -> open email client with prefilled details
 const contactForm = document.getElementById('contactForm');
@@ -317,3 +358,9 @@ if (contactForm) {
     initPosterCarousels();
   });
 
+
+
+/* Register the lightweight offline shell. Dynamic/live data is never cached as current. */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}

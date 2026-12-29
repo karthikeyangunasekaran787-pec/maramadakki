@@ -1,0 +1,152 @@
+# Maramadakki — Strict UX and workflow audit
+
+Audit date: 29 December 2026  
+Scope: `platform-foundation` source, HTML/CSS/JS, Supabase-backed workflow wiring, PWA files and release checklist.  
+Method: static source inspection and repository CI. This is **not** a completed real-device/browser acceptance test: the latest Vercel preview still points to an older commit, and login, upload, push delivery, complaint submission and mobile interaction have not been exercised in a live browser.
+
+Status key:
+- **FIXED — current pass:** change committed on `platform-foundation`; still requires browser confirmation.
+- **EXISTS — verify:** some implementation exists; test it with real users/devices.
+- **TODO:** recommended work remains.
+
+## 100 improvement orders
+
+### A. First impression and public homepage
+1. **FIXED — current pass · P1** Make the first screen explain in one sentence what Maramadakki offers and who it serves.
+2. **FIXED — current pass · P1** Keep one dominant primary action (bus timings) and one secondary action (village updates); avoid competing buttons.
+3. **TODO · P2** Add a compact “Explore the village” section index so first-time visitors understand the available services.
+4. **TODO · P1** Ensure every section has a useful empty state instead of a blank container.
+5. **TODO · P1** Remove all leftover testing/demo notice text from the translation dictionary and source.
+6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
+7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
+8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
+9. **FIXED — current pass · P2** Use one consistent card spacing, border radius, heading scale and action style across public sections.
+10. **TODO · P2** Make the footer useful with working privacy, contact, about and navigation links.
+
+### B. Mobile navigation and responsive layout
+11. **EXISTS · P1** Verify the mobile menu opens and closes reliably on small Android screens.
+12. **FIXED — current pass · P1** Connect the menu button to the navigation with `aria-controls` and an explicit button type.
+13. **TODO · P1** Trap keyboard focus inside the open mobile menu and return focus to the menu button on close.
+14. **FIXED — current pass · P1** Ensure the horizontal navigation can be scrolled with touch without trapping page scroll.
+15. **TODO · P1** Test the page at 320, 360, 390 and 430 CSS-pixel widths.
+16. **TODO · P2** Test landscape orientation and tablet breakpoints, not just portrait mobile.
+17. **FIXED — current pass · P1** Ensure no card, table, form or button causes accidental horizontal page overflow.
+18. **TODO · P2** Keep sticky navigation from covering section headings or focused form fields.
+19. **FIXED — current pass · P2** Use consistent 44px-or-larger touch targets for important actions.
+20. **TODO · P2** Test mobile browser zoom at 200% and confirm text remains readable.
+
+### C. Accessibility and interaction feedback
+21. **EXISTS · P1** Preserve the skip-to-content link and verify it is visible on keyboard focus.
+22. **FIXED — current pass · P1** Add a consistent visible focus ring to links, buttons, filters and form controls.
+23. **TODO · P1** Audit text/background contrast for normal text, muted labels and button states.
+24. **TODO · P2** Check heading order so each page has one clear H1 and logical H2/H3 nesting.
+25. **FIXED — current pass · P1** Give the bus timetable search a visible programmatic label; business search already has a visible label.
+26. **EXISTS · P1** Use live status regions for upload, complaint, notification and admin save feedback; verify announcements with a screen reader.
+27. **FIXED — current pass · P2** Add meaningful alt text to dynamically rendered news and managed-content images.
+28. **EXISTS · P2** Respect reduced-motion preferences and test carousels with motion disabled.
+29. **TODO · P1** Complete keyboard-only testing for navigation, bus filters, login and all forms.
+30. **TODO · P1** Show field-specific validation messages and move focus to the first invalid field.
+
+### D. Tamil and English experience
+31. **TODO · P1** Human-proofread every Tamil label, message, heading and button before launch.
+32. **TODO · P1** Translate all admin form labels, validation messages, list actions and confirmation prompts.
+33. **EXISTS · P1** Verify dynamic Tamil news, events, businesses and managed content switch correctly after language changes.
+34. **TODO · P2** Test Tamil font rendering, line wrapping and mixed Tamil/English text on low-cost Android devices.
+35. **TODO · P1** Format dates, times and numbers consistently for Tamil and English locales.
+36. **TODO · P1** Translate all bus destinations, operator types, service days and empty states.
+37. **TODO · P1** Translate network errors, login failures, upload failures and permission errors.
+38. **EXISTS · P2** Verify language preference persists after refresh, PWA relaunch and navigation to admin/privacy pages.
+39. **TODO · P1** Add automated checks that detect untranslated visible strings in both languages.
+40. **TODO · P1** Ask at least two fluent Tamil readers to review the whole user journey, not isolated phrases.
+
+### E. Bus discovery and timetable
+41. **EXISTS · P1** Test destination and bus-number search with real local queries and misspellings.
+42. **EXISTS · P1** Test destination filter chips on touch devices and ensure selected state is obvious.
+43. **FIXED — current pass · P1** Include via-stops, route names and operator names in search matching.
+44. **TODO · P1** Sort matching departures by time and make the next departure easy to identify.
+45. **FIXED — current pass · P0** Display a prominent bilingual warning that historical timetable times and service days are not independently verified with operators.
+46. **TODO · P0** Confirm whether each bus runs daily, weekdays only, weekends or selected days; remove unsupported “daily” assumptions.
+47. **TODO · P1** Distinguish unknown arrival times from missing data; never invent an arrival estimate.
+48. **EXISTS · P0** Keep GPS status clearly separate from timetable data and never label stale or scheduled data as LIVE.
+49. **TODO · P1** Add a route detail view with ordered stops, map links and a clear origin/destination.
+50. **TODO · P0** Pilot GPS with a consenting operator and authorised device before advertising live tracking.
+
+### F. Administrator dashboard and workflows
+51. **EXISTS · P1** Verify the dashboard summary counts against database records.
+52. **TODO · P1** Add a dashboard “needs attention” area for unpublished content, unresolved reports and disconnected GPS devices.
+53. **EXISTS · P1** Test sticky admin navigation on mobile and ensure all sections are reachable.
+54. **TODO · P1** Add field-level validation for all bus, route, event, business and media forms.
+55. **TODO · P1** Replace prompt-based editing with proper inline forms or an accessible edit dialog.
+56. **EXISTS · P0** Keep confirmation for permanent deletion and test that accidental taps cannot delete records.
+57. **TODO · P1** Add pagination or search to admin lists before they exceed the current record limits.
+58. **TODO · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
+59. **FIXED — current pass · P1** Show an image preview after direct upload or pasting an HTTPS image URL.
+60. **TODO · P0** Add administrator MFA, a recovery procedure and a tested sign-out/session-expiry flow.
+
+### G. Content management and media
+61. **TODO · P2** Add a structured editor for paragraphs, links and lists without allowing unsafe HTML.
+62. **TODO · P2** Add scheduled publication and automatic expiry for time-sensitive announcements.
+63. **TODO · P2** Add archive/restore instead of forcing permanent deletion for ordinary content changes.
+64. **EXISTS · P1** Verify direct image uploads work from Android gallery, camera roll and desktop file picker.
+65. **FIXED — current pass · P1** Provide a visual preview for uploaded news and managed-section images.
+66. **TODO · P1** Resize/compress large images before upload and generate appropriate display sizes.
+67. **TODO · P1** Require useful alternative text for informative images.
+68. **TODO · P2** Validate image dimensions and warn about unusually wide, tall or blurry uploads.
+69. **FIXED — current pass · P1** Give village video cards a clear “Watch video” action; browser link testing remains pending.
+70. **TODO · P1** Add content ordering controls that are easy to use on mobile, not only numeric fields/prompts.
+
+### H. PWA, offline and notifications
+71. **FIXED — current pass · P1** Add a dedicated offline page and navigation fallback for lost network connections.
+72. **FIXED — current pass · P1** Bump the service-worker cache version so existing installs receive updated assets.
+73. **TODO · P1** Test install, update and offline behavior on Android Chrome and iOS Safari.
+74. **TODO · P2** Explain the install steps when the browser does not provide an install prompt.
+75. **EXISTS · P1** Keep the original `hero.jpeg` village logo as the PWA icon and verify the installed icon on real devices.
+76. **TODO · P1** Explain why notification permission is requested and ask only after a user action.
+77. **EXISTS · P1** Test saving and changing notification topic preferences.
+78. **TODO · P0** Test real Tamil and English push delivery, unsubscribe, expired subscriptions and no-subscriber behavior.
+79. **TODO · P1** Validate notification deep links and ensure they open the correct section in an installed PWA.
+80. **TODO · P2** Define which admin pages should remain unavailable offline and show a clear message.
+
+### I. Complaints, privacy and community trust
+81. **EXISTS · P1** Test the consent checkbox, optional contact fields and honeypot behavior.
+82. **EXISTS · P0** Verify private complaint contact details never appear in public queries or HTML.
+83. **TODO · P1** Add a safe public reference lookup that reveals status only, never contact details or private notes.
+84. **TODO · P0** Test rate limiting under repeated and concurrent complaint submissions.
+85. **EXISTS · P1** Verify administrator-only notes remain private and every status update has a timestamp.
+86. **TODO · P2** Consider optional evidence uploads with strict file type/size controls and private access.
+87. **TODO · P1** Show a simple public explanation of report statuses and what each status means.
+88. **TODO · P1** Warn users not to submit passwords, identity documents or unnecessary sensitive information.
+89. **FIXED — current pass · P1** Replace the placeholder footer privacy link with a real bilingual privacy page and clarify that uploaded media is in a public bucket.
+90. **TODO · P0** Publish a real retention/deletion policy and follow it operationally; the privacy page must match actual database behavior.
+
+### J. Security, reliability and release quality
+91. **EXISTS · P0** Re-test Row Level Security with anonymous, ordinary authenticated and administrator sessions.
+92. **EXISTS · P0** Confirm only the intended owner account has the platform-admin claim.
+93. **TODO · P0** Add MFA and review recovery access for the single administrator account.
+94. **TODO · P1** Record an audit trail for publish, edit, deactivate, delete, GPS-device and complaint-status actions.
+95. **TODO · P1** Add a safe storage cleanup process and carefully scoped delete policies for orphaned media.
+96. **EXISTS · P0** Keep the public-bucket warning visible to the administrator; never upload private photographs.
+97. **TODO · P1** Restrict external link schemes/hosts and validate every admin-supplied URL before rendering.
+98. **TODO · P0** Test database backup and restore, including storage media and Edge Function configuration.
+99. **TODO · P1** Add monitoring for failed content loads, upload failures, push errors and Edge Function errors.
+100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
+
+## Fixes made during this audit pass
+
+- Repaired literal newline characters in `admin.js` and `community.js` that could break JavaScript parsing.
+- Added a real privacy page and replaced the dead footer privacy link.
+- Added an offline page, navigation fallback and service-worker cache version bump.
+- Excluded past events from the upcoming-events list.
+- Added meaningful alternative text to dynamically rendered images.
+- Added direct-upload image previews and accessible upload-status descriptions.
+- Improved mobile menu semantics with `type`, `aria-controls` and a navigation ID.
+- Made language preference storage resilient when browser storage is unavailable.
+- Added a visible, bilingual bus timetable search label and a prominent warning that historical timings and service days are unverified.
+- Reworked the bus timetable into a Chalo-inspired journey-first interface: destination selection chips, prominent search, time-led service cards, route details, mobile stacking and clear destination hierarchy (without copying Chalo branding).
+- Added a site-wide visible keyboard focus treatment and reinforced 44px mobile touch targets for primary navigation and actions.
+- Bus search matches destination, bus number, route title and via-stop text.
+- Clarified in the privacy page that uploaded images are held in a public media bucket.
+
+## Release test limitations
+
+The repository CI validates JavaScript syntax, Edge Function types, manifest JSON, required files, duplicate HTML IDs and local script references. It does not simulate a real browser. The Vercel preview found during this audit was built from an older branch commit, not the latest audited source. Therefore the fixes above are committed to the development branch but have not been visually or end-to-end verified on a deployed browser session. Do not merge or call the release production-ready until the TODO/P0 items and real-device tests are complete.
