@@ -25,7 +25,7 @@ A community information and village-development platform for Maramadakki. The ex
 - Development is on `platform-foundation`; see [Pull Request #1](https://github.com/karthikeyangunasekaran787-pec/maramadakki/pull/1). It is not yet merged into `main`.
 - Timetable entries were copied from the previous website. They are not independently verified with operators. Their service days were set to daily because the original source did not specify days.
 - The administrator account has been provisioned with the trusted Supabase `app_metadata.role = 'admin'` claim. Browser sign-in and dashboard CRUD still need end-to-end testing after deployment.
-- GPS tables exist, but no driver/device ingestion service or live GPS feed is connected. Do not describe a bus as live without a fresh authenticated device update.
+- A secure `gps-ingest` Supabase Edge Function is deployed. The admin dashboard can register/revoke per-bus device credentials and create/start/complete trips. The function validates device token, bus-to-trip association, coordinates, timestamps, out-of-order updates and update frequency. No device has yet been issued or connected, so there is still no live GPS feed. Do not describe a bus as live without a fresh authenticated device update.
 - The website is only partly bilingual; complete Tamil/English translation and review remain.
 - The contact form currently opens the visitor's email application; it does not store submissions in the database.
 - Public complaint intake requires additional spam protection, rate limiting and privacy validation before production use.
@@ -43,9 +43,12 @@ See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md) for the master feature list, cu
 - Never grant admin access using user-editable `user_metadata` or client-side code.
 - Public users should not be able to read complaint contact details or privileged records.
 - Enable MFA and test administrator recovery before public launch.
+- Supabase's leaked-password protection is documented as Pro plan and above; the current Free project cannot enable it through this setting. Reassess if the plan changes.
 
-## GPS implementation requirements
-A live tracking system requires an operator-approved driver/device app or authorised GPS hardware, per-device credentials, trip assignment, timestamp and coordinate validation, rate limits, stale-position handling and a privacy/retention policy. Public statuses must distinguish `LIVE`, `STALE`, `SCHEDULED`, `REPORTED`, `CANCELLED` and `UNAVAILABLE`. A timetable is never live tracking.
+## GPS implementation status and requirements
+The `gps-ingest` Edge Function is deployed at `https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/gps-ingest`. The administrator can issue a one-time device token for an active bus and create/start a trip in `admin.html`. Only the SHA-256 token digest is stored. A device sends a POST request with `Authorization: Bearer <64-character-token>` and JSON fields `trip_id`, `latitude`, `longitude`, optional `speed_kmh`, and ISO `recorded_at`. The function accepts updates only for a running trip assigned to the device's bus. The raw token must be stored securely in the approved driver app and must never be committed to GitHub.
+
+A live tracking system still requires an operator-approved driver/device app or authorised GPS hardware, per-device credentials, trip assignment, timestamp and coordinate validation, rate limits, stale-position handling and a privacy/retention policy. Public statuses must distinguish `LIVE`, `STALE`, `SCHEDULED`, `REPORTED`, `CANCELLED` and `UNAVAILABLE`. A timetable is never live tracking.
 
 ## Deployment and release
 The current branch must be reviewed and merged before it becomes the production source. Production launch also requires verified timetable data, full bilingual review, administrator sign-in tests, security and backup checks, and a deployment smoke test.
