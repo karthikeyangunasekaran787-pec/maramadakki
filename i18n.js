@@ -478,7 +478,7 @@
     "near PRIMARY HOSPITAL maramadakki":"மரமடக்கி அரசு ஆரம்ப சுகாதார நிலையம் அருகில்",
     "near GHSS":"அரசு மேல்நிலைப் பள்ளி அருகில்",
     "opposite to shiva temple":"சிவன் கோயிலுக்கு எதிரில்",
-    "near bus stand":"பேருந்து நிலையம் அருகில்"
+    "near bus stand":"பேருந்து நிலையம் அருகில்",
     "Show": "காட்டு",
     "Hide": "மறை",
     "Select only the days confirmed by the bus operator; no days are preselected.": "பேருந்து இயக்குநர் உறுதிப்படுத்திய நாட்களை மட்டும் தேர்ந்தெடுக்கவும்; எந்த நாளும் முன்கூட்டியே தேர்ந்தெடுக்கப்படவில்லை.",
