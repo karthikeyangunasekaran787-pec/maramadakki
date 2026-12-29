@@ -3,6 +3,8 @@
 Last reviewed: 2026-12-29
 
 - [x] Add database-maintained update timestamps to bus schedules and public content, and show them in public views (browser verification pending).
+- [x] Add reversible archive/restore for news, events, business listings and managed public content; archived records are excluded from public views.
+- [x] Commit the matching Supabase migration and add it to CI required-file checks.
 
 This checklist is the source of truth for delivery. A feature is not complete merely because a page or database table exists: it must be implemented, connected, tested, and verified.
 
