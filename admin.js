@@ -277,6 +277,8 @@ function wireAdminForm(id, table, build){
     event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{
       const payload=build();
+      if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
+      if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
       const {error}=await supabase.from(table).insert(payload);if(error)throw error;
       form.reset();message(status,'Saved successfully.','success');await loadAll();
     }catch(error){message(status,error.message||'Save failed.','error');}
