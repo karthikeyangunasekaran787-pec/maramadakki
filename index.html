@@ -38,7 +38,8 @@
       </div>
       <div class="header-tools"><button class="language-toggle" id="languageToggle" data-language-toggle type="button" aria-label="Switch language">தமிழ்</button><button class="menu-toggle" type="button" aria-label="Toggle menu" aria-controls="main-nav" aria-expanded="false">☰</button></div>
       <nav class="main-nav" id="main-nav" aria-label="Site sections">
-        <a href="#home" data-target="home">🏠 Home</a>
+        <div class="nav-drawer-heading"><span>EXPLORE</span><strong>Maramadakki</strong><p>Everything you need, in one place.</p></div>
+        <a href="#home" data-target="home">🏠 <span>Home</span></a>
         <a href="#news" data-target="news">📰 News</a>
         <a href="#events" data-target="events">📅 Events</a>
         <a href="#businesses" data-target="businesses">🏪 Businesses</a>
@@ -71,10 +72,18 @@
                   <span class="btn-icon" aria-hidden="true">🚌</span>
                   <span class="btn-text">View Bus Timings</span>
                 </a>
+                <a href="#news" class="hero-secondary-btn" data-target="news">Village updates <span aria-hidden="true">→</span></a>
               </div>
             </div>
           </div>
         </div>
+        <nav class="home-shortcuts" aria-label="Popular village services">
+          <a class="home-shortcut" href="#bus" data-target="bus"><span aria-hidden="true">🚌</span><span><strong>Bus timings</strong><small>Government & private</small></span><b aria-hidden="true">↗</b></a>
+          <a class="home-shortcut" href="#news" data-target="news"><span aria-hidden="true">📰</span><span><strong>Village news</strong><small>Latest announcements</small></span><b aria-hidden="true">↗</b></a>
+          <a class="home-shortcut" href="#events" data-target="events"><span aria-hidden="true">📅</span><span><strong>Events</strong><small>What's happening</small></span><b aria-hidden="true">↗</b></a>
+          <a class="home-shortcut" href="#businesses" data-target="businesses"><span aria-hidden="true">🏪</span><span><strong>Local businesses</strong><small>Discover nearby services</small></span><b aria-hidden="true">↗</b></a>
+        </nav>
+
         <section class="feature-showcase" aria-label="Explore platform features"><div class="feature-showcase-heading"><span>ONE VILLAGE · ONE PLATFORM</span><h2>Everything Maramadakki needs, in one place</h2><p>Explore useful services for residents, students, visitors and local businesses.</p></div><div class="feature-slider" aria-label="Platform features rotate automatically">
 <article class="feature-slide feature-slide-one"><span class="feature-symbol" aria-hidden="true">🚌</span><div><small>TRAVEL SMARTER</small><h3>Bus services at a glance</h3><p>Explore government and private bus schedules with an easy route-first experience.</p><a href="#bus" data-target="bus">Explore bus timings →</a></div></article>
 <article class="feature-slide feature-slide-two"><span class="feature-symbol" aria-hidden="true">📰</span><div><small>STAY INFORMED</small><h3>Village news and events</h3><p>Keep up with community announcements, important notices and upcoming events.</p><a href="#news" data-target="news">Read village updates →</a></div></article>
