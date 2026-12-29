@@ -1553,3 +1553,25 @@ th {
 .live-state{font-size:.72rem;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:.25rem .55rem}
 .live-state.live{background:#e7f7ec;color:#176b38}
 .live-state.stale{background:#fff2d7;color:#79520b}
+
+
+/* Community CMS, directory and issue reporting */
+.community-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem;margin:1.25rem auto;max-width:1100px}
+.community-card{background:#fff;border:1px solid #dce8e1;border-radius:14px;padding:1rem;box-shadow:0 5px 18px rgba(20,91,66,.07);overflow-wrap:anywhere}
+.community-card h3{color:#145b42;margin:.25rem 0 .6rem}
+.community-card p{line-height:1.6}
+.community-card img{width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:.7rem}
+.community-meta{font-size:.9rem;color:#53645b}
+.directory-search,.community-form{display:grid;gap:.7rem;max-width:760px;margin:1rem auto}
+.community-form{background:#fff;padding:1.2rem;border:1px solid #dce8e1;border-radius:14px}
+.community-form label{display:grid;gap:.35rem;font-weight:600}
+.community-form input,.community-form select,.community-form textarea,.directory-search input{width:100%;padding:.75rem;border:1px solid #aabbb0;border-radius:8px;font:inherit}
+.community-form .consent-line{display:flex;align-items:flex-start;gap:.6rem;font-weight:400}
+.community-form .consent-line input{width:auto;margin-top:.3rem}
+.community-form button{justify-self:start;border:0;border-radius:8px;background:#145b42;color:#fff;padding:.8rem 1.2rem;font:inherit;font-weight:700;cursor:pointer}
+.community-form button:disabled{opacity:.6;cursor:wait}
+.privacy-note{max-width:760px;margin:1rem auto;color:#526258;font-size:.92rem}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.admin-header-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.admin-header-actions button{padding:.55rem .9rem;border:1px solid #c5d4ca;border-radius:8px;background:#fff;color:#145b42;font-weight:700}
+@media(max-width:600px){.community-card-grid{grid-template-columns:1fr}.community-form{padding:1rem}.directory-search{padding:0 1rem}}
