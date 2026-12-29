@@ -209,6 +209,17 @@ jobs:
           if (!edge.includes('join("");')) throw new Error('Rate-limit identity must be a 64-character hexadecimal SHA-256 digest');
           NODE
 
+      - name: Validate administrator unsaved-change protection
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('admin.js', 'utf8');
+          for (const required of ['function hasUnsavedAdminChanges()', "form.dataset.dirty = 'true'", "form.dataset.dirty = 'false'", "window.addEventListener('beforeunload'", 'event.returnValue =']) {
+            if (!source.includes(required)) throw new Error('Missing admin unsaved-change protection: ' + required);
+          }
+          if (!source.includes("form.dataset.dirty='false'")) throw new Error('Edit dialog must clear its dirty state when closed');
+          NODE
+
       - name: Validate safe public content formatting
         run: |
           node --input-type=module <<'NODE'

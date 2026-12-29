@@ -14,6 +14,29 @@ const loginMessage = el('adminLoginMessage');
 const status = el('adminStatus');
 let operators = [], buses = [], routes = [], schedules = [], gpsDevices = [], trips = [], newsItems = [], events = [], businesses = [], complaints = [], complaintUpdates = [], platformContent = [];
 
+// Protect administrator work from accidental navigation before a form is saved.
+function hasUnsavedAdminChanges() {
+  return [...document.querySelectorAll('#adminDashboard form, #adminEditForm')]
+    .some(form => form.dataset.dirty === 'true');
+}
+document.addEventListener('input', event => {
+  const form = event.target.closest('#adminDashboard form, #adminEditForm');
+  if (form) form.dataset.dirty = 'true';
+}, true);
+document.addEventListener('change', event => {
+  const form = event.target.closest('#adminDashboard form, #adminEditForm');
+  if (form) form.dataset.dirty = 'true';
+}, true);
+document.addEventListener('reset', event => {
+  const form = event.target;
+  if (form.matches?.('#adminDashboard form, #adminEditForm')) form.dataset.dirty = 'false';
+}, true);
+window.addEventListener('beforeunload', event => {
+  if (!hasUnsavedAdminChanges()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
 function localizeAdminMessage(value) {
   const raw = String(value ?? '');
   if (document.documentElement.lang !== 'ta') return raw;
@@ -365,7 +388,7 @@ async function openEditDialog(title,fields,values){
       resolve(patch);
     };
     el('adminEditCancel').onclick=()=>dialog.close('cancel');
-    dialog.onclose=()=>{if(dialog.returnValue!=='save')resolve(null);};
+    dialog.onclose=()=>{form.dataset.dirty='false';if(dialog.returnValue!=='save')resolve(null);};
     dialog.showModal();
     host.querySelector('input,textarea')?.focus();
   });

@@ -84,7 +84,7 @@ Status key:
 60. **EXISTS · P0** Sign-out and session-expiry handling are implemented; verify them in a real browser. MFA and recovery access remain pending under item 93.
 
 ### G. Content management and media
-61. **TODO · P2** Add a structured editor for paragraphs, links and lists without allowing unsafe HTML.
+61. **FIXED IN CODE — verification pending · P2** Add safe structured formatting for paragraphs, links and lists without allowing unsafe HTML. The public renderer uses text nodes and HTTPS-only links.
 62. **FIXED IN CODE — verification pending · P2** Add scheduled publication and automatic expiry for news and events. Public queries enforce the time window; admin validation prevents past schedules and invalid expiry dates. Scheduled publication does not send a delayed push notification.
 63. **FIXED IN CODE — verification pending · P2** Add archive/restore controls for news, events, business listings and managed public content; archived items are excluded from public queries and can be restored in admin.
 64. **EXISTS · P1** Verify direct image uploads work from Android gallery, camera roll and desktop file picker.
@@ -208,3 +208,6 @@ The repository CI validates JavaScript syntax, Edge Function types, manifest JSO
 - Replaced the push-subscription endpoint's count-then-insert rate-limit check with the existing advisory-lock-backed database limiter (10 changes per IP-derived identity per hour). The request identity is now a 64-character hexadecimal SHA-256 digest, and a new migration enables the dedicated limiter scope. CI checks the endpoint wiring and migration. Runtime abuse/load testing is still required.
 
 - Public news, event, business and managed-content descriptions now render readable paragraphs, line breaks, bullet lists, bold text and HTTPS links using DOM text nodes. This avoids injecting administrator-entered HTML; CI checks the renderer wiring and blocks `.innerHTML` use in this file.
+
+
+- Added administrator unsaved-change protection: edits to admin forms and the record editor now trigger the browser's leave-page warning until the form is reset after a successful save or the edit dialog is closed. This helps prevent accidental loss of lengthy news, event, business and management form entries; browser-level behavior still needs real-device verification.
