@@ -2477,3 +2477,21 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
  .site-footer .footer-nav { margin:3px 0!important; }
  .site-footer .footer-nav a { min-height:32px!important; }
 }
+
+
+/* Keep administrator access out of the public navigation; the logo gesture opens it. */
+.site-header .admin-entry,
+.site-footer .footer-nav a[href="admin.html"] {
+  display:none!important;
+}
+.site-header #villageLogo {
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.site-header #villageLogo:focus-visible {
+  outline:3px solid #d7a52a;
+  outline-offset:5px;
+  border-radius:10px;
+}

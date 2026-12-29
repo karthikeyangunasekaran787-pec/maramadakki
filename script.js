@@ -394,3 +394,37 @@ if (contactForm) {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
+
+
+/* Hidden administrator entry: open admin after three quick logo taps. */
+(() => {
+  const installHiddenAdminEntry = () => {
+    const logo = document.getElementById('villageLogo');
+    if (!logo || logo.dataset.adminGestureReady === 'true') return;
+    logo.dataset.adminGestureReady = 'true';
+    let taps = 0;
+    let resetTimer;
+    const registerTap = () => {
+      taps += 1;
+      if (resetTimer) clearTimeout(resetTimer);
+      if (taps >= 3) {
+        taps = 0;
+        window.location.assign(new URL('admin.html', window.location.href).href);
+        return;
+      }
+      resetTimer = setTimeout(() => { taps = 0; }, 1400);
+    };
+    logo.addEventListener('click', registerTap);
+    logo.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        registerTap();
+      }
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installHiddenAdminEntry, { once: true });
+  } else {
+    installHiddenAdminEntry();
+  }
+})();
