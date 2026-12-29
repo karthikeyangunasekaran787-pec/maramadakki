@@ -65,6 +65,22 @@
       </section>
 
       <section class="admin-panel">
+        <h2>GPS device registration</h2>
+        <p>Register an authorised phone or GPS unit for a bus. The device token is shown once; copy it securely into the approved driver app. Never share it publicly.</p>
+        <form id="gpsDeviceForm" class="admin-form admin-grid">
+          <label>Bus<select id="gpsDeviceBus" required></select></label>
+          <label>Device label (optional)<input id="gpsDeviceLabel" maxlength="120" placeholder="e.g. Bus 3 driver phone"></label>
+          <button type="submit">Create secure device token</button>
+        </form>
+        <div id="gpsTokenPanel" class="admin-message" hidden>
+          <strong>Copy this token now. It cannot be displayed again.</strong>
+          <code id="gpsTokenValue"></code>
+          <button id="copyGpsToken" type="button" class="secondary-button">Copy token</button>
+        </div>
+        <p>GPS endpoint: <code>https://vrcitjefafdpigcsebiv.supabase.co/functions/v1/gps-ingest</code></p>
+      </section>
+
+      <section class="admin-panel">
         <h2>Bus timetable</h2>
         <p>Add a departure to an existing route. The days selection defaults to every day.</p>
         <form id="scheduleForm" class="admin-form admin-grid">
