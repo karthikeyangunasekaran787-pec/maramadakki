@@ -25,11 +25,17 @@ const setActiveSection = (targetId) => {
 
 navLinks.forEach((link) => {
   link.addEventListener('click', (event) => {
+    const href = link.getAttribute('href') || '';
+    const targetId = link.dataset.target || (href.startsWith('#') ? href.slice(1) : '');
+    // Only intercept in-page navigation. Keep normal links such as admin.html working.
+    if (!targetId || !document.getElementById(targetId)) return;
     event.preventDefault();
-    const targetId = link.dataset.target || link.getAttribute('href')?.substring(1);
-    if (targetId) {
-      setActiveSection(targetId);
+    setActiveSection(targetId);
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.replaceState(null, '', `#${targetId}`);
     }
+    const activeLink = document.querySelector(`.main-nav a[data-target="${targetId}"]`);
+    activeLink?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   });
 });
 
