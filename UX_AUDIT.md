@@ -14,9 +14,9 @@ Status key:
 ### A. First impression and public homepage
 1. **FIXED — current pass · P1** Make the first screen explain in one sentence what Maramadakki offers and who it serves.
 2. **FIXED — current pass · P1** Keep one dominant primary action (bus timings) and one secondary action (village updates); avoid competing buttons.
-3. **TODO · P2** Add a compact “Explore the village” section index so first-time visitors understand the available services.
+3. **FIXED — current pass · P2** Add a compact “Explore the village” section index linking to the main services and community sections.
 4. **TODO · P1** Ensure every section has a useful empty state instead of a blank container.
-5. **TODO · P1** Remove all leftover testing/demo notice text from the translation dictionary and source.
+5. **FIXED — current pass · P1** Remove obsolete testing/demo announcement translations; the public news area keeps a clear empty state until real content is published.
 6. **TODO · P2** Display “last updated” dates on timetable, public service and important village information.
 7. **TODO · P1** Distinguish verified information from community-submitted or unverified information.
 8. **TODO · P2** Reduce repeated explanatory paragraphs and make important details scannable.
@@ -146,6 +146,7 @@ Status key:
 - Added a site-wide visible keyboard focus treatment and reinforced 44px mobile touch targets for primary navigation and actions.
 - Bus search matches destination, bus number, route title and via-stop text; timetable rows are sorted chronologically without editing their source times.
 - Added public empty states for managed services, advertisements, gallery, videos and projects; managed media and target links now accept HTTPS URLs only.
+- Added a compact village section index and removed stale testing announcements from the Tamil translation dictionary.
 - Clarified in the privacy page that uploaded images are held in a public media bucket.
 
 ## Release test limitations
