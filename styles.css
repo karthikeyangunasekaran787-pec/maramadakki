@@ -2680,3 +2680,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .bus-overview-copy{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){.feature-slide{animation:none;opacity:0;transform:none}.feature-slide:first-child{opacity:1;pointer-events:auto}.feature-showcase:hover,.home-bus-card:hover,.community-card:hover,.service-card:hover,.business-card:hover,.ad-card:hover{transform:none}}
+
+
+/* Requested corrections: no extra home bus tile, transparent welcome panel, dependable quick links and slide controls. */
+.hero-card{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:clamp(12px,2vw,24px)!important}
+.home-bus-card{display:none!important}
+.feature-slider{position:relative;min-height:250px}
+.feature-slide{opacity:0;visibility:hidden;transform:translateX(22px);animation:none!important;pointer-events:none;transition:opacity .55s ease,transform .55s ease,visibility .55s ease}
+.feature-slide.is-active{opacity:1;visibility:visible;transform:translateX(0);pointer-events:auto}
+.feature-slide.is-active a{pointer-events:auto}
+@media(max-width:768px){
+ .site-header{z-index:1400!important}
+ .menu-toggle{display:inline-flex!important;position:relative!important;z-index:1403!important;visibility:visible!important;opacity:1!important}
+ .main-nav{display:flex!important;visibility:hidden!important;pointer-events:none!important;position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(88vw,380px)!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;z-index:1402!important;transform:translateX(105%)!important;padding:5.5rem 1rem 1.5rem!important;background:#fff!important;border-left:1px solid #dce9df!important;box-shadow:-18px 0 48px rgba(12,42,27,.18)!important}
+ .main-nav.open{display:flex!important;visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important}
+ .nav-menu-label{display:block!important;visibility:visible!important;position:sticky!important;top:0!important;z-index:2!important;padding:.75rem .8rem!important;margin:0 0 .35rem!important;border-bottom:1px solid #e7eee9!important;background:#fff!important;color:#176b46!important;font-size:.78rem!important;font-weight:900!important;letter-spacing:.13em!important;text-transform:uppercase!important}
+ .main-nav a{display:flex!important;visibility:visible!important;pointer-events:auto!important;min-height:50px!important;width:100%!important;padding:.75rem .85rem!important;margin:0!important;border-radius:12px!important;color:#183d2b!important;font-size:.96rem!important;font-weight:750!important;opacity:1!important}
+ .nav-backdrop{z-index:1401!important}
+}
+@media(prefers-reduced-motion:reduce){.feature-slide{transition:none!important}.feature-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}}

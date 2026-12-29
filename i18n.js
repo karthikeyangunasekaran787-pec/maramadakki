@@ -495,6 +495,32 @@
     "Location / venue": "இடம் / நிகழ்விடம்",
   });
 
+  Object.assign(dictionary, {
+    "Quick links": "விரைவு இணைப்புகள்",
+    "ONE VILLAGE · ONE PLATFORM": "ஒரே கிராமம் · ஒரே தளம்",
+    "Everything Maramadakki needs, in one place": "மரமடக்கிக்குத் தேவையான அனைத்தும் ஒரே இடத்தில்",
+    "Explore useful services for residents, students, visitors and local businesses.": "குடியிருப்போர், மாணவர்கள், பார்வையாளர்கள் மற்றும் உள்ளூர் வணிகங்களுக்கான பயனுள்ள சேவைகளைப் பாருங்கள்.",
+    "TRAVEL SMARTER": "சிறந்த பயண அனுபவம்",
+    "Bus services at a glance": "பேருந்து சேவைகளை ஒரே பார்வையில்",
+    "Explore government and private bus schedules with an easy route-first experience.": "அரசு மற்றும் தனியார் பேருந்து நேரங்களை எளிதாக வழித்தட அடிப்படையில் பாருங்கள்.",
+    "Explore bus timings →": "பேருந்து நேரங்களைப் பாருங்கள் →",
+    "STAY INFORMED": "தகவல்களை அறிந்திருங்கள்",
+    "Village news and events": "கிராமச் செய்திகள் மற்றும் நிகழ்வுகள்",
+    "Keep up with community announcements, important notices and upcoming events.": "சமூக அறிவிப்புகள், முக்கியச் செய்திகள் மற்றும் வரவிருக்கும் நிகழ்வுகளை அறிந்துகொள்ளுங்கள்.",
+    "Read village updates →": "கிராமச் செய்திகளைப் படிக்க →",
+    "SUPPORT LOCAL": "உள்ளூர் வணிகங்களுக்கு ஆதரவு",
+    "Discover local businesses": "உள்ளூர் வணிகங்களைக் கண்டறியுங்கள்",
+    "Find local shops, services and useful public-service information in one directory.": "உள்ளூர் கடைகள், சேவைகள் மற்றும் பொது சேவைத் தகவல்களை ஒரே பட்டியலில் கண்டறியுங்கள்.",
+    "Explore local directory →": "உள்ளூர் வணிகப் பட்டியலைப் பாருங்கள் →",
+    "TAKE PART": "பங்கேற்கவும்",
+    "Help improve our village": "நமது கிராமத்தை மேம்படுத்த உதவுங்கள்",
+    "Share community issues and follow development updates through one platform.": "சமூகப் பிரச்சினைகளைப் பகிர்ந்து, வளர்ச்சிச் செய்திகளை ஒரே தளத்தில் பின்தொடருங்கள்.",
+    "Report an issue →": "பிரச்சினையைப் புகாரளிக்க →",
+    "Slides automatically · Select a feature to explore": "அட்டைகள் தானாக மாறும் · பார்க்க ஒரு அம்சத்தைத் தேர்ந்தெடுக்கவும்",
+    "Welcome to": "வரவேற்கிறோம்",
+    "Village Portal": "கிராம இணையதளம்",
+    "View Bus Timings": "பேருந்து நேரங்களைப் பார்க்க"
+  });
   const reverse = new Map();
   Object.entries(dictionary).forEach(([english,tamil]) => {
     if (!reverse.has(tamil)) reverse.set(tamil, english);
@@ -511,7 +537,9 @@
     const original = originalText.get(node);
     const clean = normalize(original);
     if (!clean) return;
-    let translated = language === 'ta' ? dictionary[clean] : reverse.get(clean);
+    // Resolve either source language to the canonical English key first.
+    const english = Object.prototype.hasOwnProperty.call(dictionary, clean) ? clean : (reverse.get(clean) || clean);
+    let translated = language === 'ta' ? dictionary[english] : english;
     if (!translated && language === 'ta' && /^MARAMADAKKI To (.+)$/i.test(clean)) {
       translated = 'மரமடக்கியிலிருந்து ' + clean.replace(/^MARAMADAKKI To /i, '') + '-க்கு';
     }
@@ -537,7 +565,8 @@
         if (!saved) { saved = {}; originalAttributes.set(node, saved); }
         if (!(attribute in saved)) saved[attribute] = node.getAttribute(attribute);
         const original = saved[attribute];
-        const translated = language === 'ta' ? dictionary[original] : reverse.get(original);
+        const english = Object.prototype.hasOwnProperty.call(dictionary, original) ? original : (reverse.get(original) || original);
+        const translated = language === 'ta' ? dictionary[english] : english;
         if (translated && node.getAttribute(attribute) !== translated) node.setAttribute(attribute, translated);
       });
     });
