@@ -49,7 +49,7 @@ async function loadCommunityContent() {
         item.image_url
       )));
     }
-    if (eventsHost) {
+    if (newsHost && !newsResult.data?.length) {\n      newsHost.replaceChildren(card(text('No verified announcements have been published yet.', 'சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.'), '', ''));\n    }\n    if (eventsHost) {
       eventsHost.replaceChildren();
       if (!eventResult.data?.length) eventsHost.textContent = text('No upcoming events have been published yet.', 'வரவிருக்கும் நிகழ்வுகள் இதுவரை வெளியிடப்படவில்லை.');
       eventResult.data.forEach(item => {
