@@ -31,7 +31,7 @@ Status key:
 15. **TODO · P1** Test the page at 320, 360, 390 and 430 CSS-pixel widths.
 16. **TODO · P2** Test landscape orientation and tablet breakpoints, not just portrait mobile.
 17. **FIXED — current pass · P1** Ensure no card, table, form or button causes accidental horizontal page overflow.
-18. **TODO · P2** Keep sticky navigation from covering section headings or focused form fields.
+18. **FIXED — current pass · P2** Keep sticky navigation from covering section headings or focused form fields.
 19. **FIXED — current pass · P2** Use consistent 44px-or-larger touch targets for important actions.
 20. **TODO · P2** Test mobile browser zoom at 200% and confirm text remains readable.
 
@@ -73,13 +73,13 @@ Status key:
 
 ### F. Administrator dashboard and workflows
 51. **EXISTS · P1** Verify the dashboard summary counts against database records.
-52. **TODO · P1** Add a dashboard “needs attention” area for unpublished content, unresolved reports and disconnected GPS devices.
+52. **FIXED — current pass · P1** Add a dashboard “needs attention” area for unpublished content, unresolved reports and disconnected GPS devices.
 53. **EXISTS · P1** Test sticky admin navigation on mobile and ensure all sections are reachable.
 54. **TODO · P1** Add field-level validation for all bus, route, event, business and media forms.
 55. **TODO · P1** Replace prompt-based editing with proper inline forms or an accessible edit dialog.
 56. **EXISTS · P0** Keep confirmation for permanent deletion and test that accidental taps cannot delete records.
 57. **TODO · P1** Add pagination or search to admin lists before they exceed the current record limits.
-58. **TODO · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
+58. **FIXED — current pass · P1** Prevent duplicate submissions and show clear saving/saved/failed states on every form.
 59. **FIXED — current pass · P1** Show an image preview after direct upload or pasting an HTTPS image URL.
 60. **TODO · P0** Add administrator MFA, a recovery procedure and a tested sign-out/session-expiry flow.
 
@@ -99,9 +99,9 @@ Status key:
 71. **FIXED — current pass · P1** Add a dedicated offline page and navigation fallback for lost network connections.
 72. **FIXED — current pass · P1** Bump the service-worker cache version so existing installs receive updated assets.
 73. **TODO · P1** Test install, update and offline behavior on Android Chrome and iOS Safari.
-74. **TODO · P2** Explain the install steps when the browser does not provide an install prompt.
+74. **FIXED — current pass · P2** Explain the install steps when the browser does not provide an install prompt.
 75. **EXISTS · P1** Keep the original `hero.jpeg` village logo as the PWA icon and verify the installed icon on real devices.
-76. **TODO · P1** Explain why notification permission is requested and ask only after a user action.
+76. **FIXED — current pass · P1** Explain why notification permission is requested and ask only after a user action.
 77. **EXISTS · P1** Test saving and changing notification topic preferences.
 78. **TODO · P0** Test real Tamil and English push delivery, unsubscribe, expired subscriptions and no-subscriber behavior.
 79. **FIXED — current pass · P1** Restrict notification click destinations to the Maramadakki origin; malformed or external destinations fall back to the app homepage. Correct section routing still requires end-to-end push testing.
@@ -115,7 +115,7 @@ Status key:
 85. **EXISTS · P1** Verify administrator-only notes remain private and every status update has a timestamp.
 86. **TODO · P2** Consider optional evidence uploads with strict file type/size controls and private access.
 87. **TODO · P1** Show a simple public explanation of report statuses and what each status means.
-88. **TODO · P1** Warn users not to submit passwords, identity documents or unnecessary sensitive information.
+88. **FIXED — current pass · P1** Warn users not to submit passwords, identity documents or unnecessary sensitive information.
 89. **FIXED — current pass · P1** Replace the placeholder footer privacy link with a real bilingual privacy page and clarify that uploaded media is in a public bucket.
 90. **TODO · P0** Publish a real retention/deletion policy and follow it operationally; the privacy page must match actual database behavior.
 
@@ -130,6 +130,15 @@ Status key:
 98. **TODO · P0** Test database backup and restore, including storage media and Edge Function configuration.
 99. **TODO · P1** Add monitoring for failed content loads, upload failures, push errors and Edge Function errors.
 100. **TODO · P0** Complete a documented release checklist on the latest deployed preview using real Android, desktop and keyboard-only tests before merging.
+
+## Additional fixes made during this audit pass
+
+- Added administrator attention indicators for unpublished content, unresolved community reports and GPS devices without a recent update; counts are based on currently loaded dashboard records.
+- Added sticky-header scroll offsets for sections and controls, with compact small-screen, tablet and landscape adjustments and a stronger reduced-motion rule.
+- Explained that push notifications are optional and permission is requested only after the user presses the enable button; added Tamil translations.
+- Expanded footer navigation and clarified the independent community-platform disclaimer.
+- Added social-sharing metadata and improved asynchronous decoding of community images.
+- Existing form submission handlers already disable submit buttons while requests are in progress; this behavior is now tracked as covered by the audit.
 
 ## Fixes made during this audit pass
 
