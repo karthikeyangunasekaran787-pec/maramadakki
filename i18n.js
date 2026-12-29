@@ -295,7 +295,27 @@
     "Install Maramadakki App":"மரமடக்கி செயலியை நிறுவு",
     "Enable notifications":"அறிவிப்புகளை இயக்கு",
     "Turn off notifications":"அறிவிப்புகளை நிறுத்து",
-    "Choose the notifications you want":"உங்களுக்கு வேண்டிய அறிவிப்புகளைத் தேர்ந்தெடுக்கவும்"
+    "Choose the notifications you want":"உங்களுக்கு வேண்டிய அறிவிப்புகளைத் தேர்ந்தெடுக்கவும்",
+    "Admin Login":"நிர்வாகி உள்நுழைவு",
+    "Administrator":"நிர்வாகி",
+    "Back to website":"இணையதளத்திற்குத் திரும்பு",
+    "Secure administrator sign in":"நிர்வாகி பாதுகாப்பான உள்நுழைவு",
+    "Only the authorised platform administrator can sign in. Public registration is disabled.":"அங்கீகரிக்கப்பட்ட இணையதள நிர்வாகி மட்டுமே உள்நுழைய முடியும். பொதுப் பதிவு அனுமதிக்கப்படவில்லை.",
+    "Email":"மின்னஞ்சல்",
+    "Password":"கடவுச்சொல்",
+    "Sign in":"உள்நுழை",
+    "Sign out":"வெளியேறு",
+    "Home":"முகப்பு",
+    "News":"செய்திகள்",
+    "Events":"நிகழ்வுகள்",
+    "Businesses":"வணிகங்கள்",
+    "Complaints":"புகார்கள்",
+    "About":"எங்களைப் பற்றி",
+    "Public Services":"பொது சேவைகள்",
+    "Advertisements":"விளம்பரங்கள்",
+    "Village Video":"கிராம வீடியோ",
+    "Gallery":"புகைப்படத் தொகுப்பு",
+    "Contact":"தொடர்பு"
   });
 
   const reverse = new Map();
