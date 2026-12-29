@@ -124,6 +124,7 @@
           <label>News content (Tamil)<textarea id="newsBodyTa" maxlength="5000" required></textarea></label>
           <label>Image URL (HTTPS only)<input id="newsImage" type="url" placeholder="https://…"></label>
           <label><input id="newsPublish" type="checkbox"> Publish immediately</label>
+          <label><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
           <button type="submit">Save news</button>
         </form>
         <div id="newsList" class="admin-list"></div>
@@ -140,6 +141,7 @@
           <label>Starts at<input id="eventStarts" type="datetime-local"></label>
           <label>Ends at<input id="eventEnds" type="datetime-local"></label>
           <label><input id="eventPublish" type="checkbox"> Publish immediately</label>
+          <label><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
           <button type="submit">Save event</button>
         </form>
         <div id="eventList" class="admin-list"></div>
