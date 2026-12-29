@@ -146,12 +146,12 @@ async function loadAll() {
     async x => {
       const departure = prompt('Departure time (HH:MM)', String(x.departure_time).slice(0,5));
       if (departure === null) return;
-      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(departure)) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(departure)) {
         message(status, 'Enter time in 24-hour HH:MM format.', 'error'); return;
       }
       const arrival = prompt('Arrival time (HH:MM), leave blank if unknown', x.arrival_time ? String(x.arrival_time).slice(0,5) : '');
       if (arrival === null) return;
-      if (arrival && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(arrival)) {
+      if (arrival && !/^([01]\d|2[0-3]):[0-5]\d$/.test(arrival)) {
         message(status, 'Enter arrival time in 24-hour HH:MM format.', 'error'); return;
       }
       const note = prompt('Via / service note', x.service_label || '');
