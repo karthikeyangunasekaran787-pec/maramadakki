@@ -8,9 +8,9 @@ const byId = (id) => document.getElementById(id);
 const language = () => document.documentElement.lang === 'ta' ? 'ta' : 'en';
 const text = (en, ta) => language() === 'ta' ? ta : en;
 
-function card(title, body, meta, imageUrl) {
+function card(title, body, meta, imageUrl, kind = 'community') {
   const article = document.createElement('article');
-  article.className = 'community-card';
+  article.className = 'community-card ' + kind;
   if (imageUrl) {
     try {
       const url = new URL(imageUrl);
@@ -42,12 +42,15 @@ async function loadCommunityContent() {
     for (const result of [newsResult, eventResult, businessResult]) if (result.error) throw result.error;
     if (newsHost && newsResult.data?.length) {
       newsHost.replaceChildren();
-      newsResult.data.forEach(item => newsHost.appendChild(card(
-        language() === 'ta' && item.title_ta ? item.title_ta : item.title,
-        language() === 'ta' && item.body_ta ? item.body_ta : item.body,
-        item.published_at ? new Date(item.published_at).toLocaleDateString(language() === 'ta' ? 'ta-IN' : 'en-IN') : '',
-        item.image_url
-      )));
+      newsResult.data.forEach(item => {
+        const published = item.published_at ? new Date(item.published_at).toLocaleDateString(language() === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        newsHost.appendChild(card(
+          language() === 'ta' && item.title_ta ? item.title_ta : item.title,
+          language() === 'ta' && item.body_ta ? item.body_ta : item.body,
+          published ? text('Published · ', 'வெளியிடப்பட்டது · ') + published : text('Community update', 'சமூகச் செய்தி'),
+          item.image_url, 'news-card'
+        ));
+      });
     }
     if (newsHost && !newsResult.data?.length) {
       newsHost.replaceChildren(card(text('No verified announcements have been published yet.', 'சரிபார்க்கப்பட்ட அறிவிப்புகள் இதுவரை வெளியிடப்படவில்லை.'), '', ''));
@@ -56,10 +59,22 @@ async function loadCommunityContent() {
       eventsHost.replaceChildren();
       if (!eventResult.data?.length) eventsHost.textContent = text('No upcoming events have been published yet.', 'வரவிருக்கும் நிகழ்வுகள் இதுவரை வெளியிடப்படவில்லை.');
       eventResult.data.forEach(item => {
-        const date = item.starts_at ? new Date(item.starts_at).toLocaleString(language() === 'ta' ? 'ta-IN' : 'en-IN') : '';
-        eventsHost.appendChild(card(language() === 'ta' && item.title_ta ? item.title_ta : item.title,
-          language() === 'ta' && item.description_ta ? item.description_ta : item.description,
-          [date, item.venue].filter(Boolean).join(' · ')));
+        const starts = item.starts_at ? new Date(item.starts_at) : null;
+        const locale = language() === 'ta' ? 'ta-IN' : 'en-IN';
+        const validDate = starts && !Number.isNaN(starts.getTime());
+        const date = validDate ? starts.toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        const article = document.createElement('article');
+        article.className = 'community-card event-card';
+        const dateBlock = document.createElement('div');
+        dateBlock.className = 'event-date';
+        const day = document.createElement('strong'); day.textContent = validDate ? starts.toLocaleDateString(locale, { day: '2-digit' }) : '—';
+        const month = document.createElement('span'); month.textContent = validDate ? starts.toLocaleDateString(locale, { month: 'short' }) : text('DATE', 'தேதி');
+        dateBlock.append(day, month);
+        const content = document.createElement('div'); content.className = 'event-content';
+        const heading = document.createElement('h3'); heading.textContent = language() === 'ta' && item.title_ta ? item.title_ta : item.title || '';
+        const description = document.createElement('p'); description.textContent = language() === 'ta' && item.description_ta ? item.description_ta : item.description || '';
+        const meta = document.createElement('p'); meta.className = 'community-meta'; meta.textContent = [date, item.venue].filter(Boolean).join(' · ');
+        content.append(heading, description, meta); article.append(dateBlock, content); eventsHost.appendChild(article);
       });
     }
     businesses = businessResult.data || [];
