@@ -162,6 +162,21 @@ window.addEventListener('load', () => {
 });
 
 // Bus timetable filters: work with both the legacy timetable and database-backed routes.
+function sortBusRowsByDeparture(group) {
+  const body = group.querySelector('tbody');
+  if (!body) return;
+  const rows = Array.from(body.querySelectorAll('tr'));
+  const parseTime = row => {
+    const raw = (row.cells?.[1]?.textContent || '').trim();
+    const match = raw.match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+    if (!match) return Number.POSITIVE_INFINITY;
+    let hour = Number(match[1]) % 12;
+    if (match[3].toUpperCase() === 'PM') hour += 12;
+    return hour * 60 + Number(match[2]);
+  };
+  rows.sort((a, b) => parseTime(a) - parseTime(b));
+  rows.forEach(row => body.appendChild(row));
+}
 const busSearch = document.getElementById('busSearch');
 const busFilterButtons = Array.from(document.querySelectorAll('[data-bus-filter]'));
 let activeBusDestination = 'all';
