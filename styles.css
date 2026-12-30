@@ -3173,3 +3173,86 @@ button, a { -webkit-tap-highlight-color: transparent; }
  .site-header .main-nav { overscroll-behavior:contain; }
  .site-header .main-nav a:focus-visible,.menu-toggle:focus-visible,.language-toggle:focus-visible { outline:3px solid #6db88a; outline-offset:3px; }
 }
+
+
+/* FINAL MOBILE DRAWER LAYERING FIX — keep the menu above the dimmer */
+@media (max-width: 768px) {
+  body { overflow-x:hidden; }
+  .site-header {
+    position:fixed!important;
+    top:0!important; left:0!important; right:0!important;
+    z-index:4000!important;
+    overflow:visible!important;
+    isolation:isolate!important;
+  }
+  .site-header .header-tools,
+  .site-header .menu-toggle {
+    position:relative!important;
+    z-index:4004!important;
+    pointer-events:auto!important;
+  }
+  .site-header .main-nav {
+    position:fixed!important;
+    top:0!important; right:0!important; bottom:0!important; left:auto!important;
+    z-index:4002!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    width:min(88vw,390px)!important;
+    height:100vh!important;
+    height:100dvh!important;
+    max-height:100vh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:calc(78px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    background:#fff!important;
+    border:0!important;
+    border-left:1px solid #dce9e1!important;
+    border-radius:0!important;
+    box-shadow:-18px 0 48px rgba(12,42,27,.18)!important;
+    visibility:hidden!important;
+    opacity:0!important;
+    pointer-events:none!important;
+    transform:translate3d(105%,0,0)!important;
+    transition:transform .25s ease,opacity .2s ease,visibility .25s ease!important;
+  }
+  .site-header .main-nav.open {
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    transform:translate3d(0,0,0)!important;
+  }
+  .site-header .main-nav a {
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:48px!important;
+    margin:2px 0!important;
+    padding:11px 13px!important;
+    white-space:normal!important;
+    touch-action:manipulation!important;
+  }
+  .site-header .nav-drawer-heading { flex:0 0 auto!important; }
+  .nav-backdrop {
+    position:fixed!important;
+    inset:0!important;
+    z-index:3990!important;
+    display:block!important;
+    background:rgba(12,28,19,.42)!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    opacity:0!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+    transition:opacity .2s ease,visibility .2s ease!important;
+  }
+  .nav-backdrop.visible {
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
