@@ -758,7 +758,8 @@ function wireAdminForm(id, table, build){
       if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
       if(payload.publish_at&&Date.parse(payload.publish_at)<=Date.now()) throw new Error('Choose a future publication date.');
       if(payload.expires_at&&Date.parse(payload.expires_at)<=(payload.publish_at?Date.parse(payload.publish_at):Date.now())) throw new Error('The hide-after date must be later than publication.');
-      payload.is_published=mode==='publish'||Boolean(payload.publish_at);
+      if(mode==='schedule'&&!payload.publish_at)throw new Error('Choose a future publication date before scheduling.');
+      payload.is_published=mode==='publish'||mode==='schedule'||Boolean(payload.publish_at);
       if(mode==='publish'){payload.publish_at=null;if(table==='news')payload.published_at=new Date().toISOString();}
       if(mode==='draft'){payload.publish_at=null;if(table==='news')payload.published_at=null;payload.is_published=false;}
       const {data,error}=await supabase.from(table).insert(payload).select('id,is_published').single();
@@ -781,13 +782,13 @@ function wireAdminForm(id, table, build){
 wireAdminForm('newsForm','news',mode=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
-  published_at:null,publish_at:mode==='publish'?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),is_published:false
+  published_at:null,publish_at:mode==='publish'||mode==='draft'?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),is_published:false
 }));
 wireAdminForm('eventForm','events',mode=>({
   title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
   description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
   venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
-  publish_at:mode==='publish'?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),is_published:false
+  publish_at:mode==='publish'||mode==='draft'?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),is_published:false
 }));
 wireAdminForm('businessForm','businesses',()=>({
   name:el('businessName').value.trim(),name_ta:el('businessNameTa').value.trim(),
