@@ -622,7 +622,7 @@ function renderPlatformContent(){
   const row=document.createElement('div');row.className='admin-list-row';const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+item.content_type+' · '+(item.is_published?'Published':'Draft')+' · '+item.title;
   const actions=document.createElement('span');actions.className='admin-row-actions';
   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',async()=>{
-   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['image_url','HTTPS image URL'],['image_alt','Image alternative text'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
+   const fields=[['title','English title'],['title_ta','Tamil title'],['description','English description'],['description_ta','Tamil description'],['category','Category'],['target_url','HTTPS link URL'],['location_text','Location / venue'],['sort_order','Display order']];
    const patch=await openEditDialog('Edit website content',fields,item);
    if(!patch)return;
    patch.sort_order=Number(patch.sort_order)||0;
@@ -638,7 +638,6 @@ function renderPlatformContent(){
   actions.append(edit,moveUp,moveDown,toggle,archive,remove);row.append(detail,actions);host.appendChild(row);
  });
 }
-wireVillageImageUpload('newsImageFile', 'newsImage', 'newsImageUploadStatus', 'newsImagePreview');
 wireVillageImageUpload('platformContentImageFile', 'platformContentImage', 'platformContentImageUploadStatus', 'platformContentImagePreview');
 function wireImagePreview(urlId, previewId) {
   const field = el(urlId), preview = el(previewId);
@@ -653,7 +652,6 @@ function wireImagePreview(urlId, previewId) {
     preview.hidden = true;
   });
 }
-wireImagePreview('newsImage', 'newsImagePreview');
 wireImagePreview('platformContentImage', 'platformContentImagePreview');
 
 
@@ -765,7 +763,6 @@ function wireAdminForm(id, table, build){
 wireAdminForm('newsForm','news',()=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
-  image_url:el('newsImage').value.trim()||null,image_alt:el('newsImageAlt').value.trim()||null,
   published_at:el('newsPublish').checked?new Date().toISOString():null,
   publish_at:el('newsPublish').checked?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
   is_published:el('newsPublish').checked||!!el('newsPublishAt').value
@@ -793,8 +790,6 @@ async function editContent(table,item){
       : [['name','English business name'],['name_ta','Tamil business name'],['category','Category'],['description','English description'],['description_ta','Tamil description'],['address','Address / landmark'],['phone','Phone (owner permission required)']];
   const patch=await openEditDialog('Edit '+table,fields,item);
   if(!patch)return;
-  if(table==='news'&&patch.image_url&&!patch.image_alt){message(status,'Add meaningful alternative text for this image.','error');return;}
-  if(table==='news'&&patch.image_url&&!/^https:\/\//i.test(patch.image_url)){message(status,'Image URL must use HTTPS.','error');return;}
   if(table==='events'&&patch.starts_at&&patch.ends_at&&new Date(patch.ends_at)<new Date(patch.starts_at)){message(status,'Event end time must be after start time.','error');return;}
   const {error}=await supabase.from(table).update(patch).eq('id',item.id);
   if(error){message(status,error.message,'error');return;}
