@@ -603,9 +603,18 @@ function renderContentList(hostId, items, label, table) {
     edit.addEventListener('click',()=>editContent(table,item).catch(error=>message(status,'Could not open editor: '+error.message,'error')));
     const button=document.createElement('button');button.type='button';button.textContent=item.is_published?'Unpublish':'Publish';
     button.addEventListener('click',async()=>{
-      const {error}=await supabase.from(table).update({is_published:!item.is_published}).eq('id',item.id);
-      if(error){message(status,error.message,'error');return;}
-      message(status,'Publication status updated.','success');await loadAll();
+      button.disabled=true;
+      try{
+        const publishing=!item.is_published;
+        const patch={is_published:publishing};
+        if(table==='news'){patch.published_at=publishing?new Date().toISOString():null;patch.publish_at=null;}
+        if(table==='events')patch.publish_at=null;
+        const {data,error}=await supabase.from(table).update(patch).eq('id',item.id).select('id,is_published');
+        if(error)throw error;
+        if(!data?.length)throw new Error('No record was updated. Your administrator session may have expired.');
+        message(status,publishing?'Published successfully.':'Unpublished successfully.','success');await loadAll();
+      }catch(error){message(status,error.message||'Publication failed.','error');}
+      finally{button.disabled=false;}
     });
     const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';
     archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from(table).update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Record restored.':'Record archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
@@ -632,7 +641,7 @@ function renderPlatformContent(){
   });
   const moveUp=document.createElement('button');moveUp.type='button';moveUp.textContent='Move up';moveUp.setAttribute('aria-label','Move '+item.title+' up');moveUp.addEventListener('click',async()=>{moveUp.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)-1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveUp.disabled=false;}});
   const moveDown=document.createElement('button');moveDown.type='button';moveDown.textContent='Move down';moveDown.setAttribute('aria-label','Move '+item.title+' down');moveDown.addEventListener('click',async()=>{moveDown.disabled=true;try{const {error}=await supabase.from('platform_content').update({sort_order:Number(item.sort_order||0)+1}).eq('id',item.id);if(error)throw error;await loadAll();}catch(error){message(status,error.message,'error');}finally{moveDown.disabled=false;}});
-  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{const {error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id);if(error){message(status,error.message,'error');return;}await loadAll();});
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_published?'Unpublish':'Publish';toggle.addEventListener('click',async()=>{toggle.disabled=true;try{const {data,error}=await supabase.from('platform_content').update({is_published:!item.is_published}).eq('id',item.id).select('id,is_published');if(error)throw error;if(!data?.length)throw new Error('No record was updated. Check your administrator session.');message(status,item.is_published?'Content unpublished.':'Content published.','success');await loadAll();}catch(error){message(status,error.message||'Publication failed.','error');}finally{toggle.disabled=false;}});
   const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from('platform_content').update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Content restored.':'Content archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';remove.addEventListener('click',()=>deleteRecord('platform_content',item.id,item.title));
   actions.append(edit,moveUp,moveDown,toggle,archive,remove);row.append(detail,actions);host.appendChild(row);
@@ -736,43 +745,49 @@ async function sendAdminPush(topic,title,body,url,titleTa='',bodyTa=''){
 function wireAdminForm(id, table, build){
   const form=el(id);if(!form)return;
   form.addEventListener('submit',async event=>{
-    event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
+    event.preventDefault();
+    const button=event.submitter||form.querySelector('button[type="submit"]');
+    const mode=button?.dataset.publishMode||'draft';
+    const buttons=[...form.querySelectorAll('button[type="submit"]')];
+    buttons.forEach(item=>item.disabled=true);
+    form.setAttribute('aria-busy','true');
     try{
-      const payload=build();
-      if(table==='news'&&payload.image_url&&!/^https:\/\//i.test(payload.image_url)) throw new Error('Image URL must use HTTPS.');
-      if(table==='news'&&payload.image_url&&!payload.image_alt)throw new Error('Add meaningful alternative text for this image.');
+      const payload=build(mode);
+      if(!payload.title||!payload.title_ta)throw new Error('Enter the title in both English and Tamil.');
+      if(table==='news'&&(!payload.body||!payload.body_ta))throw new Error('Enter the content in both English and Tamil.');
       if(table==='events'&&payload.starts_at&&payload.ends_at&&new Date(payload.ends_at)<new Date(payload.starts_at)) throw new Error('Event end time must be after start time.');
-      if((table==='news'||table==='events')&&payload.publish_at&&Date.parse(payload.publish_at)<=Date.now()) throw new Error('Choose a future publication date, or select Publish now.');
-      if((table==='news'||table==='events')&&payload.expires_at&&Date.parse(payload.expires_at)<=(payload.publish_at?Date.parse(payload.publish_at):Date.now())) throw new Error('The hide-after date must be later than publication.');
-      const {error}=await supabase.from(table).insert(payload);if(error)throw error;
-      let notice='';
-      const shouldNotify=table==='news'?el('newsNotify')?.checked:table==='events'?el('eventNotify')?.checked:false;
-      if(payload.is_published&&(!payload.publish_at||Date.parse(payload.publish_at)<=Date.now())&&shouldNotify&&(table==='news'||table==='events')){
+      if(payload.publish_at&&Date.parse(payload.publish_at)<=Date.now()) throw new Error('Choose a future publication date.');
+      if(payload.expires_at&&Date.parse(payload.expires_at)<=(payload.publish_at?Date.parse(payload.publish_at):Date.now())) throw new Error('The hide-after date must be later than publication.');
+      payload.is_published=mode==='publish'||Boolean(payload.publish_at);
+      if(mode==='publish'){payload.publish_at=null;if(table==='news')payload.published_at=new Date().toISOString();}
+      if(mode==='draft'){payload.publish_at=null;if(table==='news')payload.published_at=null;payload.is_published=false;}
+      const {data,error}=await supabase.from(table).insert(payload).select('id,is_published').single();
+      if(error)throw error;
+      if(!data?.id)throw new Error('The database did not confirm the new record.');
+      let notice=payload.is_published?' Published successfully.':' Saved as draft.';
+      const shouldNotify=table==='news'?el('newsNotify')?.checked:el('eventNotify')?.checked;
+      if(mode==='publish'&&shouldNotify){
         try{
-          const title=payload.title;
-          const summary=table==='news'?payload.body:payload.description;
+          const title=payload.title,summary=table==='news'?payload.body:payload.description;
           const result=await sendAdminPush(table==='news'?'news':'events',title,summary||title,table==='news'?'/#news':'/#events',payload.title_ta,table==='news'?payload.body_ta:payload.description_ta);
-          notice=' Push notifications sent to '+result.sent+' devices.';
-        }catch(pushError){notice=' Content saved, but notification failed: '+pushError.message;}
+          notice+=' Notification sent to '+(result.sent??0)+' devices.';
+        }catch(pushError){notice+=' Content is live, but notification failed: '+pushError.message;}
       }
-      form.reset();message(status,'Saved successfully.'+notice,'success');await loadAll();
-    }catch(error){message(status,error.message||'Save failed.','error');}
-    finally{button.disabled=false;}
+      form.reset();message(status,notice,'success');await loadAll();
+    }catch(error){message(status,(error.message||'Save failed.')+' Please check your administrator session and try again.','error');}
+    finally{buttons.forEach(item=>item.disabled=false);form.removeAttribute('aria-busy');}
   });
 }
-wireAdminForm('newsForm','news',()=>({
+wireAdminForm('newsForm','news',mode=>({
   title:el('newsTitle').value.trim(),title_ta:el('newsTitleTa').value.trim(),
   body:el('newsBody').value.trim(),body_ta:el('newsBodyTa').value.trim(),
-  published_at:el('newsPublish').checked?new Date().toISOString():null,
-  publish_at:el('newsPublish').checked?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),
-  is_published:el('newsPublish').checked||!!el('newsPublishAt').value
+  published_at:null,publish_at:mode==='publish'?null:localDateValue(el('newsPublishAt').value),expires_at:localDateValue(el('newsExpiresAt').value),is_published:false
 }));
-wireAdminForm('eventForm','events',()=>({
+wireAdminForm('eventForm','events',mode=>({
   title:el('eventTitle').value.trim(),title_ta:el('eventTitleTa').value.trim(),
   description:el('eventDescription').value.trim()||null,description_ta:el('eventDescriptionTa').value.trim()||null,
   venue:el('eventVenue').value.trim()||null,starts_at:localDateValue(el('eventStarts').value),ends_at:localDateValue(el('eventEnds').value),
-  publish_at:el('eventPublish').checked?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),
-  is_published:el('eventPublish').checked||!!el('eventPublishAt').value
+  publish_at:mode==='publish'?null:localDateValue(el('eventPublishAt').value),expires_at:localDateValue(el('eventExpiresAt').value),is_published:false
 }));
 wireAdminForm('businessForm','businesses',()=>({
   name:el('businessName').value.trim(),name_ta:el('businessNameTa').value.trim(),
