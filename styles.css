@@ -3524,3 +3524,57 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content:flex-start!important;
   width:100%!important;
 }
+
+
+/* Chalo-inspired journey finder: compact route chips and departure-first service cards. */
+#bus{background:#f5f8f6}
+#bus .section-heading{max-width:1120px;margin:0 auto 1.25rem;padding:0 0 .25rem;text-align:left}
+#bus .section-heading>h2{font-size:clamp(1.9rem,4vw,2.65rem);font-weight:900;letter-spacing:-.045em;color:#153c2c}
+#bus .section-heading>p:first-of-type{font-size:1.02rem;color:#52685b}
+#bus .timetable-verification-notice{display:inline-flex;align-items:center;gap:.45rem;margin-top:.75rem!important;padding:.55rem .8rem;border:1px solid #dce9df;border-radius:10px;background:#fff;color:#476451;font-size:.82rem}
+#bus .tracking-notice{max-width:1120px;margin:1rem auto;padding:.8rem 1rem;border:1px solid #eadfbd;border-radius:13px;background:#fffaf0;color:#70551f;font-size:.88rem}
+#bus .live-bus-tracking{max-width:1120px}
+#bus .database-status{max-width:1120px;margin:.6rem auto;color:#66776b;font-size:.78rem}
+#bus .bus-search-container{max-width:1120px;margin:1.15rem auto .85rem;padding:0;position:relative}
+#bus .bus-search-label{display:block;margin:0 0 .45rem;color:#294b38;font-size:.84rem;font-weight:850}
+#bus .bus-search-input{width:100%;min-height:58px;padding:0 1.1rem 0 3.2rem;border:1px solid #d8e4dc;border-radius:16px;background:#fff;box-shadow:0 5px 20px rgba(22,59,39,.055);font-size:1rem}
+#bus .bus-search-input:focus{outline:3px solid rgba(31,117,75,.15);border-color:#23764e}
+#bus .bus-search-container:before{content:'⌕';left:1.05rem;color:#47745a;font-size:1.9rem}
+#bus .bus-overview{max-width:1120px;margin:1rem auto;padding:1.2rem 1.35rem;border-radius:19px;background:linear-gradient(120deg,#123f2e,#19734d);box-shadow:0 12px 28px rgba(16,69,48,.13)}
+#bus .bus-overview-copy{gap:.22rem}
+#bus .bus-overview-copy strong{font-size:clamp(1.08rem,2vw,1.35rem);font-weight:900}
+#bus .bus-overview-copy>span:last-child{font-size:.86rem}
+#bus .bus-destination-filters{max-width:1120px;margin:.85rem auto 1.2rem;padding:.15rem .05rem .65rem;gap:.55rem}
+#bus .bus-filter-chip{min-height:42px;padding:.58rem 1rem;border:1px solid #d7e3da;border-radius:12px;background:#fff;color:#315440;font-size:.86rem;font-weight:850;box-shadow:0 2px 7px rgba(23,64,43,.035)}
+#bus .bus-filter-chip.is-active{background:#176b49;border-color:#176b49;color:#fff;box-shadow:0 5px 13px rgba(23,107,73,.17)}
+#bus .bus-destination-group{max-width:1120px;margin:0 auto 1rem;padding:1.1rem 1.15rem 1.2rem;border:1px solid #e0e9e3;border-radius:18px;background:#fff;box-shadow:0 5px 20px rgba(25,65,43,.045)}
+#bus .destination-title{display:flex;align-items:center;gap:.55rem;margin:0 0 .85rem;padding:0 0 .8rem;border-bottom:1px solid #edf2ee;color:#173f2c;font-size:1.03rem;font-weight:900}
+#bus .destination-title:before{content:'🚌';display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#edf7f0;font-size:1rem}
+#bus .bus-destination-group .table-wrapper{overflow:visible;border:0;border-radius:0}
+#bus .bus-destination-group table{display:block;width:100%;min-width:0;border:0;border-collapse:separate;border-spacing:0}
+#bus .bus-destination-group thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#bus .bus-destination-group tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+#bus .bus-destination-group tbody tr{display:grid;grid-template-columns:minmax(94px,.72fr) minmax(0,1.28fr);align-items:center;gap:.15rem .8rem;padding:.85rem .95rem;border:1px solid #e8eee9;border-radius:13px;background:#fff;transition:border-color .18s,box-shadow .18s,transform .18s}
+#bus .bus-destination-group tbody tr:nth-child(even){background:#fbfdfb}
+#bus .bus-destination-group tbody tr:hover{border-color:#b9d7c3;box-shadow:0 5px 15px rgba(22,78,47,.07);transform:translateY(-1px)}
+#bus .bus-destination-group tbody td{padding:0;border:0;background:transparent;color:#52665a;font-size:.79rem;line-height:1.45}
+#bus .bus-destination-group tbody td:nth-child(2){grid-column:1;grid-row:1 / span 2;align-self:center;padding:.65rem .55rem;border-radius:10px;background:#edf7f0;color:#155b3b;text-align:center;font-size:1.04rem;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bus .bus-destination-group tbody td:nth-child(1){grid-column:2;grid-row:1;color:#1b3828;font-size:.88rem;font-weight:900}
+#bus .bus-destination-group tbody td:nth-child(3){grid-column:2;grid-row:2;color:#718076;font-size:.75rem}
+#bus .bus-destination-group tbody td:nth-child(4){display:none}
+#bus .bus-destination-group tbody tr[hidden],#bus .bus-destination-group[hidden]{display:none!important}
+#bus .database-bus-schedules{max-width:1120px;margin:0 auto}
+#bus .database-route-group{max-width:none}
+#bus .bus-no-results{max-width:1120px;margin:1rem auto;padding:1.2rem;border:1px dashed #bdcec2;border-radius:14px;background:#fff;color:#52665a;text-align:center}
+@media(max-width:720px){
+ #bus .section-heading,#bus .bus-overview,#bus .bus-search-container,#bus .bus-destination-filters,#bus .database-status,#bus .tracking-notice{margin-left:0;margin-right:0}
+ #bus .bus-overview{padding:1rem;gap:.65rem}
+ #bus .bus-overview-copy{flex-basis:100%}
+ #bus .bus-overview-stat{flex:1;min-width:0;padding:.65rem 0 0;border:0;border-top:1px solid rgba(255,255,255,.2)}
+ #bus .bus-destination-group{padding:.9rem;margin:0 0 .85rem;border-radius:15px}
+ #bus .bus-destination-group tbody{grid-template-columns:1fr}
+ #bus .bus-destination-group tbody tr{padding:.78rem .85rem}
+}
+@media(prefers-reduced-motion:reduce){
+ #bus .bus-destination-group tbody tr{transition:none}
+}
