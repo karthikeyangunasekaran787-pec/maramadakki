@@ -120,7 +120,7 @@
       </section>
 
       <section class="admin-panel" id="admin-content">
-        <h2>News & public notices</h2><p>Scheduled posts become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately; scheduled posts do not send a later automatic notification.</p>
+        <div class="admin-section-heading"><div><span class="admin-section-kicker">CONTENT MANAGEMENT</span><h2>News & public notices</h2><p>Save a draft or publish immediately. Add a future publication date to schedule a post.</p></div><span class="admin-section-icon" aria-hidden="true">✦</span></div>
         <form id="newsForm" class="admin-form admin-grid">
           <label>Title (English)<input id="newsTitle" maxlength="180" required></label>
           <label>Title (Tamil)<input id="newsTitleTa" maxlength="180" required></label>
@@ -129,15 +129,14 @@
           
           <label>Schedule publication (optional)<input id="newsPublishAt" type="datetime-local"></label>
           <label>Automatically hide after (optional)<input id="newsExpiresAt" type="datetime-local"></label>
-          <label><input id="newsPublish" type="checkbox"> Publish now (leave unchecked to save as draft or schedule)</label>
-          <label><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
-          <button type="submit">Save news</button>
+          <label class="admin-notify-option"><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
+          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish now</button></div>
         </form>
         <div id="newsList" class="admin-list"></div>
       </section>
 
       <section class="admin-panel">
-        <h2>Events</h2><p>Scheduled events become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately.</p>
+        <div class="admin-section-heading"><div><span class="admin-section-kicker">COMMUNITY CALENDAR</span><h2>Events</h2><p>Create an event, set its date and venue, then save it as a draft or publish it.</p></div><span class="admin-section-icon" aria-hidden="true">◷</span></div>
         <form id="eventForm" class="admin-form admin-grid">
           <label>Event title (English)<input id="eventTitle" maxlength="180" required></label>
           <label>Event title (Tamil)<input id="eventTitleTa" maxlength="180" required></label>
@@ -148,9 +147,8 @@
           <label>Ends at<input id="eventEnds" type="datetime-local"></label>
           <label>Schedule publication (optional)<input id="eventPublishAt" type="datetime-local"></label>
           <label>Automatically hide after (optional)<input id="eventExpiresAt" type="datetime-local"></label>
-          <label><input id="eventPublish" type="checkbox"> Publish now (leave unchecked to save as draft or schedule)</label>
-          <label><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
-          <button type="submit">Save event</button>
+          <label class="admin-notify-option"><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
+          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish event</button></div>
         </form>
         <div id="eventList" class="admin-list"></div>
       </section>
