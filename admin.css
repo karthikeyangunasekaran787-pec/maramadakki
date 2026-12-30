@@ -423,3 +423,53 @@
  .demo-content-tools button { width:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .admin-form button,.admin-nav a { transition:none!important; } }
+
+
+/* Maramadakki Admin Workspace refresh — content-first hierarchy, responsive actions. */
+.admin-page { background:#f1f5f1!important; }
+.admin-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.admin-header .admin-brand { min-width:0; }
+.admin-header .admin-brand > div > p:last-child { max-width:42rem; }
+.admin-overview { position:relative; overflow:hidden; background:linear-gradient(125deg,#103e2d 0%,#176744 60%,#287c50 100%)!important; border:1px solid #0e5638!important; }
+.admin-overview:after { content:""; position:absolute; width:230px;height:230px;right:-90px;top:-115px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none; }
+.admin-quick-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.15rem; }
+.admin-quick-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:.62rem .9rem; border:1px solid rgba(255,255,255,.3); border-radius:11px; background:rgba(255,255,255,.12); color:#fff; font-size:.82rem; font-weight:800; text-decoration:none; }
+.admin-quick-actions a:hover,.admin-quick-actions a:focus-visible { background:#fff;color:#145b42; }
+.admin-panel { scroll-margin-top:1rem; }
+.admin-panel > h2 { letter-spacing:-.025em; }
+.admin-section-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:.65rem; }
+.admin-section-heading h2 { margin:.2rem 0 .35rem!important; font-size:clamp(1.25rem,2vw,1.55rem)!important; }
+.admin-section-heading p { margin:0; color:#64746a; line-height:1.55; }
+.admin-section-kicker { color:#478064; font-size:.68rem; font-weight:900; letter-spacing:.13em; }
+.admin-section-icon { display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:#e8f3eb;font-size:1.35rem; }
+.admin-form { gap:1rem!important; }
+.admin-form label { line-height:1.45; }
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus,.admin-record-search input:focus { border-color:#277c50!important; box-shadow:0 0 0 3px rgba(39,124,80,.13)!important; outline:0!important; }
+.admin-list { display:grid; gap:.6rem; margin-top:1rem; }
+.admin-list-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem!important; background:#f8fbf8!important; border:1px solid #e0e9e2!important; border-radius:14px!important; }
+.admin-list-row > span:first-child { flex:1 1 16rem; line-height:1.5; font-weight:650; }
+.admin-row-actions { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end; }
+.admin-row-actions button { padding:.55rem .7rem!important; font-size:.76rem!important; font-weight:800!important; }
+.admin-row-actions .edit-button { background:#e9f3ec!important;color:#145b42!important;border:1px solid #cfe0d3!important; }
+.admin-row-actions .danger-button { background:#fff2f1!important;color:#a12626!important;border:1px solid #efcaca!important; }
+.admin-nav a { box-shadow:none!important; }
+.admin-nav a[aria-current="location"] { box-shadow:0 6px 16px rgba(16,76,53,.18)!important; }
+.admin-attention-panel { border-left:4px solid #d5a33a!important; }
+.admin-attention-list { display:grid;gap:.5rem;padding-left:1.2rem; }
+.admin-attention-list li { padding:.35rem 0; }
+.admin-attention-list strong { display:inline-grid;place-items:center;min-width:1.8rem;height:1.8rem;margin-right:.4rem;border-radius:8px;background:#edf4ee;color:#145b42; }
+.admin-toolbar { gap:.8rem; }
+.admin-live-status[data-state="success"] { color:#145b42;background:#edf7ef;border:1px solid #d2e8d7; }
+.admin-live-status[data-state="error"] { color:#982a2a;background:#fff2f1;border:1px solid #f0cccc; }
+@media(max-width:760px) {
+ .admin-header { align-items:stretch; }
+ .admin-list-row { display:grid;grid-template-columns:minmax(0,1fr); }
+ .admin-row-actions { justify-content:flex-start; }
+ .admin-row-actions button { flex:1 1 auto; }
+ .admin-section-icon { flex-basis:42px;width:42px;height:42px; }
+}
+@media(max-width:430px) {
+ .admin-quick-actions { display:grid;grid-template-columns:1fr; }
+ .admin-quick-actions a { width:100%; }
+ .admin-section-heading { align-items:center; }
+}
