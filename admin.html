@@ -12,7 +12,7 @@
 <body class="admin-page">
   <main class="admin-shell">
     <header class="admin-header">
-      <div class="admin-brand"><img src="hero.jpeg" alt="Maramadakki original logo"><div><p class="admin-eyebrow">MARAMADAKKI PLATFORM</p><h1>Administrator</h1><p>Manage bus routes, operators and published timings.</p></div></div>
+      <div class="admin-brand"><img src="hero.jpeg" alt="Maramadakki original logo"><div><p class="admin-eyebrow">MARAMADAKKI PLATFORM</p><h1>Administrator</h1><p>One secure workspace for village updates, events, notices, notifications and transport.</p></div></div>
       <div class="admin-header-actions"><button type="button" data-language-toggle>தமிழ்</button><a href="index.html">← Back to website</a></div>
     </header>
 
@@ -29,7 +29,7 @@
 
     <section id="adminDashboard" hidden>
       <section class="admin-panel admin-attention-panel" aria-labelledby="adminAttentionHeading"><h2 id="adminAttentionHeading">Needs attention</h2><p>Items below are calculated from the records currently loaded in this dashboard.</p><ul id="adminAttentionList" class="admin-attention-list"><li>Loading checks…</li></ul></section>
-      <div class="admin-overview"><div><span class="admin-eyebrow">CONTROL CENTRE</span><h2>Village management</h2><p>Manage transport, public content, community reports and notifications.</p></div><div class="admin-stats" aria-live="polite"><div><strong id="adminStatNews">0</strong><span>News</span></div><div><strong id="adminStatEvents">0</strong><span>Events</span></div><div><strong id="adminStatBusinesses">0</strong><span>Businesses</span></div><div><strong id="adminStatReports">0</strong><span>Reports</span></div></div></div>
+      <div class="admin-overview"><div><span class="admin-eyebrow">MARAMADAKKI · ADMIN WORKSPACE</span><h2>Village control centre</h2><p>Create, update, publish or remove public information from one place.</p><div class="admin-quick-actions"><a href="#admin-content">＋ Add news / notice</a><a href="#admin-events">＋ Add event</a><a href="#admin-notifications">Send notification</a></div></div><div class="admin-stats" aria-live="polite"><div><strong id="adminStatNews">0</strong><span>News</span></div><div><strong id="adminStatEvents">0</strong><span>Events</span></div><div><strong id="adminStatBusinesses">0</strong><span>Businesses</span></div><div><strong id="adminStatReports">0</strong><span>Reports</span></div></div></div>
       <nav class="admin-nav" aria-label="Admin quick links"><a href="#admin-content"><span aria-hidden="true">✦</span><span>Content</span><small>News &amp; updates</small></a><a href="#admin-transport"><span aria-hidden="true">↗</span><span>Transport</span><small>Buses &amp; timings</small></a><a href="#admin-community"><span aria-hidden="true">◎</span><span>Community</span><small>Public reports</small></a><a href="#admin-notifications"><span aria-hidden="true">♧</span><span>Notifications</span><small>Send alerts</small></a><a href="#admin-extra-content"><span aria-hidden="true">＋</span><span>More sections</span><small>Services &amp; media</small></a></nav>
       <div class="admin-toolbar"><p id="adminIdentity"></p><label class="admin-record-search">Search loaded records<input id="adminRecordSearch" type="search" placeholder="Bus, route, report reference or content"></label><button id="adminSignOut" class="secondary-button" type="button">Sign out</button></div><p id="adminRecordSearchStatus" class="admin-message" role="status" aria-live="polite"></p>
       <p id="adminStatus" class="admin-message admin-live-status" role="status" aria-live="polite"></p><p class="admin-delete-note">Permanent deletion cannot be undone. Related records may prevent deletion.</p>
@@ -120,7 +120,7 @@
       </section>
 
       <section class="admin-panel" id="admin-content">
-        <h2>News and announcements</h2><p>Scheduled posts become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately; scheduled posts do not send a later automatic notification.</p>
+        <h2>News & public notices</h2><p>Scheduled posts become visible automatically at the selected time and are hidden after expiry. Push notifications are sent only when you publish immediately; scheduled posts do not send a later automatic notification.</p>
         <form id="newsForm" class="admin-form admin-grid">
           <label>Title (English)<input id="newsTitle" maxlength="180" required></label>
           <label>Title (Tamil)<input id="newsTitleTa" maxlength="180" required></label>
