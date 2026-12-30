@@ -476,43 +476,61 @@ async function setActive(table,id,isActive) {
   if(error){message(status,error.message,'error');return;}
   message(status,'Record updated.','success'); await loadAll();
 }
-async function runForm(formId, action) {
-  el(formId).addEventListener('submit',async event=>{
+async function runForm(formId, action, successLabel) {
+  const form=el(formId);
+  if(!form){console.error('Admin form not found:',formId);return;}
+  form.addEventListener('submit',async event=>{
     event.preventDefault();
-    const form=el(formId),button=form.querySelector('button[type=submit]'),originalLabel=button.textContent;
-    button.disabled=true;button.textContent='Saving…';form.setAttribute('aria-busy','true');message(status,'Saving…');
-    try { await action(); form.reset(); message(status,'Saved successfully.','success'); await loadAll(); }
-    catch(error){message(status,error.message||'Could not save this record.','error');}
-    finally{button.disabled=false;button.textContent=originalLabel;form.removeAttribute('aria-busy');}
+    const button=event.submitter||form.querySelector('button[type=submit]');
+    const originalLabel=button?.textContent||'Save';
+    if(button){button.disabled=true;button.textContent='Saving…';}
+    form.setAttribute('aria-busy','true');
+    message(status,'Saving '+successLabel.toLowerCase()+'…');
+    try {
+      const {data,error}=await action();
+      if(error)throw error;
+      if(!data?.id)throw new Error('The database did not confirm the new '+successLabel+'. Please refresh and check the list before retrying.');
+      form.reset();
+      message(status,successLabel+' added successfully.','success');
+      try{await loadAll();}
+      catch(refreshError){message(status,successLabel+' was saved, but the lists could not refresh: '+refreshError.message+'. Reload this page.','error');}
+    } catch(error){
+      const detail=error?.message||'Unknown database error.';
+      const code=error?.code?' ('+error.code+')':'';
+      message(status,'Could not add '+successLabel.toLowerCase()+': '+detail+code+'. Check your admin session and required fields.','error');
+    } finally {
+      if(button){button.disabled=false;button.textContent=originalLabel;}
+      form.removeAttribute('aria-busy');
+    }
   });
 }
 runForm('operatorForm',async()=>{
-  const {error}=await supabase.from('bus_operators').insert({name:el('operatorName').value.trim(),operator_type:el('operatorType').value,phone:el('operatorPhone').value.trim()||null});
-  if(error)throw error;
-});
+  const name=el('operatorName').value.trim();
+  if(!name)throw new Error('Enter the transport operator name.');
+  return supabase.from('bus_operators').insert({name,operator_type:el('operatorType').value,phone:el('operatorPhone').value.trim()||null}).select('id').single();
+},'Transport operator');
 runForm('busForm',async()=>{
-  const {error}=await supabase.from('buses').insert({display_name:el('busName').value.trim(),operator_id:el('busOperator').value||null,registration_number:el('busRegistration').value.trim()||null,bus_type:el('busType').value.trim()||null});
-  if(error)throw error;
-});
+  const display_name=el('busName').value.trim();
+  if(!display_name)throw new Error('Enter the bus name or route number.');
+  const registration_number=el('busRegistration').value.trim()||null;
+  return supabase.from('buses').insert({display_name,operator_id:el('busOperator').value||null,registration_number,bus_type:el('busType').value.trim()||null}).select('id').single();
+},'Bus');
 runForm('routeForm',async()=>{
   const origin=el('routeOrigin').value.trim(), destination=el('routeDestination').value.trim();
+  if(!origin||!destination)throw new Error('Enter both the route origin and destination.');
+  if(origin.toLowerCase()===destination.toLowerCase())throw new Error('Origin and destination must be different.');
   const via=el('routeVia').value.split(',').map(x=>x.trim()).filter(Boolean);
-  const {error}=await supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via});
-  if(error)throw error;
-});
+  return supabase.from('routes').insert({name:origin+' to '+destination,origin,destination,via_stops:via}).select('id').single();
+},'Route');
 
 
 runForm('tripForm',async()=>{
-  const {error}=await supabase.from('trips').insert({
-    bus_id:el('tripBus').value,
-    route_id:el('tripRoute').value,
-    service_date:el('tripDate').value,
-    scheduled_departure:el('tripDeparture').value||null,
-    scheduled_arrival:el('tripArrival').value||null,
-    status:'scheduled'
-  });
-  if(error)throw error;
-});
+  if(!el('tripBus').value||!el('tripRoute').value||!el('tripDate').value)throw new Error('Choose a bus, route and service date.');
+  return supabase.from('trips').insert({
+    bus_id:el('tripBus').value,route_id:el('tripRoute').value,service_date:el('tripDate').value,
+    scheduled_departure:el('tripDeparture').value||null,scheduled_arrival:el('tripArrival').value||null,status:'scheduled'
+  }).select('id').single();
+},'Bus trip');
 
 runForm('gpsDeviceForm',async()=>{
   const bytes=new Uint8Array(32);
@@ -533,10 +551,11 @@ runForm('gpsDeviceForm',async()=>{
 });
 runForm('scheduleForm',async()=>{
   const days=Array.from(document.querySelectorAll('.admin-days input:checked')).map(x=>Number(x.value));
+  if(!el('scheduleRoute').value||!el('scheduleBus').value)throw new Error('Add/select a bus and route before creating a timetable entry.');
+  if(!el('scheduleDeparture').value)throw new Error('Choose a departure time.');
   if(!days.length)throw new Error('Select at least one service day.');
-  const {error}=await supabase.from('bus_schedules').insert({route_id:el('scheduleRoute').value,bus_id:el('scheduleBus').value,departure_time:el('scheduleDeparture').value,arrival_time:el('scheduleArrival').value||null,days_of_week:days,service_label:el('scheduleLabel').value.trim()||null});
-  if(error)throw error;
-});
+  return supabase.from('bus_schedules').insert({route_id:el('scheduleRoute').value,bus_id:el('scheduleBus').value,departure_time:el('scheduleDeparture').value,arrival_time:el('scheduleArrival').value||null,days_of_week:days,service_label:el('scheduleLabel').value.trim()||null}).select('id').single();
+},'Bus timetable entry');
 
 
 function syncAdminSectionNavigation(){
