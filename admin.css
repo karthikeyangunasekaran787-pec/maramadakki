@@ -529,3 +529,19 @@
 @media(max-width:620px){.admin-shell{width:calc(100% - 20px)!important;padding-top:10px!important}.admin-header{align-items:flex-start!important;flex-direction:column!important;padding:14px!important}.admin-header-actions{width:100%}.admin-header-actions a,.admin-header-actions button{flex:1;text-align:center}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;top:4px!important;padding:8px!important;gap:7px!important}.admin-nav a{min-height:58px!important;padding:7px!important}.admin-nav a small{display:none!important}.admin-form{grid-template-columns:1fr!important}.admin-form>label:has(textarea){grid-column:auto}.admin-form-actions{grid-column:1!important;display:grid;grid-template-columns:1fr 1fr}.admin-form-actions button{width:100%}.admin-list-row{display:grid!important;grid-template-columns:1fr!important}.admin-row-actions{justify-content:flex-start!important}.admin-overview{padding:18px!important}.admin-quick-actions a{flex:1 1 auto;justify-content:center}.admin-toolbar{display:grid!important;grid-template-columns:1fr!important}}
 @media(max-width:380px){.admin-form-actions{grid-template-columns:1fr!important}.admin-nav a{grid-template-columns:28px minmax(0,1fr)!important}.admin-nav a>span:first-child{width:26px!important;height:26px!important}}
 @media(prefers-reduced-motion:reduce){.admin-nav a,.admin-row-actions button{transition:none!important}}
+
+/* Transport forms: make the add workflow obvious and robust on touch screens */
+#admin-transport .admin-section-heading{margin-bottom:22px}
+#admin-transport>.admin-panel,#admin-transport .admin-form{margin-top:12px}
+#admin-transport h2:not(.admin-section-heading h2){margin:22px 0 12px;font-size:1.08rem;color:#214b34}
+#admin-transport .admin-form{padding:16px;border:1px solid #e3ece5;border-radius:14px;background:#f9fcfa}
+#admin-transport .admin-form>button[type=submit]{min-width:150px;justify-self:start;align-self:end}
+#admin-transport .admin-form[aria-busy=true]{opacity:.72;pointer-events:none}
+#admin-transport .admin-form button:disabled{cursor:progress;opacity:.7}
+#admin-transport .admin-list:empty{display:none}
+#admin-transport .admin-list:not(:empty){margin:12px 0 22px}
+#admin-transport .admin-days{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;padding:12px;border:1px solid #dce8df;border-radius:10px}
+#admin-transport .admin-days legend{padding:0 6px;font-size:.78rem;font-weight:800;color:#345541}
+#admin-transport .admin-days label{display:flex;align-items:center;gap:6px;font-size:.8rem}
+#admin-transport .admin-days input{width:17px;min-height:17px;accent-color:#176b49}
+@media(max-width:620px){#admin-transport .admin-form{padding:12px}#admin-transport .admin-form>button[type=submit]{width:100%}}
