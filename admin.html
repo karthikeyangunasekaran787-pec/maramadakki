@@ -130,7 +130,7 @@
           <label>Schedule publication (optional)<input id="newsPublishAt" type="datetime-local"></label>
           <label>Automatically hide after (optional)<input id="newsExpiresAt" type="datetime-local"></label>
           <label class="admin-notify-option"><input id="newsNotify" type="checkbox" checked> Notify subscribers when published</label>
-          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish now</button></div>
+          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="schedule" data-publish-mode="schedule" class="secondary-button">Schedule</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish now</button></div>
         </form>
         <div id="newsList" class="admin-list"></div>
       </section>
@@ -148,7 +148,7 @@
           <label>Schedule publication (optional)<input id="eventPublishAt" type="datetime-local"></label>
           <label>Automatically hide after (optional)<input id="eventExpiresAt" type="datetime-local"></label>
           <label class="admin-notify-option"><input id="eventNotify" type="checkbox" checked> Notify subscribers when published</label>
-          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish event</button></div>
+          <div class="admin-form-actions"><button type="submit" name="publishMode" value="draft" data-publish-mode="draft" class="secondary-button">Save as draft</button><button type="submit" name="publishMode" value="schedule" data-publish-mode="schedule" class="secondary-button">Schedule</button><button type="submit" name="publishMode" value="publish" data-publish-mode="publish">Publish event</button></div>
         </form>
         <div id="eventList" class="admin-list"></div>
       </section>
