@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   install.hidden=standalone;
   install.addEventListener("click",async()=>{
    if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice.outcome==='accepted')install.hidden=true;else appMessage('You can install the app whenever you are ready.','நீங்கள் விரும்பும் போது செயலியை நிறுவலாம்.');}
-   else appMessage("On Android, open your browser menu and choose Install app or Add to Home screen. On iPhone, use Share → Add to Home Screen.","Android-இல் உலாவி மெனுவில் செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும். iPhone-இல் பகிர் → முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுக்கவும்.");
+   else appMessage("To install: open this page in Chrome (not an in-app preview), tap ⋮, then choose Install app. If you see Add to Home screen, choose that. On iPhone: Share → Add to Home Screen.","நிறுவ: இந்தப் பக்கத்தை Chrome-இல் திறந்து ⋮ என்பதைத் தட்டி Install app என்பதைத் தேர்ந்தெடுக்கவும். Add to Home screen தெரிந்தால் அதனைத் தேர்ந்தெடுக்கவும். iPhone: Share → Add to Home Screen.");
   });
  }
  initComplaintLookup();
