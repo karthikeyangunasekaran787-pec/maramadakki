@@ -544,16 +544,17 @@ runForm('gpsDeviceForm',async()=>{
   const token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
   const tokenHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-  const {error}=await supabase.from('gps_devices').insert({
+  const result=await supabase.from('gps_devices').insert({
     bus_id:el('gpsDeviceBus').value,
     token_hash:tokenHash,
     label:el('gpsDeviceLabel').value.trim()||null
-  });
-  if(error)throw error;
+  }).select('id').single();
+  if(result.error)throw result.error;
+  if(!result.data?.id)throw new Error('The database did not confirm GPS device registration.');
   el('gpsTokenValue').textContent=token;
   el('gpsTokenPanel').hidden=false;
   el('copyGpsToken').dataset.token=token;
-  message(status,'GPS device registered. Copy its token now; it will not be shown again.','success');
+  return result;
 });
 runForm('scheduleForm',async()=>{
   const days=Array.from(document.querySelectorAll('.admin-days input:checked')).map(x=>Number(x.value));
