@@ -3514,3 +3514,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media(prefers-reduced-motion:reduce) {
  #home .home-shortcut,#home .hero-action-btn { transition:none!important; }
 }
+
+/* Home app controls after removing the promotional heading */
+#home .app-tools {
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:start!important;
+}
+#home .app-tools-actions {
+  justify-content:flex-start!important;
+  width:100%!important;
+}
