@@ -487,6 +487,12 @@ async function runForm(formId, action, successLabel) {
     form.setAttribute('aria-busy','true');
     message(status,'Saving '+successLabel.toLowerCase()+'…');
     try {
+      const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!sessionData.session)throw new Error('Your administrator session has expired. Sign out and sign in again.');
+      const {data:refreshed,error:refreshError}=await supabase.auth.refreshSession();
+      if(refreshError)throw refreshError;
+      if(refreshed.session?.user?.app_metadata?.role!=='admin')throw new Error('Administrator permission is missing from the refreshed session. Sign out and sign in again.');
       const {data,error}=await action();
       if(error)throw error;
       if(!data?.id)throw new Error('The database did not confirm the new '+successLabel+'. Please refresh and check the list before retrying.');
