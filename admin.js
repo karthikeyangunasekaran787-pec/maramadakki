@@ -598,7 +598,7 @@ function renderContentList(hostId, items, label, table) {
     const detail=document.createElement('span');detail.textContent=(item.is_archived?'Archived · ':'')+label(item);
     const actions=document.createElement('span');actions.className='admin-row-actions';
     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
-    edit.addEventListener('click',()=>editContent(table,item));
+    edit.addEventListener('click',()=>editContent(table,item).catch(error=>message(status,'Could not open editor: '+error.message,'error')));
     const button=document.createElement('button');button.type='button';button.textContent=item.is_published?'Unpublish':'Publish';
     button.addEventListener('click',async()=>{
       const {error}=await supabase.from(table).update({is_published:!item.is_published}).eq('id',item.id);
@@ -608,7 +608,7 @@ function renderContentList(hostId, items, label, table) {
     const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Restore':'Archive';
     archive.addEventListener('click',async()=>{archive.disabled=true;try{const {error}=await supabase.from(table).update({is_archived:!item.is_archived}).eq('id',item.id);if(error)throw error;message(status,item.is_archived?'Record restored.':'Record archived.','success');await loadAll();}catch(error){message(status,error.message,'error');}finally{archive.disabled=false;}});
     const remove=document.createElement('button');remove.type='button';remove.textContent='Delete permanently';remove.className='danger-button';
-    remove.addEventListener('click',()=>deleteRecord(table,item.id,label(item)));
+    remove.addEventListener('click',()=>deleteRecord(table,item.id,label(item)).catch(error=>message(status,'Delete failed: '+error.message,'error')));
     actions.append(edit,button,archive,remove);row.append(detail,actions);host.appendChild(row);
   });
 }
