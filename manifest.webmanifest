@@ -1,26 +1,34 @@
 {
-  "id": "./",
+  "id": "/",
   "name": "Maramadakki Village Platform",
   "short_name": "Maramadakki",
   "description": "Community information, bus timetables and village updates for Maramadakki.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#f4f8f3",
   "theme_color": "#145b42",
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./pwa-icon.svg",
-      "sizes": "any",
+      "src": "/pwa-icon.svg",
+      "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
-    {"name": "Bus Timings", "short_name": "Buses", "url": "./#bus"},
-    {"name": "Village News", "short_name": "News", "url": "./#news"},
-    {"name": "Local Businesses", "short_name": "Businesses", "url": "./#businesses"}
+    {"name": "Bus Timings", "short_name": "Buses", "url": "/#bus"},
+    {"name": "Village News", "short_name": "News", "url": "/#news"},
+    {"name": "Local Businesses", "short_name": "Businesses", "url": "/#businesses"}
   ],
-  "categories": ["lifestyle", "travel", "utilities"],
-  "display_override": ["standalone", "minimal-ui"]
+  "categories": ["lifestyle", "travel", "utilities"]
 }
