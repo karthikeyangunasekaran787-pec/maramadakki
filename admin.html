@@ -35,7 +35,8 @@
       <p id="adminStatus" class="admin-message admin-live-status" role="status" aria-live="polite"></p><p class="admin-delete-note">Permanent deletion cannot be undone. Related records may prevent deletion.</p>
 
       <section class="admin-panel" id="admin-transport">
-        <h2>Bus operators</h2>
+        <div class="admin-section-heading"><div><span class="admin-section-kicker">TRANSPORT MANAGEMENT</span><h2>Manage buses and transport</h2><p>Add transport operators, buses, routes and confirmed timetable entries. Add the operator and bus first; they will then appear in the timetable selectors.</p></div><span class="admin-section-icon" aria-hidden="true">↗</span></div>
+        <h2>1. Transport operators</h2>
         <form id="operatorForm" class="admin-form admin-grid">
           <label>Operator name<input id="operatorName" required maxlength="120" placeholder="e.g. Tamil Nadu State Transport"></label>
           <label>Operator type<select id="operatorType" required><option value="government">Government</option><option value="private">Private</option></select></label>
@@ -46,7 +47,7 @@
       </section>
 
       <section class="admin-panel">
-        <h2>Buses</h2>
+        <h2>2. Buses</h2>
         <form id="busForm" class="admin-form admin-grid">
           <label>Bus name / number<input id="busName" required maxlength="100" placeholder="e.g. 3 or A7"></label>
           <label>Operator<select id="busOperator"><option value="">Not specified</option></select></label>
@@ -58,7 +59,7 @@
       </section>
 
       <section class="admin-panel">
-        <h2>Routes</h2>
+        <h2>3. Routes</h2>
         <form id="routeForm" class="admin-form admin-grid">
           <label>Origin<input id="routeOrigin" value="Maramadakki" required maxlength="100"></label>
           <label>Destination<input id="routeDestination" required maxlength="100"></label>
@@ -69,7 +70,7 @@
       </section>
 
       <section class="admin-panel">
-        <h2>Daily bus trips</h2>
+        <h2>4. Daily bus trips</h2>
         <p>Create a trip and start it when the bus departs. GPS updates are accepted only for a running trip assigned to that bus.</p>
         <form id="tripForm" class="admin-form admin-grid">
           <label>Bus<select id="tripBus" required></select></label>
@@ -83,7 +84,7 @@
       </section>
 
       <section class="admin-panel">
-        <h2>GPS device registration</h2>
+        <h2>5. GPS device registration</h2>
         <p>Register an authorised phone or GPS unit for a bus. The device token is shown once; copy it securely into the approved driver app. Never share it publicly.</p>
         <form id="gpsDeviceForm" class="admin-form admin-grid">
           <label>Bus<select id="gpsDeviceBus" required></select></label>
@@ -100,7 +101,7 @@
       </section>
 
       <section class="admin-panel">
-        <h2>Bus timetable</h2>
+        <h2>6. Bus timetable</h2>
         <p>Add a departure to an existing route. Select only the days confirmed by the bus operator; no days are preselected.</p>
         <form id="scheduleForm" class="admin-form admin-grid">
           <label>Route<select id="scheduleRoute" required></select></label>
