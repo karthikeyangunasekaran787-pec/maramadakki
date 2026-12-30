@@ -9,10 +9,10 @@
   "theme_color": "#145b42",
   "icons": [
     {
-      "src": "hero.jpeg",
-      "sizes": "any",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "src": "pwa-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
@@ -40,5 +40,6 @@
   "display_override": [
     "standalone",
     "minimal-ui"
-  ]
+  ],
+  "id": "./"
 }
