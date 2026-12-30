@@ -434,9 +434,10 @@ async function openEditDialog(title,fields,values){
     const multiline=/body|description/i.test(key);
     const control=document.createElement(multiline?'textarea':'input');
     control.name=key;
-    if(!multiline)control.type=key==='image_url'||key==='target_url'?'url':key==='phone'?'tel':key==='sort_order'?'number':'text';
+    if(!multiline)control.type=key==='image_url'||key==='target_url'?'url':key==='phone'?'tel':key==='sort_order'?'number':/^(starts_at|ends_at|publish_at|expires_at)$/.test(key)?'datetime-local':/^(departure_time|arrival_time)$/.test(key)?'time':'text';
     const raw=values[key];
-    control.value=Array.isArray(raw)?raw.join(', '):(raw==null?'':String(raw));
+    if(control.type==='datetime-local'&&raw){const date=new Date(raw);control.value=Number.isNaN(date.getTime())?'':new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    else control.value=Array.isArray(raw)?raw.join(', '):(raw==null?'':String(raw));
     if(/title|^name$|^origin$|^destination$/i.test(key))control.required=true;
     wrapper.append(caption,control);
     if(multiline)wrapper.classList.add('wide');
@@ -450,6 +451,7 @@ async function openEditDialog(title,fields,values){
       fields.forEach(([key])=>{
         const value=String(form.elements.namedItem(key).value||'').trim();
         patch[key]=value||null;
+        if(['starts_at','ends_at','publish_at','expires_at'].includes(key))patch[key]=localDateValue(value);
         if(key==='via_stops')patch[key]=value.split(',').map(part=>part.trim()).filter(Boolean);
       });
       dialog.close('save');
